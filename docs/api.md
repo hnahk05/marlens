@@ -29,6 +29,18 @@ Người giữ: TV2. Đổi hợp đồng phải báo TV3, TV4 và sửa file n�
 
 Trọng số gửi lên `/api/mpi` phải ≥ 0 và tổng > 0, nếu không trả 422. Mã không tồn tại trả 404.
 
+## Trạng thái (cập nhật GĐ2, 01/12)
+
+Đã chạy với dữ liệu thật (34 tỉnh, 126 xã/phường Hà Nội): `/api/health`, `/api/provinces`, `/api/provinces/{ma_tinh}/wards`, `/api/geo/provinces`, `/api/geo/wards`, `/api/statistics/{ma}`. Các endpoint còn lại làm ở GĐ3–GĐ4.
+
+Ghi chú cho frontend:
+
+- `ma_tinh` sai định dạng (không phải 2 chữ số, ví dụ `1`) trả **422**; đúng định dạng nhưng không có trong CSDL (ví dụ `99`) trả **404**.
+- Tỉnh có trong CSDL nhưng chưa có dữ liệu cấp xã (mọi tỉnh trừ Hà Nội) thì `/wards` và `/geo/wards` trả danh sách rỗng / FeatureCollection rỗng, không phải 404.
+- `/api/geo/*` trả `Content-Type: application/geo+json`, đọc bằng `res.json()` hoặc truyền thẳng URL vào source của WeMap. Hình học luôn là `MultiPolygon`, đã đơn giản hóa (tỉnh ~500 m, khoảng 200 kB; xã ~10 m, khoảng 450 kB cho Hà Nội).
+- `properties` của `/api/geo/provinces`: `ma_tinh, ten, loai, dien_tich_km2, dan_so, mat_do`. Của `/api/geo/wards`: `ma_xa, ten, loai, ma_tinh, dien_tich_km2, dan_so, mat_do, mpi` (`mpi` là `null` cho tới khi có lớp MPI).
+- `/api/statistics/{ma}`: mã 2 ký tự là tỉnh, 5 ký tự là xã. Hiện có 3 chỉ tiêu `dan_so`, `dien_tich_km2`, `mat_do`; chỉ tiêu thiếu giá trị thì `gia_tri`, `ky`, `nguon`, `loai_du_lieu` đều `null`.
+
 ## Ví dụ 1: một Feature trong `/api/geo/wards`
 
 ```json
@@ -61,8 +73,18 @@ Nhận về (trọng số đã chia lại để tổng = 1):
 
 ## Ví dụ 3: `GET /api/statistics/{ma}`
 
+Kết quả thật của `GET /api/statistics/00004`:
+
 ```json
-{"ma": "01", "cap": "tinh", "ten": "Hà Nội",
- "chi_tieu": [{"ma_chi_tieu": "dan_so", "ten": "Dân số", "gia_tri": null,
-               "don_vi": "người", "ky": "2025", "nguon": "...", "loai_du_lieu": "quan_sat"}]}
+{"ma": "00004", "cap": "xa", "ten": "Ba Đình",
+ "chi_tieu": [
+   {"ma_chi_tieu": "dan_so", "ten": "Dân số", "gia_tri": 65023, "don_vi": "người",
+    "ky": "2025", "nguon": "Nghị quyết 1656/NQ-UBTVQH15", "loai_du_lieu": "quan_sat"},
+   {"ma_chi_tieu": "dien_tich_km2", "ten": "Diện tích", "gia_tri": 2.97, "don_vi": "km²",
+    "ky": "2025", "nguon": "Nghị quyết 1656/NQ-UBTVQH15", "loai_du_lieu": "quan_sat"},
+   {"ma_chi_tieu": "mat_do", "ten": "Mật độ dân số", "gia_tri": 21893.3, "don_vi": "người/km²",
+    "ky": "2025", "nguon": "Tính từ dân số và diện tích (Nghị quyết 1656/NQ-UBTVQH15)",
+    "loai_du_lieu": "quan_sat"}]}
 ```
+
+Chỉ tiêu chưa có dữ liệu có dạng `{"ma_chi_tieu": "so_diem_ban", ..., "gia_tri": null, "ky": null, "nguon": null, "loai_du_lieu": null}`.
