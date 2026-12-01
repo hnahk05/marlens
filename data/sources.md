@@ -21,3 +21,22 @@
 - **Ngày tải:** 27/11/2026
 - **Giấy phép:** Public / Ghi nhận trích dẫn tác giả (Nguyễn Duy Liêm, 2025)
 - **Mục đích sử dụng:** Đối chiếu hình học 34 tỉnh/TP và kiểm tra vị trí quần đảo Hoàng Sa, Trường Sa trên QGIS.
+
+## 2. Dữ liệu dân số và diện tích (Giai đoạn 2)
+
+### 2.1. Cấp tỉnh – 34 tỉnh/thành phố (`data/processed/population_tinh.csv`)
+- **Nguồn dữ liệu:**
+  - Nghị quyết số **202/2025/QH15** của Quốc hội về sắp xếp đơn vị hành chính cấp tỉnh (`https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Nghi-quyet-202-2025-QH15-sap-xep-don-vi-hanh-chinh-cap-tinh-648951.aspx`).
+  - Quyết định số **19/2025/QĐ-TTg** ban hành Bảng danh mục và mã số các đơn vị hành chính Việt Nam (`https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Quyet-dinh-19-2025-QD-TTg-Bang-danh-muc-va-ma-so-cac-don-vi-hanh-chinh-Viet-Nam-663707.aspx`).
+- **Kỳ số liệu:** 2025 (diện tích `km²`, quy mô dân số `người`).
+- **Ngày thu thập:** 01/12/2026.
+- **Các bước đã xử lý:** Chuẩn hóa tên cột (`ma_tinh,ten,dien_tich_km2,dan_so,nguon,ky`), giữ `ma_tinh` dạng chuỗi 2 ký tự có số `0` đầu, đối chiếu khớp 34/34 mã với `provinces.geojson`, lưu chuẩn `utf-8-sig`.
+
+### 2.2. Cấp xã/phường Hà Nội – 126 đơn vị (`data/processed/population_hanoi.csv`)
+- **Nguồn dữ liệu:**
+  - Nghị quyết số **1656/NQ-UBTVQH15** (cùng Đề án 369/ĐA-CP) về sắp xếp các đơn vị hành chính cấp xã của TP Hà Nội năm 2025.
+  - Báo Phụ nữ Thủ đô – *Quy mô dân số, diện tích, lãnh đạo chủ chốt 126 xã, phường của Hà Nội* (`https://phunuthudo.com.vn/thoi-su-chinh-tri/quy-mo-dan-so-dien-tich-lanh-dao-chu-chot-126-xa-phuong-cua-ha-noi-n485.html`).
+  - Thư viện Pháp luật – *Mã số 126 đơn vị hành chính cấp xã tại Hà Nội sau sáp nhập mới nhất 2025* (`https://thuvienphapluat.vn/phap-luat-nha-dat/ma-so-126-don-vi-hanh-chinh-cap-xa-tai-ha-noi-sau-sap-nhap-moi-nhat-2025-9802.html`).
+- **Kỳ số liệu:** 2025 (diện tích `km²`, quy mô dân số `người`).
+- **Ngày thu thập:** 01/12/2026.
+- **Các bước đã xử lý:** Chuẩn hóa tên cột (`ma_xa,ten,dien_tich_km2,dan_so,nguon,ky`), giữ `ma_xa` dạng chuỗi 5 ký tự có số `0` đầu, đối chiếu khớp 126/126 mã với `wards_hanoi.geojson`, kiểm tra khớp tổng dân số `8.807.523` người, lưu chuẩn `utf-8-sig`.
