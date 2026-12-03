@@ -1,0 +1,80 @@
+[
+  {
+    "ma_nganh": "my_pham",
+    "ten": "Làm đẹp – mỹ phẩm",
+    "loai_doi_thu": ["my_pham"],
+    "osm": ["shop=cosmetics", "shop=perfumery"],
+    "trong_so_mac_dinh": {
+      "dan_so": 0.25,
+      "mat_do": 0.25,
+      "so_diem_ban": 0.15,
+      "khoang_cach_buu_cuc": 0.20,
+      "so_doi_thu": 0.15
+    }
+  },
+  {
+    "ma_nganh": "nha_cua",
+    "ten": "Nhà cửa – Đời sống",
+    "loai_doi_thu": ["nha_cua"],
+    "osm": ["shop=houseware", "shop=furniture", "shop=interior_decoration"],
+    "trong_so_mac_dinh": {
+      "dan_so": 0.30,
+      "mat_do": 0.20,
+      "so_diem_ban": 0.15,
+      "khoang_cach_buu_cuc": 0.20,
+      "so_doi_thu": 0.15
+    }
+  },
+  {
+    "ma_nganh": "thoi_trang",
+    "ten": "Thời trang",
+    "loai_doi_thu": ["thoi_trang"],
+    "osm": ["shop=clothes", "shop=shoes", "shop=bag"],
+    "trong_so_mac_dinh": {
+      "dan_so": 0.25,
+      "mat_do": 0.25,
+      "so_diem_ban": 0.20,
+      "khoang_cach_buu_cuc": 0.15,
+      "so_doi_thu": 0.15
+    }
+  },
+  {
+    "ma_nganh": "bach_hoa",
+    "ten": "Bách hóa – Thực phẩm",
+    "loai_doi_thu": ["tien_loi", "sieu_thi"],
+    "osm": ["shop=convenience", "shop=supermarket"],
+    "trong_so_mac_dinh": {
+      "dan_so": 0.35,
+      "mat_do": 0.30,
+      "so_diem_ban": 0,
+      "khoang_cach_buu_cuc": 0.05,
+      "so_doi_thu": 0.30
+    }
+  },
+  {
+    "ma_nganh": "dien_tu",
+    "ten": "Điện thoại – Điện tử",
+    "loai_doi_thu": ["dien_tu"],
+    "osm": ["shop=mobile_phone", "shop=electronics", "shop=computer"],
+    "trong_so_mac_dinh": {
+      "dan_so": 0.25,
+      "mat_do": 0.20,
+      "so_diem_ban": 0.25,
+      "khoang_cach_buu_cuc": 0.15,
+      "so_doi_thu": 0.15
+    }
+  },
+  {
+    "ma_nganh": "an_uong",
+    "ten": "Ăn uống",
+    "loai_doi_thu": ["an_uong"],
+    "osm": ["amenity=restaurant", "amenity=cafe", "amenity=fast_food"],
+    "trong_so_mac_dinh": {
+      "dan_so": 0.20,
+      "mat_do": 0.30,
+      "so_diem_ban": 0.25,
+      "khoang_cach_buu_cuc": 0,
+      "so_doi_thu": 0.25
+    }
+  }
+]
