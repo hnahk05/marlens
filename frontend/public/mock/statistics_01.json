@@ -1,0 +1,10 @@
+{
+  "ma": "01",
+  "cap": "tinh",
+  "ten": "Hà Nội",
+  "chi_tieu": [
+    { "ma_chi_tieu": "dan_so", "ten": "Dân số", "gia_tri": 8000000, "don_vi": "người", "ky": "2025", "nguon": "Mô phỏng", "loai_du_lieu": "mo_phong" },
+    { "ma_chi_tieu": "mat_do", "ten": "Mật độ dân số", "gia_tri": 2400, "don_vi": "người/km²", "ky": "2025", "nguon": "Mô phỏng", "loai_du_lieu": "mo_phong" },
+    { "ma_chi_tieu": "so_diem_ban", "ten": "Số điểm bán lẻ", "gia_tri": null, "don_vi": "điểm", "ky": null, "nguon": null, "loai_du_lieu": null }
+  ]
+}
