@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import wemapgl from 'wemap-gl-js';
 import 'wemap-gl-js/dist/wemap-gl.css';
 import { useMap } from './MapContext';
-import { addActiveLayers } from './layers';
 
+// Chỉ file này được tạo bản đồ. Lớp dữ liệu do từng màn hình thêm qua useMap().
 export default function MapView() {
   const ref = useRef(null);
   const { setMap } = useMap();
@@ -36,7 +36,6 @@ export default function MapView() {
     });
     map.on('load', () => {
       setStatus('');
-      addActiveLayers(map);
       setMap(map);
     });
     return () => { map.remove(); setMap(null); };
