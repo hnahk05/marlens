@@ -14,6 +14,9 @@
 ### 2.1. Cấp tỉnh (`data/processed/population_tinh.csv`)
 - **Số dòng hợp lệ:** **34/34** tỉnh/TP, khớp 100% theo `ma_tinh` (chuỗi 2 ký tự, giữ số `0` đầu).
 - **Giá trị thiếu / NULL:** `0` dòng thiếu `dien_tich_km2` hoặc `dan_so`.
+- **Ghi chú chênh lệch tổng dân số 34 tỉnh (113,6 triệu vs 102,3 triệu):**
+  - Tổng cộng dân số 34 tỉnh trong `population_tinh.csv` là **`113.571.926` người** (~113,6 triệu), cao hơn mức **`102,3` triệu** trong thông cáo năm 2025 của Cục Thống kê.
+  - **Lý do:** Số liệu trong Nghị quyết 202/2025/QH15 (và các đề án sắp xếp ĐVHC năm 2025) dùng **quy mô dân số quản lý hành chính tại từng địa phương** (bao gồm cả dân số thường trú và tạm trú đang sinh sống, làm việc tại tỉnh/thành phố), trong khi số liệu 102,3 triệu của Cục Thống kê là **dân số trung bình thường trú toàn quốc** (không tính trùng người tạm trú giữa các tỉnh). Vì vậy đây là khác biệt về phương pháp thống kê nguồn, không phải lỗi nhập liệu.
 - **Khác biệt tên gọi giữa nguồn thống kê và GeoJSON (đã đối chiếu và gắn đúng `ma_tinh`):**
   - `38`: `Thanh Hóa` (văn bản) ↔ `Thanh Hoá` (GeoJSON).
   - `79`: `TP. Hồ Chí Minh` (văn bản) ↔ `Hồ Chí Minh` (GeoJSON).
@@ -25,4 +28,22 @@
 - **Khác biệt tên gọi giữa nguồn thống kê và GeoJSON (đã đối chiếu theo `loai` + `ma_xa`):**
   - `00226`: `Văn Miếu – Quốc Tử Giám` (dấu gạch nối dài `–`) ↔ `Văn Miếu - Quốc Tử Giám` (dấu `-`).
 - **Lưu ý kỹ thuật:** Cả 2 file CSV lưu ở chuẩn `UTF-8 with BOM` (`utf-8-sig`) để tương thích cả Python (`pandas`) và Excel trên Windows; luôn đọc `ma_tinh`, `ma_xa` dưới dạng chuỗi (`str`) để không mất số `0` ở đầu.
+
+## 3. Dữ liệu điểm bán, bưu cục và đối thủ – POI Hà Nội (Giai đoạn 3)
+- **Tệp dữ liệu:** `data/processed/pois.geojson` (`1,09 MB`, `EPSG:4326`, 100% hình học `Point`).
+- **Tổng số điểm:** **6.998** điểm (trùng lặp `@id` đã loại bỏ: `0`; không khớp mã: `0`).
+- **Thiếu tên (`ten = null`):** **1.121** điểm (do dữ liệu cộng đồng OpenStreetMap không có thẻ `name`; giữ nguyên `null`, không tự đặt tên).
+- **Thống kê số lượng theo mã `loai`:**
+  - `an_uong` (nhà hàng, cà phê, đồ ăn nhanh): **3.919**
+  - `tien_loi` (cửa hàng tiện lợi): **1.256**
+  - `thoi_trang` (quần áo, giày dép, túi xách): **770**
+  - `sieu_thi` (siêu thị): **264**
+  - `dien_tu` (điện thoại, điện tử, máy tính): **247**
+  - `cho` (chợ): **194**
+  - `buu_cuc` (bưu cục): **108**
+  - `nha_cua` (đồ gia dụng, nội thất): **104**
+  - `my_pham` (mỹ phẩm, nước hoa): **85**
+  - `tttm` (trung tâm thương mại): **51**
+- **Hạn chế dữ liệu:** Dữ liệu lấy từ OpenStreetMap mang tính cộng đồng nên độ phủ không đồng đều giữa nội thành và ngoại thành (một số cửa hàng/bưu cục thực tế có thể chưa được gắn thẻ trên OSM).
+
 
