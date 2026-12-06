@@ -1,0 +1,13 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [[[[105.82, 21.03], [105.84, 21.03], [105.84, 21.05], [105.82, 21.05], [105.82, 21.03]]]]
+      },
+      "properties": { "ma_xa": "00004", "ten": "Phường A", "ma_tinh": "01", "dan_so": 48200, "mat_do": 12400.5, "mpi": null }
+    }
+  ]
+}
