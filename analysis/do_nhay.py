@@ -123,9 +123,9 @@ def bao_cao_ngoai_tuyen(frame):
     simulated = _mo_phong_poi(frame)
     examples = {name: _xep_hang(simulated, w) for name, w in weights.items()}
     return f"""{DAU_BAO_CAO}
-## Dữ liệu thật hiện có: dân số và mật độ
+## Chế độ ngoại tuyến: chỉ đọc dân số và mật độ
 
-Nguồn: [CSV GĐ2](ket_qua_gd2.csv), số liệu 2025 của TV1. Lần chạy này không kết nối PostGIS và không có dữ liệu được xác nhận cho `so_diem_ban`, `khoang_cach_buu_cuc`, `so_doi_thu`. Cả ba kịch bản đều dùng các chỉ tiêu đó với trọng số dương, nên không khu vực nào có điểm MPI. Không thay dữ liệu thiếu bằng 0 hoặc tự bỏ các chỉ tiêu này.
+Nguồn: [CSV GĐ2](ket_qua_gd2.csv), số liệu 2025 của TV1. Chế độ này không kết nối PostGIS và chủ động không đọc `so_diem_ban`, `khoang_cach_buu_cuc`, `so_doi_thu`. Cả ba kịch bản đều dùng các chỉ tiêu đó với trọng số dương, nên không khu vực nào có điểm MPI. Không thay dữ liệu thiếu bằng 0 hoặc tự bỏ các chỉ tiêu này.
 
 {_bang(weights, observed)}
 
@@ -137,7 +137,7 @@ Giữ phân bố dân số và mật độ của CSV GĐ2, thay tên và mã đ�
 
 {_thay_doi(examples)}
 
-## Chạy lại khi TV2 đã nạp POI
+## Chạy với CSDL đã nạp POI
 
 Tại gốc repo, với `app.db.get_conn()` đã cấu hình, dữ liệu đã nạp và hai view `chi_tieu_xa`, `poi_dem` đã có:
 
@@ -145,7 +145,7 @@ Tại gốc repo, với `app.db.get_conn()` đã cấu hình, dữ liệu đã n
 python -m analysis.do_nhay --database
 ```
 
-Lệnh in báo cáo từ CSDL ra màn hình. Sau khi xác nhận số vùng đủ dữ liệu và kết quả top 10, đối chiếu lại các địa bàn vào/rời nhóm trước khi dùng kết quả cho demo. Để tái lập báo cáo ngoại tuyến này, chạy `python -m analysis.do_nhay`.
+Lệnh in kết quả từ CSDL ra màn hình. Xem [báo cáo trên dữ liệu thật](do_nhay.md) để đối chiếu lần chạy đã bàn giao.
 """
 
 
