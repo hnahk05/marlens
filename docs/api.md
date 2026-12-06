@@ -29,9 +29,19 @@ Người giữ: TV2. Đổi hợp đồng phải báo TV3, TV4 và sửa file n�
 
 Trọng số gửi lên `/api/mpi` phải ≥ 0 và tổng > 0, nếu không trả 422. Mã không tồn tại trả 404.
 
-## Trạng thái (cập nhật GĐ2, 01/12)
+## Trạng thái (cập nhật GĐ3, 05/12)
 
-Đã chạy với dữ liệu thật (34 tỉnh, 126 xã/phường Hà Nội): `/api/health`, `/api/provinces`, `/api/provinces/{ma_tinh}/wards`, `/api/geo/provinces`, `/api/geo/wards`, `/api/statistics/{ma}`. Các endpoint còn lại làm ở GĐ3–GĐ4.
+Đã chạy với dữ liệu thật (34 tỉnh, 126 xã/phường Hà Nội, 6.998 POI Hà Nội): `/api/health`, `/api/provinces`, `/api/provinces/{ma_tinh}/wards`, `/api/geo/provinces`, `/api/geo/wards`, `/api/statistics/{ma}`, `/api/search`, `/api/filter`, `/api/pois`, `/api/sources`, `/api/nganh`, `POST /api/mpi` (đủ dạng ở Ví dụ 2). `/api/compare` làm ở GĐ4.
+
+CSDL cần thêm hai VIEW `poi_dem` và `chi_tieu_xa` (`backend/sql/views.sql`). Máy đã có CSDL từ trước chạy một lần: `docker compose exec -T db psql -U marlens -d marlens < backend/sql/views.sql`.
+
+Ghi chú cho GĐ3:
+
+- `/api/search`: `q` cắt khoảng trắng hai đầu rồi cần ≥ 2 ký tự (không thì 422), `limit` 1–50. So khớp không phân biệt dấu và hoa thường ("ba dinh" = "Ba Đình"). Tên bắt đầu bằng từ khóa xếp trước, tỉnh xếp trước xã. Kết quả cấp tỉnh có `ten_tinh = null`. `bbox` lấy theo mảnh đất liền lớn nhất, nên Đà Nẵng và Khánh Hòa không bị kéo ra Hoàng Sa, Trường Sa.
+- `/api/filter`: mọi tham số đều tùy chọn; không truyền `ma_tinh` thì lọc mọi tỉnh có dữ liệu xã. Xã thiếu dân số hoặc diện tích không qua bộ lọc dân số/mật độ. Xếp theo mật độ giảm dần. `chua_co_buu_cuc=true` nghĩa là không có bưu cục nằm trong ranh giới xã; nếu chưa nạp bưu cục nào thì trả 409 thay vì coi mọi xã là "chưa có".
+- `/api/pois`: `bbox` = `minLng,minLat,maxLng,maxLat`; `loai` = một hoặc nhiều mã cách nhau dấu phẩy. Sai bbox hoặc mã loại không có trong dữ liệu trả 422 (kèm danh sách loại hợp lệ). Mã loại hiện có: `an_uong, tien_loi, thoi_trang, sieu_thi, dien_tu, cho, buu_cuc, nha_cua, my_pham, tttm`. `ten` là `null` khi OSM không có tên. Trả `application/geo+json`.
+- `/api/nganh`: đọc `backend/app/mpi/nganh.json` (TV4 giữ).
+- `POST /api/mpi`: `ma_tinh` mặc định `"01"`. Trọng số âm, tất cả bằng 0 hoặc mã chỉ tiêu lạ, ngành không có: 422. Tỉnh không có: 404. Tỉnh có nhưng chưa có dữ liệu cấp xã: 409. `geojson` là FeatureCollection xã/phường của tỉnh với properties `ma_xa, ten, ma_tinh, mpi, hang` (`mpi`, `hang` là `null` nếu thiếu chỉ tiêu), cùng mức đơn giản hóa với `/api/geo/wards`.
 
 Ghi chú cho frontend:
 
