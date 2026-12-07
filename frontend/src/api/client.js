@@ -112,6 +112,8 @@ export const api = {
   // bbox = [minLng, minLat, maxLng, maxLat]. Chưa gửi tham số loai (lọc theo loại làm ở frontend);
   // nếu docs/api.md bắt buộc loai thì thêm vào đây.
   pois: (bbox) => (USE_MOCK ? mockPois(bbox) : request(`/pois?bbox=${bbox.join(',')}`)),
+  // Nguồn, kỳ số liệu, ghi chú từng lớp (bảng nguon_du_lieu): [{ lop, nguon, ky, ghi_chu }]
+  sources: () => request('/sources'),
   nganh: () => request('/nganh'),
   mpi: (body) => request('/mpi', {
     method: 'POST',
