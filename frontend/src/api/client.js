@@ -1,3 +1,6 @@
+import { bboxOf } from '../utils/geo';
+import { normalizeText } from '../utils/format';
+
 const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api';
 // Bật VITE_USE_MOCK=true trong .env để đọc file giả ở public/mock/ khi backend chưa chạy.
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
@@ -14,8 +17,10 @@ async function mockJson(file) {
   return res.json();
 }
 
+const mockWardFc = () => mockJson('wards_hanoi.geojson').catch(() => ({ features: [] }));
+
 async function mockWards(maTinh) {
-  const fc = await mockJson('wards_hanoi.geojson').catch(() => ({ features: [] }));
+  const fc = await mockWardFc();
   return {
     type: 'FeatureCollection',
     features: fc.features.filter((f) => f.properties.ma_tinh === maTinh),
@@ -24,10 +29,7 @@ async function mockWards(maTinh) {
 
 // Dựng đúng dạng /api/statistics/{ma} từ properties của GeoJSON giả.
 async function mockStatistics(ma) {
-  const [tinh, xa] = await Promise.all([
-    mockJson('provinces.geojson'),
-    mockJson('wards_hanoi.geojson').catch(() => ({ features: [] })),
-  ]);
+  const [tinh, xa] = await Promise.all([mockJson('provinces.geojson'), mockWardFc()]);
   const ward = xa.features.find((f) => f.properties.ma_xa === ma);
   const feature = ward ?? tinh.features.find((f) => f.properties.ma_tinh === ma);
   if (!feature) throw new Error(`API 404: /statistics/${ma}`);
@@ -48,11 +50,68 @@ async function mockStatistics(ma) {
   };
 }
 
+// Tìm có dấu/không dấu, tên bắt đầu bằng từ khóa xếp trước (giống /api/search)
+async function mockSearch(q, limit) {
+  const [tinh, xa] = await Promise.all([mockJson('provinces.geojson'), mockWardFc()]);
+  const nq = normalizeText(q);
+  const tenTinh = new Map(tinh.features.map((f) => [f.properties.ma_tinh, f.properties.ten]));
+  const items = [
+    ...tinh.features.map((f) => ({
+      ma: f.properties.ma_tinh, cap: 'tinh', ten: f.properties.ten,
+      ten_tinh: f.properties.ten, bbox: bboxOf(f.geometry),
+    })),
+    ...xa.features.map((f) => ({
+      ma: f.properties.ma_xa, cap: 'xa', ten: f.properties.ten, ma_tinh: f.properties.ma_tinh,
+      ten_tinh: tenTinh.get(f.properties.ma_tinh) ?? '', bbox: bboxOf(f.geometry),
+    })),
+  ].filter((x) => normalizeText(x.ten).includes(nq));
+  const starts = (x) => (normalizeText(x.ten).startsWith(nq) ? 0 : 1);
+  items.sort((a, b) => starts(a) - starts(b) || a.ten.localeCompare(b.ten, 'vi'));
+  return items.slice(0, limit);
+}
+
+// Lọc xã/phường theo dân số, mật độ (giả không có dữ liệu bưu cục nên bỏ qua chua_co_buu_cuc)
+async function mockFilter(p) {
+  const fc = await mockWardFc();
+  return fc.features
+    .map((f) => f.properties)
+    .filter((x) => !p.ma_tinh || x.ma_tinh === p.ma_tinh)
+    .filter((x) => !(p.dan_so_min > 0) || (typeof x.dan_so === 'number' && x.dan_so >= p.dan_so_min))
+    .filter((x) => !(p.mat_do_min > 0) || (typeof x.mat_do === 'number' && x.mat_do >= p.mat_do_min))
+    .map((x) => ({ ma: x.ma_xa, ten: x.ten, dan_so: x.dan_so ?? null, mat_do: x.mat_do ?? null }));
+}
+
+async function mockPois(bbox) {
+  const fc = await mockJson('pois.geojson');
+  return {
+    type: 'FeatureCollection',
+    features: fc.features.filter((f) => {
+      const [x, y] = f.geometry.coordinates;
+      return x >= bbox[0] && x <= bbox[2] && y >= bbox[1] && y <= bbox[3];
+    }),
+  };
+}
+
 export const api = {
   geoProvinces: () => (USE_MOCK ? mockJson('provinces.geojson') : request('/geo/provinces')),
   geoWards: (maTinh) => (USE_MOCK ? mockWards(maTinh) : request(`/geo/wards?ma_tinh=${maTinh}`)),
   statistics: (ma) => (USE_MOCK ? mockStatistics(ma) : request(`/statistics/${ma}`)),
-  search: (q) => request(`/search?q=${encodeURIComponent(q)}`),
+  search: (q, limit = 10) => (USE_MOCK
+    ? mockSearch(q, limit)
+    : request(`/search?q=${encodeURIComponent(q)}&limit=${limit}`)),
+  // p = { ma_tinh, dan_so_min, mat_do_min, chua_co_buu_cuc }: chỉ gửi tham số có giá trị
+  filter: (p) => {
+    if (USE_MOCK) return mockFilter(p);
+    const qs = new URLSearchParams();
+    if (p.ma_tinh) qs.set('ma_tinh', p.ma_tinh);
+    if (p.dan_so_min > 0) qs.set('dan_so_min', String(p.dan_so_min));
+    if (p.mat_do_min > 0) qs.set('mat_do_min', String(p.mat_do_min));
+    if (p.chua_co_buu_cuc) qs.set('chua_co_buu_cuc', 'true');
+    return request(`/filter?${qs.toString()}`);
+  },
+  // bbox = [minLng, minLat, maxLng, maxLat]. Chưa gửi tham số loai (lọc theo loại làm ở frontend);
+  // nếu docs/api.md bắt buộc loai thì thêm vào đây.
+  pois: (bbox) => (USE_MOCK ? mockPois(bbox) : request(`/pois?bbox=${bbox.join(',')}`)),
   nganh: () => request('/nganh'),
   mpi: (body) => request('/mpi', {
     method: 'POST',
