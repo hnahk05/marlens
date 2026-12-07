@@ -39,7 +39,8 @@ export default function MapView() {
       setMap(map);
     });
     return () => { map.remove(); setMap(null); };
-  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [setMap]);
 
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%', background: '#e8eef2' }}>
