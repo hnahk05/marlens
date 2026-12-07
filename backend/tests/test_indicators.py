@@ -8,7 +8,6 @@ import pytest
 
 from app.mpi import indicators
 
-
 COLUMNS = ["ma_xa", "ten", "loai", "ma_tinh", "dien_tich_km2", "dan_so", "ky", "nguon"]
 
 
@@ -24,7 +23,7 @@ def test_lay_chi_tieu_xa(db):
     session = db.return_value
     conn = session.__enter__.return_value
     conn.execute.return_value.fetchall.return_value = [
-        dict(zip(COLUMNS, ["00004", "Phường mẫu", "Phường", "01", Decimal("2"), 4000, "2025", "TV1"]))
+        dict(zip(COLUMNS, ["00004", "Phường mẫu", "Phường", "01", Decimal(2), 4000, "2025", "TV1"]))
     ]
 
     result = indicators.lay_chi_tieu_xa("01")
@@ -57,7 +56,7 @@ def test_ma_tinh_sai_khong_mo_ket_noi(db, ma_tinh):
 def test_tinh_mat_do_xu_ly_dien_tich_va_dan_so_khong_hop_le():
     df = pd.DataFrame({
         "dan_so": [4000, 0, 9, 9, 9, None, -1, float("inf"), 9],
-        "dien_tich_km2": [Decimal("2"), 2, 0, -2, None, 3, 1, 4, float("inf")],
+        "dien_tich_km2": [Decimal(2), 2, 0, -2, None, 3, 1, 4, float("inf")],
     }, index=range(10, 19))
     original = df.copy(deep=True)
 

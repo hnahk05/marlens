@@ -22,6 +22,8 @@ git checkout develop
 docker compose up -d
 ```
 
+**Cách nhanh trên Windows:** điền token WeMap vào `frontend/.env` (dòng `VITE_WEMAP_TOKEN=`, file được tạo từ `.env.example` ở lần chạy đầu), rồi bấm đúp `run.bat` ở thư mục gốc. Script bật Docker Desktop và PostGIS, tạo `backend/.venv`, cài gói, nạp dữ liệu nếu CSDL trống, mở 2 cửa sổ backend/frontend và trình duyệt. Nếu máy đã có PostgreSQL ở cổng 5432, container tự dùng cổng 5433. Tắt bằng `stop.bat` (dữ liệu vẫn giữ). Các bước thủ công dưới đây vẫn dùng được.
+
 Trong terminal thứ nhất, từ thư mục gốc của repo, khởi động backend.
 
 ```powershell

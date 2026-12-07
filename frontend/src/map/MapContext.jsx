@@ -1,10 +1,8 @@
-import { createContext, useContext, useState } from 'react';
+import { useState } from 'react';
+import { MapCtx } from './useMap';
 
-const MapCtx = createContext(null);
-
+// Giữ instance bản đồ dùng chung; hook useMap() nằm ở ./useMap.js
 export function MapProvider({ children }) {
   const [map, setMap] = useState(null);
   return <MapCtx.Provider value={{ map, setMap }}>{children}</MapCtx.Provider>;
 }
-
-export const useMap = () => useContext(MapCtx);

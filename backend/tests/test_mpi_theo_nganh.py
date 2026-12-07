@@ -93,7 +93,7 @@ def conn(monkeypatch):
     conn = db.get_conn.return_value.__enter__.return_value
     conn.execute.return_value.fetchall.return_value = [
         {"ma_xa": code, "ten": code, "loai": "Phường", "ma_tinh": "01",
-         "dan_so": pop, "dien_tich_km2": Decimal("2"), "ky": "2025", "nguon": "TV1"}
+         "dan_so": pop, "dien_tich_km2": Decimal(2), "ky": "2025", "nguon": "TV1"}
         for code, pop in [("00004", 100), ("00008", 200), ("00025", 300)]
     ]
     return conn

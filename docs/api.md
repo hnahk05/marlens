@@ -19,8 +19,8 @@ Người giữ: TV2. Đổi hợp đồng phải báo TV3, TV4 và sửa file n�
 | GET | `/api/geo/provinces` | – | GeoJSON FeatureCollection, properties như `/api/provinces` | GĐ2 |
 | GET | `/api/geo/wards` | `ma_tinh` (bắt buộc) | GeoJSON xã/phường của tỉnh | GĐ2 |
 | GET | `/api/statistics/{ma}` | mã tỉnh hoặc mã xã | `ma, cap ("tinh"\|"xa"), ten, chi_tieu: [{ma_chi_tieu, ten, gia_tri, don_vi, ky, nguon, loai_du_lieu}]` | GĐ2 |
-| GET | `/api/search` | `q` (≥ 2 ký tự), `limit` = 10 | `[{ma, cap, ten, ten_tinh, bbox: [minLng, minLat, maxLng, maxLat]}]` | GĐ3 |
-| GET | `/api/filter` | `ma_tinh, dan_so_min, mat_do_min, chua_co_buu_cuc` | `[{ma, ten, dan_so, mat_do}]` | GĐ3 |
+| GET | `/api/search` | `q` (≥ 2 ký tự), `limit` = 10 | `[{ma, cap, ten, ma_tinh, ten_tinh, bbox: [minLng, minLat, maxLng, maxLat]}]` | GĐ3 |
+| GET | `/api/filter` | `ma_tinh, loai, dan_so_min, mat_do_min, chua_co_buu_cuc` | `[{ma, ten, loai, dan_so, mat_do}]` | GĐ3 |
 | GET | `/api/pois` | `bbox`, `loai` (`cho, buu_cuc, my_pham, an_uong, ...`) | GeoJSON điểm, properties `id, ten, loai` | GĐ3 |
 | GET | `/api/sources` | – | `[{lop, nguon, ky, ghi_chu}]` | GĐ3 |
 | GET | `/api/nganh` | – | `[{ma_nganh, ten, trong_so_mac_dinh}]` | GĐ3 |
@@ -37,8 +37,8 @@ CSDL cần thêm hai VIEW `poi_dem` và `chi_tieu_xa` (`backend/sql/views.sql`).
 
 Ghi chú cho GĐ3:
 
-- `/api/search`: `q` cắt khoảng trắng hai đầu rồi cần ≥ 2 ký tự (không thì 422), `limit` 1–50. So khớp không phân biệt dấu và hoa thường ("ba dinh" = "Ba Đình"). Tên bắt đầu bằng từ khóa xếp trước, tỉnh xếp trước xã. Kết quả cấp tỉnh có `ten_tinh = null`. `bbox` lấy theo mảnh đất liền lớn nhất, nên Đà Nẵng và Khánh Hòa không bị kéo ra Hoàng Sa, Trường Sa.
-- `/api/filter`: mọi tham số đều tùy chọn; không truyền `ma_tinh` thì lọc mọi tỉnh có dữ liệu xã. Xã thiếu dân số hoặc diện tích không qua bộ lọc dân số/mật độ. Xếp theo mật độ giảm dần. `chua_co_buu_cuc=true` nghĩa là không có bưu cục nằm trong ranh giới xã; nếu chưa nạp bưu cục nào thì trả 409 thay vì coi mọi xã là "chưa có".
+- `/api/search`: `q` cắt khoảng trắng hai đầu rồi cần ≥ 2 ký tự (không thì 422), `limit` 1–50. So khớp không phân biệt dấu và hoa thường ("ba dinh" = "Ba Đình"). Tên bắt đầu bằng từ khóa xếp trước, tỉnh xếp trước xã. Kết quả cấp tỉnh có `ten_tinh = null` và `ma_tinh = ma`; kết quả cấp xã có `ma_tinh` của tỉnh chứa xã (thêm 07/12, BUG-G3-07). `bbox` lấy theo mảnh đất liền lớn nhất, nên Đà Nẵng và Khánh Hòa không bị kéo ra Hoàng Sa, Trường Sa.
+- `/api/filter`: mọi tham số đều tùy chọn; `loai` = `Phường` hoặc `Xã` (giá trị khác trả 422; thêm 07/12 cho tiêu chí "phường trên 30.000 dân", BUG-G3-01); không truyền `ma_tinh` thì lọc mọi tỉnh có dữ liệu xã. Xã thiếu dân số hoặc diện tích không qua bộ lọc dân số/mật độ. Xếp theo mật độ giảm dần. `chua_co_buu_cuc=true` nghĩa là không có bưu cục nằm trong ranh giới xã; nếu chưa nạp bưu cục nào thì trả 409 thay vì coi mọi xã là "chưa có".
 - `/api/pois`: `bbox` = `minLng,minLat,maxLng,maxLat`; `loai` = một hoặc nhiều mã cách nhau dấu phẩy. Sai bbox hoặc mã loại không có trong dữ liệu trả 422 (kèm danh sách loại hợp lệ). Mã loại hiện có: `an_uong, tien_loi, thoi_trang, sieu_thi, dien_tu, cho, buu_cuc, nha_cua, my_pham, tttm`. `ten` là `null` khi OSM không có tên. Trả `application/geo+json`.
 - `/api/nganh`: đọc `backend/app/mpi/nganh.json` (TV4 giữ).
 - `POST /api/mpi`: `ma_tinh` mặc định `"01"`. Trọng số âm, tất cả bằng 0 hoặc mã chỉ tiêu lạ, ngành không có: 422. Tỉnh không có: 404. Tỉnh có nhưng chưa có dữ liệu cấp xã: 409. `geojson` là FeatureCollection xã/phường của tỉnh với properties `ma_xa, ten, ma_tinh, mpi, hang` (`mpi`, `hang` là `null` nếu thiếu chỉ tiêu), cùng mức đơn giản hóa với `/api/geo/wards`.

@@ -3,7 +3,7 @@
 export const POI_TYPES = [
   { code: 'cho', label: 'Chợ', color: '#2e7d32' },
   { code: 'sieu_thi', label: 'Siêu thị', color: '#1565c0' },
-  { code: 'ttm', label: 'Trung tâm thương mại', color: '#6a1b9a' },
+  { code: 'tttm', label: 'Trung tâm thương mại', color: '#6a1b9a' },
   { code: 'tien_loi', label: 'Cửa hàng tiện lợi', color: '#00838f' },
   { code: 'buu_cuc', label: 'Bưu cục', color: '#d32f2f' },
   { code: 'my_pham', label: 'Mỹ phẩm', color: '#ec407a' },

@@ -1,3 +1,5 @@
+from typing import Literal
+
 from fastapi import APIRouter, HTTPException, Query
 
 from app.db import get_conn
@@ -13,13 +15,13 @@ BBOX = """
 
 # unaccent(lower(...)) để "ba dinh" khớp "Ba Đình". %(mau)s đã escape ký tự đặc biệt của LIKE.
 SQL_SEARCH = f"""
-SELECT ma, cap, ten, ten_tinh, bbox FROM (
-  SELECT ma_tinh AS ma, 'tinh' AS cap, ten, NULL::text AS ten_tinh,
+SELECT ma, cap, ten, ma_tinh, ten_tinh, bbox FROM (
+  SELECT ma_tinh AS ma, 'tinh' AS cap, ten, ma_tinh, NULL::text AS ten_tinh,
          {BBOX.format(geom="geom")} AS bbox,
          unaccent(lower(ten)) AS khoa
   FROM tinh
   UNION ALL
-  SELECT x.ma_xa, 'xa', x.ten, t.ten,
+  SELECT x.ma_xa, 'xa', x.ten, x.ma_tinh, t.ten,
          {BBOX.format(geom="x.geom")},
          unaccent(lower(x.ten))
   FROM xa_phuong x JOIN tinh t USING (ma_tinh)
@@ -30,13 +32,14 @@ ORDER BY (khoa LIKE %(mau)s || '%%' ESCAPE '\\') DESC,  -- tên bắt đầu b�
 LIMIT %(limit)s"""
 
 SQL_FILTER = """
-SELECT ma_xa AS ma, ten, dan_so, mat_do
+SELECT ma_xa AS ma, ten, loai, dan_so, mat_do
 FROM (
-  SELECT ma_xa, ten, dan_so, ma_tinh,
+  SELECT ma_xa, ten, loai, dan_so, ma_tinh,
          ROUND(dan_so / NULLIF(dien_tich_km2, 0), 1) AS mat_do
   FROM xa_phuong
 ) x
 WHERE (%(ma_tinh)s::text IS NULL OR ma_tinh = %(ma_tinh)s)
+  AND (%(loai)s::text IS NULL OR loai = %(loai)s)
   AND (%(dan_so_min)s::numeric IS NULL OR dan_so >= %(dan_so_min)s)
   AND (%(mat_do_min)s::numeric IS NULL OR mat_do >= %(mat_do_min)s)
   AND (NOT %(chua_co_buu_cuc)s OR NOT EXISTS (
@@ -56,7 +59,8 @@ def search(
     """Tìm tỉnh và xã/phường theo tên (không phân biệt dấu, hoa thường).
 
     Kết quả có tên bắt đầu bằng từ khóa xếp trước, tỉnh xếp trước xã.
-    `ten_tinh` là null với kết quả cấp tỉnh. `bbox` = [minLng, minLat, maxLng, maxLat].
+    `ma_tinh` là mã tỉnh của kết quả (cấp tỉnh thì bằng `ma`); `ten_tinh` là null
+    với kết quả cấp tỉnh. `bbox` = [minLng, minLat, maxLng, maxLat].
     """
     q = q.strip()
     if len(q) < 2:
@@ -80,11 +84,16 @@ def filter_wards(
     mat_do_min: float | None = Query(
         None, ge=0, description="Mật độ tối thiểu (người/km²)"
     ),
+    loai: Literal["Phường", "Xã"] | None = Query(
+        None, description="Chỉ lấy phường hoặc chỉ lấy xã; bỏ trống thì lấy cả hai"
+    ),
     chua_co_buu_cuc: bool = Query(
         False, description="Chỉ xã/phường chưa có bưu cục nằm trong"
     ),
 ):
-    """Lọc xã/phường theo dân số, mật độ và việc có bưu cục. Xếp theo mật độ giảm dần.
+    """Lọc xã/phường theo loại (phường/xã), dân số, mật độ và việc có bưu cục.
+
+    Xếp theo mật độ giảm dần.
 
     Xã thiếu dân số hoặc diện tích không qua được bộ lọc dân số/mật độ tương ứng
     (thiếu dữ liệu thì không coi là đạt).
@@ -101,6 +110,7 @@ def filter_wards(
             SQL_FILTER,
             {
                 "ma_tinh": ma_tinh,
+                "loai": loai,
                 "dan_so_min": dan_so_min,
                 "mat_do_min": mat_do_min,
                 "chua_co_buu_cuc": chua_co_buu_cuc,

@@ -5,7 +5,6 @@ import re
 import numpy as np
 import pandas as pd
 
-
 _COT_XA = (
     "ma_xa", "ten", "loai", "ma_tinh", "dien_tich_km2", "dan_so", "ky", "nguon",
 )

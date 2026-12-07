@@ -149,22 +149,40 @@ Không sửa code của TV1–TV4. Không xóa tệp nào. Tệp cục bộ khô
 
 ---
 
-## E. Công việc còn lại
+## E. Cập nhật 08/12/2026: sửa toàn bộ lỗi GĐ3 và thêm `run.bat`
+
+Nhóm thống nhất TV5 sửa hết các lỗi trong `docs/bugs-gd3.md`. Các mục A–D ở trên giữ nguyên như kết quả kiểm tra ngày 07/12. Sau khi sửa:
+
+| Lỗi | Cách sửa (chi tiết trong `docs/bugs-gd3.md`) |
+|---|---|
+| BUG-G3-01 | `/api/filter` thêm `loai` (Phường/Xã), trả `loai`; màn Tìm kiếm có chọn loại; “Phường trên 30.000 dân” → 49 phường |
+| BUG-G3-02 | Merge `origin/main` vào `tv5` (`f0da1b3`), xử lý 8 xung đột; còn gắn tag `v0.3` sau khi PR vào `main` |
+| BUG-G3-03 | Vite dev phục vụ `/mock/*.geojson` từ `data/processed/` |
+| BUG-G3-04 | Sửa 17 vấn đề ESLint không tắt quy tắc (tách `useMap.js`, `useMapData.js`; bỏ setState đồng bộ trong effect; ref đồng bộ trong layout effect) |
+| BUG-G3-05 | `ruff --fix`; `numpy` trong `requirements.txt` (còn cảnh báo `httpx`) |
+| BUG-G3-06 | `load_data.py` in UTF-8 |
+| BUG-G3-07 | `/api/search` trả `ma_tinh` |
+| BUG-G3-08 | Danh sách tỉnh lấy từ `/api/provinces`, không phụ thuộc bản đồ |
+| BUG-G3-09 (mới) | Mã loại TTTM `ttm` → `tttm` ở `poi.js`, điểm TTTM hiện lại |
+| BUG-G3-10 (mới) | Chọn tỉnh/kết quả trước khi bản đồ sẵn sàng được giữ lại và áp dụng khi bản đồ tải xong |
+
+Thêm `run.bat` / `stop.bat` ở thư mục gốc (chạy cả CSDL, backend, frontend bằng 1 lần bấm; tự dùng cổng 5433 khi 5432 bị chiếm, nhờ `DB_PORT` trong `docker-compose.yml`) và `.gitattributes` giữ CRLF cho `.bat`.
+
+Kiểm chứng: `pytest` **124 passed**; `ruff check backend scripts` sạch; `npx eslint .` 0 lỗi; `npm run build` đạt. Thử trên trình duyệt có token WeMap: 34 tỉnh, Hà Nội 126 xã/phường, tô màu + chú giải, popup + bảng thông tin có nguồn/kỳ, lớp điểm bán (zoom ≥ 11), tìm “ba dinh” bay tới, WeGeocoder, lọc 49 phường, màn Nguồn; Console không lỗi mới.
+
+## F. Công việc còn lại
 
 | Việc | Người | Mức |
 |---|---|---|
-| Quyết định và thực hiện merge `develop → main` (8 xung đột), tag `v0.3` (và `v0.2`), merge ngược `main → develop` | TV5 + nhóm | HIGH |
-| Thêm lọc theo phường/xã cho `/api/filter` và nút “Phường trên 30.000 dân” | TV2, TV3 | MEDIUM |
-| Chép file giả vào `public/mock/` hoặc sửa hướng dẫn mock | TV3 | MEDIUM |
-| Chạy demo trên máy có token, chụp ảnh bản đồ/tô màu/POI, điền biên bản `docs/checklist.md` tiêu chí 1–4 | TV5 + TV3 | MEDIUM |
+| Push `tv5`, mở PR `tv5 → develop`, rồi merge `develop → main`, tag `v0.3` (và `v0.2`) | TV5 + nhóm duyệt | HIGH |
+| Điền biên bản `docs/checklist.md` tiêu chí 1–4, chụp ảnh bản đồ cho báo cáo | TV5 | MEDIUM |
 | Duyệt Chương 4 báo cáo | TV1 | LOW |
-| Sửa lint frontend, `ruff --fix`, thêm `numpy`, sửa in UTF-8 trong `load_data.py`, trả `ma_tinh` ở `/search` | TV3, TV2/TV4, TV1, TV2 | LOW |
-| Đưa 8 lỗi lên GitHub Issues | TV5 | LOW |
+| Đưa 10 lỗi (đã sửa) lên GitHub Issues để lưu vết | TV5 | LOW |
 
 ---
 
-## F. Kết luận
+## G. Kết luận
 
-- **TV1–TV4:** khối lượng GĐ1–GĐ3 đã triển khai thật và chạy được trên dữ liệu thật; không có nhiệm vụ nào bị bỏ trống. Thiếu sót đáng kể nhất là bộ lọc “phường trên 30.000 dân” trả cả xã và chế độ mock thiếu file. Phần hiển thị bản đồ chưa xác minh được do thiếu token.
-- **TV5 GĐ3:** màn hình Nguồn dữ liệu, kiểm thử tích hợp, danh sách lỗi và báo cáo 50% đã xong trên nhánh `tv5` (chưa push, chưa mở PR). Ảnh chụp mới có phần không cần bản đồ. Việc chốt mốc (demo, merge `main`, tag `v0.3`) chưa làm vì cần nhóm duyệt và xử lý xung đột `main`.
-- **So với timeline GĐ3:** đạt tiêu chí tìm kiếm có/không dấu và màn hình Nguồn dữ liệu; tiêu chí lọc “phường trên 30.000 dân” chưa đúng; tô màu và lớp điểm bán mới xác minh ở mức code/API. Demo cuối GĐ3 cần một lượt chạy trên máy có token WeMap trước khi coi là đạt tiêu chí 1–4.
+- **TV1–TV4:** khối lượng GĐ1–GĐ3 đã triển khai thật và chạy được trên dữ liệu thật; không có nhiệm vụ nào bị bỏ trống.
+- **TV5 GĐ3:** màn hình Nguồn dữ liệu, kiểm thử tích hợp, danh sách lỗi, báo cáo 50%, sửa toàn bộ 10 lỗi và `run.bat` đã xong trên nhánh `tv5` (chưa push, chưa mở PR).
+- **So với timeline GĐ3:** cả 5 tiêu chí demo cuối GĐ3 đạt khi thử có token. Còn bước chốt mốc (PR, merge `main`, tag `v0.3`) chờ nhóm duyệt.

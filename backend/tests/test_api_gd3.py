@@ -98,7 +98,8 @@ def test_search_co_dau_va_khong_dau_cung_ket_qua(poi_client):
     assert a[0]["ma"] == BA_DINH
     assert a[0]["cap"] == "xa"
     assert a[0]["ten_tinh"] == "Hà Nội"
-    assert set(a[0]) == {"ma", "cap", "ten", "ten_tinh", "bbox"}
+    assert set(a[0]) == {"ma", "cap", "ten", "ma_tinh", "ten_tinh", "bbox"}
+    assert a[0]["ma_tinh"] == HA_NOI
     min_lng, min_lat, max_lng, max_lat = a[0]["bbox"]
     assert min_lng < max_lng and min_lat < max_lat
     assert 105 < min_lng < 106 and 20 < min_lat < 22  # nằm ở Hà Nội
@@ -108,6 +109,7 @@ def test_search_tinh_xep_truoc_va_ten_tinh_null(poi_client):
     r = poi_client.get("/api/search", params={"q": "ha noi"}).json()
     assert r[0]["ma"] == HA_NOI and r[0]["cap"] == "tinh"
     assert r[0]["ten_tinh"] is None
+    assert r[0]["ma_tinh"] == HA_NOI
 
 
 def test_search_bat_dau_bang_tu_khoa_xep_truoc(poi_client):
@@ -145,10 +147,26 @@ def test_filter_dan_so_va_mat_do(poi_client):
     )
     assert r.status_code == 200
     data = r.json()
-    assert data and all(set(x) == {"ma", "ten", "dan_so", "mat_do"} for x in data)
+    assert data and all(set(x) == {"ma", "ten", "loai", "dan_so", "mat_do"} for x in data)
     assert all(x["dan_so"] >= 30000 and x["mat_do"] >= 10000 for x in data)
     mat_do = [x["mat_do"] for x in data]
     assert mat_do == sorted(mat_do, reverse=True)
+
+
+def test_filter_theo_loai_phuong_tren_30000_dan(poi_client):
+    """Tiêu chí demo GĐ3: "phường trên 30.000 dân" chỉ trả phường (BUG-G3-01)."""
+    params = {"ma_tinh": HA_NOI, "dan_so_min": 30000}
+    tat_ca = poi_client.get("/api/filter", params=params).json()
+    phuong = poi_client.get("/api/filter", params={**params, "loai": "Phường"}).json()
+    xa = poi_client.get("/api/filter", params={**params, "loai": "Xã"}).json()
+    assert phuong and all(x["loai"] == "Phường" and x["dan_so"] >= 30000 for x in phuong)
+    assert xa and all(x["loai"] == "Xã" for x in xa)
+    assert len(phuong) + len(xa) == len(tat_ca)
+
+
+def test_filter_loai_sai_tra_422(poi_client):
+    r = poi_client.get("/api/filter", params={"loai": "Thị trấn"})
+    assert r.status_code == 422
 
 
 def test_filter_khong_dieu_kien_tra_du_126_xa(poi_client):

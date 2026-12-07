@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import wemapgl from 'wemap-gl-js';
 import {
-  Button, Card, Checkbox, Input, InputNumber, Select, Slider, Tag, Typography,
+  Button, Card, Checkbox, Input, InputNumber, Radio, Select, Slider, Tag, Typography,
 } from 'antd';
 import { api } from '../../api/client';
-import { useMapData } from '../../map/MapDataContext';
+import { useMapData } from '../../map/useMapData';
 import { useDebounced } from '../../utils/hooks';
 import { fmtNumber, normalizeText } from '../../utils/format';
 
@@ -24,62 +24,71 @@ export default function TimKiem() {
   // --- Tìm tên tỉnh/xã (có dấu và không dấu), gợi ý sau 300 ms ngừng gõ
   const [q, setQ] = useState('');
   const dq = useDebounced(q, 300);
-  const [results, setResults] = useState([]);
-  const [searching, setSearching] = useState(false);
-  const [searchMsg, setSearchMsg] = useState('');
+  const term = dq.trim();
+  // Kết quả gắn với từ khóa đã tìm: { term, items, msg }. Đang tìm = từ khóa hiện tại chưa có kết quả.
+  const [found, setFound] = useState({ term: '', items: [], msg: '' });
+  const active = term.length >= 2;
+  const searching = active && found.term !== term;
+  const results = active && found.term === term ? found.items : [];
+  const searchMsg = active && found.term === term ? found.msg : '';
 
   useEffect(() => {
-    const term = dq.trim();
-    if (term.length < 2) {
-      setResults([]);
-      setSearchMsg('');
-      return undefined;
-    }
+    if (term.length < 2) return undefined;
     let cancelled = false;
-    setSearching(true);
     api.search(term)
       .then((r) => {
-        if (cancelled) return;
-        setResults(r);
-        setSearchMsg(r.length ? '' : 'Không tìm thấy kết quả');
+        if (!cancelled) setFound({ term, items: r, msg: r.length ? '' : 'Không tìm thấy kết quả' });
       })
       .catch((e) => {
-        if (cancelled) return;
-        setResults([]);
-        setSearchMsg(`Không tìm kiếm được (${e.message})`);
-      })
-      .finally(() => { if (!cancelled) setSearching(false); });
+        if (!cancelled) setFound({ term, items: [], msg: `Không tìm kiếm được (${e.message})` });
+      });
     return () => { cancelled = true; };
-  }, [dq]);
+  }, [term]);
 
   // --- Tìm địa chỉ bằng WeGeocoder (thêm/bỏ control trên bản đồ)
+  // Control được thêm/bỏ ngay trong thao tác bấm nút; effect chỉ dọn khi rời màn hình.
   const [addrOn, setAddrOn] = useState(false);
   const [addrErr, setAddrErr] = useState('');
+  const geocoderRef = useRef(null); // { map, ctrl } đang gắn trên bản đồ
 
-  useEffect(() => {
-    if (!map || !addrOn) return undefined;
+  const removeGeocoder = () => {
+    const g = geocoderRef.current;
+    geocoderRef.current = null;
+    if (!g) return;
+    try { g.map.removeControl(g.ctrl); } catch { /* control đã bị gỡ cùng bản đồ */ }
+  };
+
+  const toggleAddress = () => {
+    if (addrOn) {
+      removeGeocoder();
+      setAddrOn(false);
+      return;
+    }
+    if (!map) {
+      setAddrErr('Bản đồ chưa sẵn sàng (kiểm tra token WeMap).');
+      return;
+    }
     if (!wemapgl.WeGeocoder) {
       setAddrErr('Thư viện WeMap không có WeGeocoder (kiểm tra phiên bản wemap-gl-js).');
-      setAddrOn(false);
-      return undefined;
+      return;
     }
-    let ctrl;
     try {
-      ctrl = new wemapgl.WeGeocoder({ placeholder: 'Nhập địa chỉ...' });
+      const ctrl = new wemapgl.WeGeocoder({ placeholder: 'Nhập địa chỉ...' });
       map.addControl(ctrl, 'top-right');
+      geocoderRef.current = { map, ctrl };
       setAddrErr('');
+      setAddrOn(true);
     } catch (e) {
       setAddrErr(`Không bật được WeGeocoder: ${e.message}`);
-      setAddrOn(false);
-      return undefined;
     }
-    return () => {
-      try { map.removeControl(ctrl); } catch (e) { /* control đã bị gỡ cùng bản đồ */ }
-    };
-  }, [map, addrOn]);
+  };
+
+  // Rời màn hình Tìm kiếm hoặc bản đồ bị tạo lại: gỡ ô tìm địa chỉ
+  useEffect(() => () => removeGeocoder(), [map]);
 
   // --- Bộ lọc xã/phường
   const [maTinh, setMaTinh] = useState('01');
+  const [loai, setLoai] = useState(''); // '' = cả phường và xã
   const [danSoMin, setDanSoMin] = useState(0);
   const [matDoMin, setMatDoMin] = useState(0);
   const [noPost, setNoPost] = useState(false);
@@ -92,7 +101,7 @@ export default function TimKiem() {
     setFMsg('');
     try {
       const res = await api.filter({
-        ma_tinh: maTinh, dan_so_min: danSoMin, mat_do_min: matDoMin, chua_co_buu_cuc: noPost,
+        ma_tinh: maTinh, loai, dan_so_min: danSoMin, mat_do_min: matDoMin, chua_co_buu_cuc: noPost,
       });
       const sorted = [...res].sort((a, b) => (b.dan_so ?? -1) - (a.dan_so ?? -1));
       setFResults(sorted);
@@ -107,6 +116,7 @@ export default function TimKiem() {
   };
 
   const resetFilter = () => {
+    setLoai('');
     setDanSoMin(0);
     setMatDoMin(0);
     setNoPost(false);
@@ -136,7 +146,7 @@ export default function TimKiem() {
               {r.cap === 'xa' && r.ten_tinh && <span style={{ color: '#8c8c8c' }}>, {r.ten_tinh}</span>}
             </button>
           ))}
-          <Button onClick={() => setAddrOn((v) => !v)}>
+          <Button onClick={toggleAddress}>
             {addrOn ? 'Ẩn ô tìm địa chỉ' : 'Tìm địa chỉ'}
           </Button>
           {addrOn && <Typography.Text type="secondary">Ô tìm địa chỉ nằm ở góc trên bên phải bản đồ.</Typography.Text>}
@@ -155,6 +165,21 @@ export default function TimKiem() {
             filterOption={(input, option) => normalizeText(option.label).includes(normalizeText(input))}
           />
           <div>
+            <div style={{ marginBottom: 4 }}>Loại đơn vị</div>
+            <Radio.Group
+              size="small"
+              optionType="button"
+              buttonStyle="solid"
+              value={loai}
+              onChange={(e) => setLoai(e.target.value)}
+              options={[
+                { label: 'Tất cả', value: '' },
+                { label: 'Phường', value: 'Phường' },
+                { label: 'Xã', value: 'Xã' },
+              ]}
+            />
+          </div>
+          <div>
             <div>Dân số tối thiểu</div>
             <InputNumber
               min={0}
@@ -166,7 +191,9 @@ export default function TimKiem() {
               onChange={(v) => setDanSoMin(v ?? 0)}
             />
             <Slider min={0} max={100000} step={1000} value={danSoMin} onChange={setDanSoMin} />
-            <Button size="small" onClick={() => setDanSoMin(30000)}>Phường trên 30.000 dân</Button>
+            <Button size="small" onClick={() => { setLoai('Phường'); setDanSoMin(30000); }}>
+              Phường trên 30.000 dân
+            </Button>
           </div>
           <div>
             <div>Mật độ tối thiểu (người/km²)</div>
@@ -194,6 +221,7 @@ export default function TimKiem() {
               <Typography.Text strong>{fResults.length} xã/phường phù hợp (viền cam trên bản đồ)</Typography.Text>
               {fResults.map((r) => (
                 <button key={r.ma} type="button" style={rowBtn} onClick={() => focusWard(r.ma, maTinh)}>
+                  {r.loai && <Tag color={r.loai === 'Phường' ? 'geekblue' : 'green'}>{r.loai}</Tag>}
                   <strong>{r.ten}</strong>
                   <div style={{ fontSize: 12, color: '#595959' }}>
                     Dân số: {fmtNumber(r.dan_so)} · Mật độ: {fmtNumber(r.mat_do, 1)}

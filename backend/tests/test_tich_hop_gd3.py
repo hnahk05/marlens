@@ -96,11 +96,13 @@ def test_tim_co_dau_va_khong_dau_cung_ket_qua(db_client):
     assert a and a[0]["ma"] == BA_DINH and len(a[0]["bbox"]) == 4
 
 
-def test_loc_tren_30000_dan(db_client):
-    r = db_client.get("/api/filter", params={"ma_tinh": HA_NOI, "dan_so_min": 30000})
+def test_loc_phuong_tren_30000_dan(db_client):
+    r = db_client.get(
+        "/api/filter", params={"ma_tinh": HA_NOI, "dan_so_min": 30000, "loai": "Phường"}
+    )
     assert r.status_code == 200
     data = r.json()
-    assert data and all(x["dan_so"] >= 30000 for x in data)
+    assert data and all(x["dan_so"] >= 30000 and x["loai"] == "Phường" for x in data)
 
 
 def test_lop_diem_ban_trong_khung_ba_dinh(db_client):

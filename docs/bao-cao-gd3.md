@@ -239,27 +239,28 @@ Lưu ý khi cài (phát hiện trong kiểm thử GĐ3):
 - **Kiểm thử giao diện:** chạy frontend trên trình duyệt, gọi API thật; ảnh ở `docs/screenshots/gd3/`.
 - **Tĩnh:** `ruff check`, `npm run lint`, `npm run build`.
 
-### 6.2 Kết quả (07/12/2026, nhánh `tv5` tách từ `develop` 18389b3)
+### 6.2 Kết quả (thử 07/12/2026, thử lại sau khi sửa lỗi 08/12/2026, nhánh `tv5`)
 
 | Hạng mục | Kết quả |
 |---|---|
-| `pytest backend/tests` | 122 đạt / 0 lỗi / 0 bỏ qua (112 test có sẵn + 10 test tích hợp mới) |
-| `npm run build` | Đạt (cảnh báo bundle 3,1 MB > 500 kB) |
-| `npm run lint` | 16 lỗi, 1 cảnh báo, đều trong code có sẵn của TV3 (quy tắc React Compiler `react-hooks/*`, biến không dùng); file mới của TV5 không lỗi |
-| `ruff check backend` | 7 lỗi định dạng import/`Decimal` có sẵn, tự sửa được (`--fix`) |
-| API thật | `/api/geo/provinces` 211 kB; “ba dinh” và “Ba Đình” cùng ra Ba Đình (00004); lọc ≥ 30.000 dân: 119 xã/phường; POI theo bbox; MPI mỹ phẩm: Bạch Mai hạng 1 (80,33) |
+| `pytest backend/tests` | 124 đạt / 0 lỗi / 0 bỏ qua (112 test có sẵn + 10 test tích hợp + 2 test lọc theo `loai`) |
+| `npm run build` | Đạt (cảnh báo bundle 3,1 MB > 500 kB do `wemap-gl-js`) |
+| `npx eslint .` | 0 lỗi (lần thử đầu 07/12: 16 lỗi, 1 cảnh báo – đã sửa, BUG-G3-04) |
+| `ruff check backend scripts` | Sạch (lần thử đầu: 7 lỗi định dạng – đã sửa, BUG-G3-05) |
+| API thật | `/api/geo/provinces` 211 kB; “ba dinh” và “Ba Đình” cùng ra Ba Đình (00004), có `ma_tinh`; lọc phường ≥ 30.000 dân: 49; POI theo bbox; MPI mỹ phẩm: Bạch Mai hạng 1 (80,33) |
+| Bản đồ (có token WeMap, 08/12) | 34 tỉnh; Hà Nội 126 xã/phường; tô màu mật độ + chú giải; popup và bảng thông tin Phương Liệt có nguồn/kỳ; lớp điểm bán hiện từ zoom 11 (1.439 điểm ở khung nhìn trung tâm) |
 | Màn hình Nguồn dữ liệu | Hiện 5 lớp; lọc “dan so” còn 2 dòng; tắt backend → báo lỗi + nút Thử lại; bật lại → tải lại thành công; Console không lỗi |
 
-Danh sách lỗi: [docs/bugs-gd3.md](bugs-gd3.md).
+Danh sách lỗi và cách sửa: [docs/bugs-gd3.md](bugs-gd3.md) (10 lỗi, đã sửa cả 10 trên nhánh `tv5`; riêng BUG-G3-02 còn bước gắn tag `v0.3`).
 
 ### 6.3 Đối chiếu tiêu chí demo cuối GĐ3
 
 | Tiêu chí | Kết quả |
 |---|---|
-| Tô màu dân số/mật độ có chú giải | Có code (`applyChoropleth`, `Legend`); chưa quan sát trên bản đồ vì máy kiểm thử không có token WeMap |
-| Gõ “ba dinh” hay “Ba Đình” đều ra kết quả và bay tới | API và danh sách gợi ý đạt; bước “bay tới” cần token WeMap |
-| Lọc “phường trên 30.000 dân” | Lọc chạy nhưng trả cả **xã** (70 xã + 49 phường) vì API chưa lọc theo `loai` – BUG-G3-01 |
-| Bật lớp điểm bán | API đạt; hiển thị lớp cần token WeMap |
+| Tô màu dân số/mật độ có chú giải | Đạt (quan sát trên bản đồ có token) |
+| Gõ “ba dinh” hay “Ba Đình” đều ra kết quả và bay tới | Đạt: chọn kết quả thì bản đồ bay tới, viền cam phường Ba Đình |
+| Lọc “phường trên 30.000 dân” | Đạt sau khi sửa BUG-G3-01: 49 phường, không còn xã |
+| Bật lớp điểm bán | Đạt: điểm theo 10 loại, hiện từ zoom 11 (sửa BUG-G3-09 cho loại TTTM) |
 | Mở màn hình Nguồn dữ liệu | Đạt |
 
 ---

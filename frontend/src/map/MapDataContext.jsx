@@ -1,8 +1,9 @@
 import {
-  createContext, useCallback, useContext, useEffect, useMemo, useRef, useState,
+  useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState,
 } from 'react';
 import wemapgl from 'wemap-gl-js';
-import { useMap } from './MapContext';
+import { useMap } from './useMap';
+import { MapDataCtx, METRICS, PILOT_PROVINCE } from './useMapData';
 import { api } from '../api/client';
 import {
   IDS, initLayers, setProvinces, setWards, clearWards, setPois, setPoiTypes, setPoiVisible,
@@ -14,16 +15,7 @@ import { escapeHtml, fmtNumber } from '../utils/format';
 
 // Trạng thái và thao tác chung của bản đồ, dùng cho mọi màn hình (Bản đồ, Tìm kiếm...).
 // Nhờ vậy lớp, màu, điểm bán và vùng đang chọn giữ nguyên khi chuyển màn hình.
-
-export const METRICS = {
-  dan_so: { label: 'Dân số', unit: 'người' },
-  mat_do: { label: 'Mật độ dân số', unit: 'người/km²' },
-};
-// Hiện chỉ Hà Nội có dữ liệu cấp xã (tỉnh thí điểm)
-export const PILOT_PROVINCE = '01';
-
-const Ctx = createContext(null);
-export const useMapData = () => useContext(Ctx);
+// Hook useMapData() và hằng số METRICS, PILOT_PROVINCE nằm ở ./useMapData.js.
 
 export function MapDataProvider({ children }) {
   const { map } = useMap();
@@ -31,8 +23,10 @@ export function MapDataProvider({ children }) {
   const [wardFc, setWardFc] = useState(null);
   const [selectedProvince, setSelectedProvince] = useState(null);
   const [selected, setSelected] = useState(null); // { ma, cap, ten }
-  const [stats, setStats] = useState(null);
-  const [statsLoading, setStatsLoading] = useState(false);
+  // Thống kê của vùng đang chọn, gắn với mã đã tải: { ma, data }
+  const [statsOf, setStatsOf] = useState({ ma: null, data: null });
+  // Danh sách tỉnh cho ô chọn, tải độc lập với bản đồ (BUG-G3-08)
+  const [provinceList, setProvinceList] = useState([]);
   const [error, setError] = useState('');
   const [wardMsg, setWardMsg] = useState('');
   const [layers, setLayers] = useState({ provinces: true, wards: true, poi: false });
@@ -48,11 +42,7 @@ export function MapDataProvider({ children }) {
   const poiTypesRef = useRef(poiTypes);
   const poiFcRef = useRef(null);
   const popupRef = useRef(null);
-  provinceRef.current = provinceFc;
-  wardRef.current = wardFc;
-  layersRef.current = layers;
-  metricRef.current = metric;
-  poiTypesRef.current = poiTypes;
+  const pendingProvinceRef = useRef(null); // mã tỉnh chọn lúc bản đồ chưa sẵn sàng
 
   // Điểm chia bậc màu cho từng cấp
   const breaks = useMemo(() => {
@@ -62,7 +52,17 @@ export function MapDataProvider({ children }) {
     return { provinces: calc(provinceFc), wards: calc(wardFc) };
   }, [metric, provinceFc, wardFc]);
   const breaksRef = useRef(breaks);
-  breaksRef.current = breaks;
+
+  // Đồng bộ ref sau mỗi lần render (handler của bản đồ đọc giá trị mới nhất qua ref).
+  // Chạy trước các useEffect bên dưới nên effect luôn thấy giá trị mới.
+  useLayoutEffect(() => {
+    provinceRef.current = provinceFc;
+    wardRef.current = wardFc;
+    layersRef.current = layers;
+    metricRef.current = metric;
+    poiTypesRef.current = poiTypes;
+    breaksRef.current = breaks;
+  });
 
   const legend = useMemo(() => {
     if (metric === 'none') return null;
@@ -72,11 +72,19 @@ export function MapDataProvider({ children }) {
     return { metric, level, breaks: b, title: METRICS[metric].label, unit: METRICS[metric].unit };
   }, [metric, layers.wards, wardFc, breaks]);
 
-  const provinceOptions = useMemo(() => (provinceFc
-    ? provinceFc.features
-      .map((f) => ({ value: f.properties.ma_tinh, label: f.properties.ten }))
-      .sort((a, b) => a.label.localeCompare(b.label, 'vi'))
-    : []), [provinceFc]);
+  // Ô chọn tỉnh: ưu tiên ranh giới đã nạp lên bản đồ; chưa có bản đồ (thiếu token, WeMap lỗi)
+  // thì dùng danh sách /api/provinces để Tìm kiếm & Lọc vẫn hiện đúng tên tỉnh.
+  const provinceOptions = useMemo(() => {
+    const rows = provinceFc
+      ? provinceFc.features.map((f) => f.properties)
+      : provinceList;
+    return rows
+      .map((p) => ({ value: p.ma_tinh, label: p.ten }))
+      .sort((a, b) => a.label.localeCompare(b.label, 'vi'));
+  }, [provinceFc, provinceList]);
+
+  const stats = selected && statsOf.ma === selected.ma ? statsOf.data : null;
+  const statsLoading = !!selected && statsOf.ma !== selected.ma;
 
   const closePopup = useCallback(() => {
     popupRef.current?.remove();
@@ -120,12 +128,27 @@ export function MapDataProvider({ children }) {
     const f = provinceRef.current?.features.find((x) => x.properties.ma_tinh === maTinh);
     setSelectedProvince(maTinh);
     setSelected({ ma: maTinh, cap: 'tinh', ten: f?.properties.ten });
-    if (f && map) {
-      const bb = bboxOf(f.geometry);
-      if (bb) fitToBbox(map, bb);
+    if (!map || !f) {
+      // Bản đồ/ranh giới chưa sẵn sàng (WeMap đang tải): nhớ lại, áp dụng khi sẵn sàng (BUG-G3-10)
+      pendingProvinceRef.current = maTinh;
+      return null;
     }
+    pendingProvinceRef.current = null;
+    const bb = bboxOf(f.geometry);
+    if (bb) fitToBbox(map, bb);
     return ensureWards(maTinh);
   }, [map, ensureWards]);
+
+  // Tỉnh được chọn trước khi bản đồ sẵn sàng: zoom và nạp xã/phường khi đã có bản đồ + ranh giới
+  useEffect(() => {
+    const maTinh = pendingProvinceRef.current;
+    if (!maTinh || !map || !provinceFc) return;
+    pendingProvinceRef.current = null;
+    const f = provinceFc.features.find((x) => x.properties.ma_tinh === maTinh);
+    const bb = f ? bboxOf(f.geometry) : null;
+    if (bb) fitToBbox(map, bb);
+    ensureWards(maTinh);
+  }, [map, provinceFc, ensureWards]);
 
   // Bay tới một xã/phường (từ kết quả lọc) và viền cam
   const focusWard = useCallback(async (maXa, maTinh) => {
@@ -168,6 +191,7 @@ export function MapDataProvider({ children }) {
   }, [map, ensureWards]);
 
   const clearSelection = useCallback(() => {
+    pendingProvinceRef.current = null;
     setSelectedProvince(null);
     setSelected(null);
     setWardMsg('');
@@ -177,7 +201,11 @@ export function MapDataProvider({ children }) {
     closePopup();
   }, [map, closePopup]);
 
-  const setLayer = useCallback((key, value) => setLayers((s) => ({ ...s, [key]: value })), []);
+  const setLayer = useCallback((key, value) => {
+    // Bật lại lớp điểm bán: xóa số liệu cũ, chờ lần tải mới
+    if (key === 'poi') setPoiInfo({ count: 0, hint: value ? 'Đang tải điểm bán...' : '' });
+    setLayers((s) => ({ ...s, [key]: value }));
+  }, []);
 
   // Sự kiện trên bản đồ: bấm (popup + thông tin), di chuột (viền đậm)
   useEffect(() => {
@@ -296,18 +324,26 @@ export function MapDataProvider({ children }) {
     return () => { cancelled = true; };
   }, [map]);
 
-  // Thống kê của vùng đang chọn
+  // Danh sách tỉnh cho ô chọn (không phụ thuộc bản đồ)
   useEffect(() => {
-    if (!selected) { setStats(null); return undefined; }
     let cancelled = false;
-    setStatsLoading(true);
-    api.statistics(selected.ma)
-      .then((d) => { if (!cancelled) setStats(d); })
+    api.provinces()
+      .then((rows) => { if (!cancelled) setProvinceList(Array.isArray(rows) ? rows : []); })
+      .catch((e) => console.warn(e.message));
+    return () => { cancelled = true; };
+  }, []);
+
+  // Thống kê của vùng đang chọn. Đang tải = mã đã tải khác mã đang chọn (tính ở trên).
+  useEffect(() => {
+    if (!selected) return undefined;
+    let cancelled = false;
+    const ma = selected.ma;
+    api.statistics(ma)
+      .then((d) => { if (!cancelled) setStatsOf({ ma, data: d }); })
       .catch((e) => {
         console.warn(e.message);
-        if (!cancelled) setStats(null);
-      })
-      .finally(() => { if (!cancelled) setStatsLoading(false); });
+        if (!cancelled) setStatsOf({ ma, data: null });
+      });
     return () => { cancelled = true; };
   }, [selected]);
 
@@ -335,7 +371,6 @@ export function MapDataProvider({ children }) {
     if (!layers.poi) {
       setPois(map, null);
       poiFcRef.current = null;
-      setPoiInfo({ count: 0, hint: '' });
       return undefined;
     }
     let seq = 0;
@@ -374,5 +409,5 @@ export function MapDataProvider({ children }) {
     error, wardMsg, layers, setLayer, metric, setMetric, poiTypes, setPoiTypes: setPoiTypesState,
     poiInfo, legend, selectProvince, focusArea, focusWard, highlightWards, clearSelection,
   };
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  return <MapDataCtx.Provider value={value}>{children}</MapDataCtx.Provider>;
 }

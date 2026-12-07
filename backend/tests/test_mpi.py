@@ -7,7 +7,6 @@ import pytest
 
 from app.mpi import mpi
 
-
 CHI_TIEU = ("dan_so", "mat_do", "so_diem_ban", "khoang_cach_buu_cuc", "so_doi_thu")
 CHIEU = dict(zip(CHI_TIEU, (1, 1, 1, -1, -1)))
 TRONG_SO_MY_PHAM = dict(zip(CHI_TIEU, (0.25, 0.25, 0.15, 0.20, 0.15)))

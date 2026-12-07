@@ -1,5 +1,5 @@
 import { Card, Descriptions, Empty, Spin, Tag } from 'antd';
-import { useMapData } from '../map/MapDataContext';
+import { useMapData } from '../map/useMapData';
 import PopulationChart from './PopulationChart';
 import { fmtNumber, NO_DATA_TEXT } from '../utils/format';
 
@@ -19,7 +19,7 @@ function Value({ ct }) {
 
 // So dân số khu vực đang chọn với trung bình: xã so với trung bình các xã của tỉnh đang nạp,
 // tỉnh so với trung bình các tỉnh. Thiếu dữ liệu thì không vẽ biểu đồ.
-export function compareData(selected, provinceFc, wardFc) {
+function compareData(selected, provinceFc, wardFc) {
   const isWard = selected.cap === 'xa';
   const pool = isWard ? wardFc : provinceFc;
   if (!pool) return null;

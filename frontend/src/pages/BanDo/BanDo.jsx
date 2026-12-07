@@ -1,5 +1,5 @@
 import { Select, Typography } from 'antd';
-import { useMapData } from '../../map/MapDataContext';
+import { useMapData } from '../../map/useMapData';
 import InfoPanel from '../../components/InfoPanel';
 import LayerPanel from '../../components/LayerPanel';
 import { normalizeText } from '../../utils/format';

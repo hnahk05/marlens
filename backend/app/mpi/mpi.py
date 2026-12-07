@@ -10,7 +10,6 @@ import pandas as pd
 
 from . import indicators
 
-
 CHIEU = {
     "dan_so": 1,
     "mat_do": 1,

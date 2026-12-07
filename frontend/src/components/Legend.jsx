@@ -1,5 +1,5 @@
 import { classColors, NO_DATA } from '../map/colors';
-import { useMapData } from '../map/MapDataContext';
+import { useMapData } from '../map/useMapData';
 import { fmtNumber } from '../utils/format';
 
 // Chú giải đặt trên bản đồ (góc trên trái), chỉ hiện khi đang tô màu theo chỉ tiêu

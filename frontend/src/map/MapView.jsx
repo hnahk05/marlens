@@ -1,46 +1,46 @@
 import { useEffect, useRef, useState } from 'react';
 import wemapgl from 'wemap-gl-js';
 import 'wemap-gl-js/dist/wemap-gl.css';
-import { useMap } from './MapContext';
+import { useMap } from './useMap';
+
+const TOKEN = import.meta.env.VITE_WEMAP_TOKEN;
+const NO_TOKEN = 'CHƯA ĐỌC ĐƯỢC TOKEN. Điền VITE_WEMAP_TOKEN trong frontend/.env rồi chạy lại npm run dev.';
 
 // Chỉ file này được tạo bản đồ. Lớp dữ liệu do từng màn hình thêm qua useMap().
 export default function MapView() {
   const ref = useRef(null);
   const { setMap } = useMap();
-  const [status, setStatus] = useState('Đang khởi tạo bản đồ...');
+  // Thiếu token thì báo ngay từ đầu, không cần setState trong effect
+  const [status, setStatus] = useState(TOKEN ? 'Đang khởi tạo bản đồ...' : NO_TOKEN);
 
   useEffect(() => {
-    const token = import.meta.env.VITE_WEMAP_TOKEN;
-    if (!token) {
-      setStatus('CHƯA ĐỌC ĐƯỢC TOKEN. Kiểm tra frontend/.env rồi chạy lại npm run dev.');
-      return;
-    }
+    if (!TOKEN) return undefined;
     let map;
     try {
       map = new wemapgl.Map({
-        accessToken: token,
+        accessToken: TOKEN,
         container: ref.current,
         style: 'wemap://osm-bright/style.json',
         center: [106.0, 16.0], // [kinh độ, vĩ độ]
         zoom: 4.8,
       });
     } catch (err) {
-      setStatus('Lỗi khởi tạo: ' + err.message);
-      return;
+      // Báo lỗi ở lượt render sau (không gọi setState đồng bộ trong effect)
+      queueMicrotask(() => setStatus(`Lỗi khởi tạo: ${err.message}`));
+      return undefined;
     }
     map.addControl(new wemapgl.NavigationControl(), 'bottom-right');
     map.addControl(new wemapgl.WeStyleSelector(), 'bottom-right');
     map.on('error', (e) => {
       console.error('WeMap lỗi:', e.error);
-      setStatus('WeMap lỗi: ' + (e.error?.message || 'xem Console'));
+      setStatus(`WeMap lỗi: ${e.error?.message || 'xem Console'}`);
     });
     map.on('load', () => {
       setStatus('');
       setMap(map);
     });
     return () => { map.remove(); setMap(null); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setMap]);
+  }, [setMap]); // setMap là setter của useState, không đổi -> bản đồ chỉ tạo một lần
 
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%', background: '#e8eef2' }}>

@@ -1,5 +1,5 @@
 import { Card, Checkbox, Radio, Switch } from 'antd';
-import { useMapData } from '../map/MapDataContext';
+import { useMapData } from '../map/useMapData';
 import { POI_TYPES } from '../map/poi';
 
 const row = { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 0' };
