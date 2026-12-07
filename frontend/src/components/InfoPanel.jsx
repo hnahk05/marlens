@@ -1,4 +1,6 @@
 import { Card, Descriptions, Empty, Spin, Tag } from 'antd';
+import { useMapData } from '../map/MapDataContext';
+import PopulationChart from './PopulationChart';
 import { fmtNumber, NO_DATA_TEXT } from '../utils/format';
 
 function Value({ ct }) {
@@ -15,8 +17,28 @@ function Value({ ct }) {
   );
 }
 
-// selected = { ma, cap: 'tinh' | 'xa', ten } ; stats = dữ liệu từ /api/statistics/{ma}
-export default function InfoPanel({ selected, stats, loading }) {
+// So dân số khu vực đang chọn với trung bình: xã so với trung bình các xã của tỉnh đang nạp,
+// tỉnh so với trung bình các tỉnh. Thiếu dữ liệu thì không vẽ biểu đồ.
+export function compareData(selected, provinceFc, wardFc) {
+  const isWard = selected.cap === 'xa';
+  const pool = isWard ? wardFc : provinceFc;
+  if (!pool) return null;
+  const key = isWard ? 'ma_xa' : 'ma_tinh';
+  const cur = pool.features.find((f) => f.properties[key] === selected.ma)?.properties.dan_so;
+  const vals = pool.features.map((f) => f.properties.dan_so).filter((v) => typeof v === 'number');
+  if (typeof cur !== 'number' || vals.length === 0) return null;
+  const avg = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+  return [
+    { name: 'Khu vực này', value: cur },
+    { name: isWard ? 'TB các xã/phường' : 'TB các tỉnh', value: avg },
+  ];
+}
+
+export default function InfoPanel() {
+  const {
+    selected, stats, statsLoading, provinceFc, wardFc,
+  } = useMapData();
+
   if (!selected) {
     return (
       <Card size="small" title="Thông tin khu vực">
@@ -35,14 +57,16 @@ export default function InfoPanel({ selected, stats, loading }) {
       children: <Value ct={ct} />,
     })),
   ];
+  const chart = compareData(selected, provinceFc, wardFc);
 
   return (
     <Card size="small" title={title}>
-      <Spin spinning={loading}>
+      <Spin spinning={statsLoading}>
         <Descriptions bordered size="small" column={1} items={items} />
-        {!loading && !stats && (
+        {!statsLoading && !stats && (
           <div style={{ marginTop: 8, color: '#8c8c8c' }}>{NO_DATA_TEXT} thống kê cho khu vực này.</div>
         )}
+        {chart && <PopulationChart rows={chart} />}
       </Spin>
     </Card>
   );

@@ -1,13 +1,25 @@
 import {
-  SCALE, NO_DATA, PROVINCE_FILL, PROVINCE_LINE, WARD_FILL, WARD_LINE, HOVER_LINE,
+  NO_DATA, PROVINCE_FILL, PROVINCE_LINE, WARD_FILL, WARD_LINE, HOVER_LINE, MATCH_LINE, classColors,
 } from './colors';
+import { poiColorExpr } from './poi';
+import { bboxOf } from '../utils/geo';
+
+export { bboxOf };
 
 export const IDS = {
   provinces: { source: 'provinces', fill: 'provinces-fill', line: 'provinces-line', hover: 'provinces-hover', code: 'ma_tinh' },
-  wards: { source: 'wards', fill: 'wards-fill', line: 'wards-line', hover: 'wards-hover', code: 'ma_xa' },
+  wards: { source: 'wards', fill: 'wards-fill', line: 'wards-line', hover: 'wards-hover', match: 'wards-match', code: 'ma_xa' },
+  pois: { source: 'pois', circle: 'pois-circle' },
 };
 
 const EMPTY = { type: 'FeatureCollection', features: [] };
+const FILL_DEFAULT = {
+  provinces: { color: PROVINCE_FILL, opacity: 0.35 },
+  wards: { color: WARD_FILL, opacity: 0.3 },
+};
+
+// Lọc "thuộc danh sách" bằng match (rỗng -> không khớp gì)
+const inList = (field, list) => ['match', ['get', field], list.length ? list : ['__none__'], true, false];
 
 function ensure(map, ids, style) {
   if (!map.getSource(ids.source)) map.addSource(ids.source, { type: 'geojson', data: EMPTY });
@@ -33,10 +45,33 @@ function ensure(map, ids, style) {
   }
 }
 
-// Tạo (nếu chưa có) các lớp tỉnh và xã/phường. Gọi nhiều lần vẫn an toàn.
+// Tạo (nếu chưa có) các lớp. Gọi nhiều lần vẫn an toàn. Thứ tự: tỉnh -> xã -> điểm bán (trên cùng).
 export function initLayers(map) {
   ensure(map, IDS.provinces, { fill: PROVINCE_FILL, opacity: 0.35, line: PROVINCE_LINE, width: 1 });
   ensure(map, IDS.wards, { fill: WARD_FILL, opacity: 0.3, line: WARD_LINE, width: 1 });
+
+  // Viền cam cho xã/phường được chọn từ tìm kiếm hoặc kết quả lọc
+  if (!map.getLayer(IDS.wards.match)) {
+    map.addLayer({
+      id: IDS.wards.match, type: 'line', source: IDS.wards.source,
+      filter: inList('ma_xa', []),
+      paint: { 'line-color': MATCH_LINE, 'line-width': 3 },
+    });
+  }
+
+  if (!map.getSource(IDS.pois.source)) map.addSource(IDS.pois.source, { type: 'geojson', data: EMPTY });
+  if (!map.getLayer(IDS.pois.circle)) {
+    map.addLayer({
+      id: IDS.pois.circle, type: 'circle', source: IDS.pois.source,
+      paint: {
+        'circle-color': poiColorExpr(),
+        // bán kính nội suy theo zoom
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 2.5, 14, 5, 17, 8],
+        'circle-stroke-color': '#ffffff',
+        'circle-stroke-width': 1,
+      },
+    });
+  }
 }
 
 export function setProvinces(map, geojson) {
@@ -53,6 +88,22 @@ export function clearWards(map) {
   const src = map.getSource(IDS.wards.source);
   if (src) src.setData(EMPTY);
   setHover(map, 'wards', null);
+  setMatch(map, []);
+}
+
+export function setPois(map, geojson) {
+  initLayers(map);
+  map.getSource(IDS.pois.source).setData(geojson ?? EMPTY);
+}
+
+export function setPoiTypes(map, types) {
+  if (map.getLayer(IDS.pois.circle)) map.setFilter(IDS.pois.circle, inList('loai', types));
+}
+
+export function setPoiVisible(map, visible) {
+  if (map.getLayer(IDS.pois.circle)) {
+    map.setLayoutProperty(IDS.pois.circle, 'visibility', visible ? 'visible' : 'none');
+  }
 }
 
 // which: 'provinces' | 'wards'; code = mã vùng, null để bỏ viền đậm
@@ -61,28 +112,42 @@ export function setHover(map, which, code) {
   if (map.getLayer(ids.hover)) map.setFilter(ids.hover, ['==', ['get', ids.code], code ?? '']);
 }
 
+// Viền cam cho danh sách mã xã/phường
+export function setMatch(map, codes) {
+  if (map.getLayer(IDS.wards.match)) map.setFilter(IDS.wards.match, inList('ma_xa', codes));
+}
+
 export function setLayerVisible(map, which, visible) {
   const ids = IDS[which];
-  for (const id of [ids.fill, ids.line, ids.hover]) {
-    if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
+  for (const id of [ids.fill, ids.line, ids.hover, ids.match]) {
+    if (id && map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
   }
 }
 
-// Khung bao [minLng, minLat, maxLng, maxLat] của một geometry (Polygon/MultiPolygon...)
-export function bboxOf(geometry) {
-  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-  const walk = (c) => {
-    if (typeof c[0] === 'number') {
-      if (c[0] < minX) minX = c[0];
-      if (c[0] > maxX) maxX = c[0];
-      if (c[1] < minY) minY = c[1];
-      if (c[1] > maxY) maxY = c[1];
-    } else {
-      c.forEach(walk);
-    }
-  };
-  if (geometry?.coordinates) walk(geometry.coordinates);
-  return Number.isFinite(minX) ? [minX, minY, maxX, maxY] : null;
+// Biểu thức tô màu theo thang chung: số -> màu theo bậc, null/thiếu -> xám.
+export function choroplethColor(field, breaks) {
+  const colors = classColors(breaks.length + 1);
+  let byValue = colors[0];
+  if (breaks.length) {
+    byValue = ['step', ['number', ['get', field]], colors[0]];
+    breaks.forEach((b, i) => byValue.push(b, colors[i + 1]));
+  }
+  return ['case', ['==', ['typeof', ['get', field]], 'number'], byValue, NO_DATA];
+}
+
+// Tô màu trực tiếp lên lớp fill có sẵn (giữ nguyên bấm/di chuột)
+export function applyChoropleth(map, which, field, breaks) {
+  const id = IDS[which].fill;
+  if (!map.getLayer(id)) return;
+  map.setPaintProperty(id, 'fill-color', choroplethColor(field, breaks));
+  map.setPaintProperty(id, 'fill-opacity', 0.7);
+}
+
+export function resetFill(map, which) {
+  const id = IDS[which].fill;
+  if (!map.getLayer(id)) return;
+  map.setPaintProperty(id, 'fill-color', FILL_DEFAULT[which].color);
+  map.setPaintProperty(id, 'fill-opacity', FILL_DEFAULT[which].opacity);
 }
 
 export function fitToBbox(map, bbox, options = {}) {
@@ -94,18 +159,14 @@ export function fitToBbox(map, bbox, options = {}) {
 // Dùng ở GĐ4 (TV4 gọi qua useMap())
 export const flyToArea = fitToBbox;
 
+// Lớp tô màu riêng theo id (GĐ4: showMpiLayer dựa trên hàm này)
 export function showChoropleth(map, id, geojson, field, breaks) {
   if (map.getSource(id)) map.getSource(id).setData(geojson);
   else map.addSource(id, { type: 'geojson', data: geojson });
   if (!map.getLayer(id)) {
     map.addLayer({
       id, type: 'fill', source: id,
-      paint: {
-        'fill-color': ['case', ['==', ['get', field], null], NO_DATA,
-          ['step', ['get', field], SCALE[0], breaks[0], SCALE[1], breaks[1],
-            SCALE[2], breaks[2], SCALE[3], breaks[3], SCALE[4]]],
-        'fill-opacity': 0.7,
-      },
+      paint: { 'fill-color': choroplethColor(field, breaks), 'fill-opacity': 0.7 },
     });
   }
 }

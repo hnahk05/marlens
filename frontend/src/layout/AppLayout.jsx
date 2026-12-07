@@ -5,6 +5,7 @@ import {
   SwapOutlined, DatabaseOutlined,
 } from '@ant-design/icons';
 import MapView from '../map/MapView';
+import Legend from '../components/Legend';
 
 const items = [
   { key: '/ban-do', icon: <EnvironmentOutlined />, label: 'Bản đồ' },
@@ -24,10 +25,11 @@ export default function AppLayout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const selected = items.find((i) => pathname.startsWith(i.key))?.key;
+  const selectedKeys = selected ? [selected] : [];
 
   return (
     <div style={{ position: 'relative', height: '100%', overflow: 'hidden' }}>
-      {/* Bản đồ: chỉ tạo một lần, không bị tạo lại khi đổi màn hình */}
+      {/* Bản đồ: chỉ tạo một lần, giữ nguyên khi đổi màn hình */}
       <div
         style={{
           position: 'absolute', top: 0, right: 0,
@@ -36,13 +38,14 @@ export default function AppLayout() {
         }}
       >
         <MapView />
+        <Legend />
       </div>
 
       {isDesktop ? (
         <>
           <div style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: NAV_W, background: '#fff', borderRight: '1px solid #eee' }}>
             <div style={{ padding: 16, fontWeight: 700, fontSize: 20 }}>MarLens</div>
-            <Menu mode="inline" selectedKeys={selected ? [selected] : []} items={items} onClick={(e) => navigate(e.key)} style={{ border: 'none' }} />
+            <Menu mode="inline" selectedKeys={selectedKeys} items={items} onClick={(e) => navigate(e.key)} style={{ border: 'none' }} />
           </div>
           <div style={{ position: 'absolute', top: 0, bottom: 0, left: NAV_W, width: PANEL_W, background: '#fff', overflow: 'auto', padding: 16 }}>
             <Outlet />
@@ -54,7 +57,7 @@ export default function AppLayout() {
             <Outlet />
           </div>
           <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: TAB_H, background: '#fff', borderTop: '1px solid #eee' }}>
-            <Menu mode="horizontal" selectedKeys={selected ? [selected] : []} items={items.map((i) => ({ ...i, label: undefined }))} onClick={(e) => navigate(e.key)} style={{ justifyContent: 'space-around', border: 'none' }} />
+            <Menu mode="horizontal" selectedKeys={selectedKeys} items={items.map((i) => ({ ...i, label: undefined }))} onClick={(e) => navigate(e.key)} style={{ justifyContent: 'space-around', border: 'none' }} />
           </div>
         </>
       )}
