@@ -40,3 +40,13 @@
 - **Kỳ số liệu:** 2025 (diện tích `km²`, quy mô dân số `người`).
 - **Ngày thu thập:** 01/12/2026.
 - **Các bước đã xử lý:** Chuẩn hóa tên cột (`ma_xa,ten,dien_tich_km2,dan_so,nguon,ky`), giữ `ma_xa` dạng chuỗi 5 ký tự có số `0` đầu, đối chiếu khớp 126/126 mã với `wards_hanoi.geojson`, kiểm tra khớp tổng dân số `8.807.523` người, lưu chuẩn `utf-8-sig`.
+
+## 3. Dữ liệu điểm bán, bưu cục và đối thủ – POI Hà Nội (Giai đoạn 3)
+- **Nguồn dữ liệu:** OpenStreetMap (trích xuất qua [Overpass Turbo](https://overpass-turbo.eu/)).
+- **Kỳ số liệu / Ngày tải:** 05/12/2026.
+- **Giấy phép:** Open Database License (ODbL).
+- **Các bước đã xử lý:**
+  1. Truy vấn các đối tượng `node`, `way`, `relation` trong địa giới Thành phố Hà Nội theo bộ thẻ `amenity` (`marketplace`, `post_office`, `restaurant`, `cafe`, `fast_food`) và `shop` (`supermarket`, `mall`, `convenience`, `cosmetics`, `perfumery`, `houseware`, `furniture`, `interior_decoration`, `clothes`, `shoes`, `bag`, `mobile_phone`, `electronics`, `computer`) với `out center;`.
+  2. Chuẩn hóa bằng `scripts/prepare_pois.py`: ép 100% về `Point`, giữ 3 thuộc tính (`id`, `ten`, `loai`), ánh xạ sang 10 mã `loai` chuẩn của `backend/app/mpi/nganh.json`, xuất ra `data/processed/pois.geojson` (6.998 điểm, `1,09 MB`).
+  3. Cập nhật `scripts/load_data.py` để nạp vào bảng `poi`, gán `ma_xa` bằng PostGIS `ST_Within` và điền bảng `nguon_du_lieu`.
+

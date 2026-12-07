@@ -58,6 +58,23 @@ Ví dụ: A đạt `100 × (0,25 × 1 + 0,25 × 1 + 0,15 × 1 + 0,20 × 0 + 0,15
 
   Bộ kiểm thử MPI không cần database, dữ liệu thật hay WeMap.
 
+## Gọi bộ tính theo ngành — GĐ3
+
+TV2 có thể gọi hàm Python sau trong router, không cần tự tính lại trọng số hoặc điểm thành phần:
+
+```python
+from app.mpi.mpi import tinh_mpi_theo_nganh
+
+ket_qua = tinh_mpi_theo_nganh("01", "my_pham")
+```
+
+- Bỏ `trong_so` hoặc truyền `None` để dùng mặc định từ `nganh.json`. Bộ trọng số tùy chỉnh thay thế toàn bộ bộ mặc định; chỉ tiêu không truyền có trọng số `0`. Mã ngành hoặc trọng số không hợp lệ gây `ValueError`.
+- Kết quả gồm `trong_so_da_chuan_hoa` và `xep_hang`. Mỗi dòng xếp hạng có `ma`, `ten`, `mpi`, `hang`, `thanh_phan` (điểm chuẩn hóa của các chỉ tiêu đang dùng) và `thieu_du_lieu`. Giá trị thiếu là `None` trong Python, `null` trong JSON. Router TV2 chịu trách nhiệm xác thực tỉnh, chuyển lỗi thành mã HTTP và ghép `geojson`.
+- Dân số và diện tích lấy từ `xa_phuong`. Bộ tính đọc `chi_tieu_xa(ma_xa, so_diem_ban, khoang_cach_buu_cuc)` và `poi_dem(ma_xa, loai, so_luong)` khi cần chỉ tiêu tương ứng. Khoảng cách trong view tính bằng km. Bách hóa chỉ có tổng đối thủ khi có số liệu cho cả `tien_loi` và `sieu_thi` ở xã đó.
+- Nếu view chưa có hoặc thiếu dòng dữ liệu, chỉ tiêu tương ứng để `null`. Để phân biệt **không có POI được ghi nhận** với **chưa nạp dữ liệu**, view cần trả `0` tường minh cho trường hợp đã có dữ liệu nhưng không ghi nhận điểm nào. Bộ tính không tự suy ra `0` từ dòng vắng mặt.
+
+Kết quả kiểm tra ba bộ trọng số trên POI Hà Nội của TV1 và cách chạy lại với PostGIS được ghi trong [báo cáo độ nhạy GĐ3](../analysis/do_nhay.md).
+
 ## Quy tắc xử lý dữ liệu thiếu — Nhóm đã thống nhất
 
 Chỉ bắt buộc có dữ liệu ở **chỉ tiêu có trọng số lớn hơn `0`**. Ví dụ, nếu khoảng cách bưu cục có trọng số `0` (mặc định ngành Ăn uống), việc thiếu khoảng cách không chặn tính MPI khi các chỉ tiêu có trọng số dương đều đủ dữ liệu. Nếu thiếu giá trị của chỉ tiêu có trọng số dương, không tính điểm hoặc xếp hạng cho vùng đó (`mpi: null`, `hang: null`) và liệt kê mã chỉ tiêu đang thiếu trong `thieu_du_lieu`. Không điền dữ liệu thiếu bằng `0` và không tự phân bổ lại trọng số để bỏ qua chỉ tiêu dương bị thiếu.

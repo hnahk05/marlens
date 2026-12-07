@@ -1,4 +1,4 @@
-"""Bảng chỉ tiêu dân số và mật độ cấp xã/phường cho MPI GĐ2."""
+"""Bảng chỉ tiêu cấp xã/phường cho MPI."""
 
 import re
 
@@ -27,18 +27,61 @@ def tinh_mat_do(df: pd.DataFrame) -> pd.DataFrame:
     return df.assign(mat_do=mat_do.where(np.isfinite(mat_do)))
 
 
-def lay_chi_tieu_xa(ma_tinh: str) -> pd.DataFrame:
-    """Lấy tất cả xã/phường trong tỉnh bằng kết nối CSDL của TV2."""
+def _lay_chi_tieu_poi(conn, table, ma_tinh, loai_doi_thu, chi_tieu):
+    retail = [key for key in ("so_diem_ban", "khoang_cach_buu_cuc") if key in chi_tieu]
+    rivals = "so_doi_thu" in chi_tieu
+    if table.empty or not (retail or rivals):
+        return table
+
+    views = conn.execute("""
+        SELECT to_regclass('chi_tieu_xa') IS NOT NULL AS co_chi_tieu_xa,
+               to_regclass('poi_dem') IS NOT NULL AS co_poi_dem
+    """).fetchone()
+    if retail and views["co_chi_tieu_xa"]:
+        rows = conn.execute("""
+            SELECT c.ma_xa, c.so_diem_ban, c.khoang_cach_buu_cuc
+            FROM chi_tieu_xa AS c JOIN xa_phuong AS x USING (ma_xa)
+            WHERE x.ma_tinh = %s
+        """, (ma_tinh,)).fetchall()
+        extra = pd.DataFrame.from_records(rows, columns=["ma_xa", *retail])
+        table = table.merge(extra, on="ma_xa", how="left", validate="one_to_one")
+
+    if rivals and views["co_poi_dem"] and loai_doi_thu:
+        rows = conn.execute("""
+            SELECT p.ma_xa, p.loai, p.so_luong
+            FROM poi_dem AS p JOIN xa_phuong AS x USING (ma_xa)
+            WHERE x.ma_tinh = %s AND p.loai = ANY(%s)
+        """, (ma_tinh, list(loai_doi_thu))).fetchall()
+        if rows:
+            counts = pd.DataFrame.from_records(rows).pivot(index="ma_xa", columns="loai", values="so_luong")
+            # Không suy ra 0 từ dòng bị thiếu: view phải trả 0 tường minh nếu đã nạp loại POI.
+            kinds = list(dict.fromkeys(loai_doi_thu))
+            totals = counts.reindex(columns=kinds).sum(axis=1, min_count=len(kinds))
+            table["so_doi_thu"] = table["ma_xa"].map(totals)
+
+    for key in [*retail, *(["so_doi_thu"] if rivals else [])]:
+        if key not in table:
+            table[key] = np.nan
+    return table
+
+
+def lay_chi_tieu_xa(
+    ma_tinh: str,
+    *,
+    loai_doi_thu: list[str] | None = None,
+    chi_tieu: set[str] | None = None,
+) -> pd.DataFrame:
+    """Lấy xã/phường qua CSDL TV2; mặc định chỉ lấy dữ liệu dân cư GĐ2."""
     if not isinstance(ma_tinh, str) or re.fullmatch(r"[0-9]{2}", ma_tinh) is None:
         raise ValueError("Mã tỉnh phải là chuỗi gồm 2 chữ số")
 
-    # Chỉ cần CSDL khi truy vấn; phân tích từ tệp vẫn dùng được hàm tính mật độ.
+    # Phân tích từ tệp vẫn dùng được hàm tính mật độ mà không cần CSDL.
     from app.db import get_conn
 
     with get_conn() as conn:
         rows = conn.execute(_SQL_XA_THEO_TINH, (ma_tinh,)).fetchall()
-
-    return tinh_mat_do(pd.DataFrame.from_records(rows, columns=_COT_XA))
+        table = tinh_mat_do(pd.DataFrame.from_records(rows, columns=_COT_XA))
+        return _lay_chi_tieu_poi(conn, table, ma_tinh, loai_doi_thu, chi_tieu or set())
 
 
 def loc_chi_tieu(
