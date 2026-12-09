@@ -267,4 +267,12 @@ Danh sách lỗi và cách sửa: [docs/bugs-gd3.md](bugs-gd3.md) (10 lỗi, đ�
 
 ## Chương 7. Kết quả và đánh giá *(GĐ4)*
 
+### 7.1 Hỗ trợ quyết định
+
+MarLens dùng MPI để giúp người dùng thu hẹp danh sách xã/phường cần khảo sát tại Hà Nội. Người dùng chọn một trong sáu ngành, xem và điều chỉnh năm trọng số mặc định, sau đó bấm **Tính**. Hệ thống chuẩn hóa trọng số về tổng 1 và trả điểm MPI từ 0 đến 100, xếp hạng cùng GeoJSON để tô trên bản đồ. Bảng và lớp MPI dùng cùng một phản hồi. Mở chi tiết dòng để xem đóng góp của từng chỉ tiêu theo công thức `100 × trọng số chuẩn hóa × điểm thành phần`; bấm dòng để định vị địa bàn. Khi thiếu chỉ tiêu có trọng số dương, hệ thống nêu tên chỉ tiêu thiếu, không xếp hạng và tô xám địa bàn đó.
+
+Với dữ liệu dân cư và 6.998 điểm POI đã nạp, API tính được MPI cho 126/126 xã/phường ở cả hai kịch bản thử nghiệm. Ở kịch bản **Mỹ phẩm**, Bạch Mai đứng đầu (80,33), tiếp theo là Hoàn Kiếm (78,44) và Tương Mai (77,61). Với **Ăn uống**, Bạch Mai vẫn đứng đầu (75,96), Tương Mai lên thứ hai, Văn Miếu – Quốc Tử Giám lên thứ ba và Hoàn Kiếm xuống thứ năm. Hai ngành có cùng năm địa bàn dẫn đầu nhưng thứ tự khác nhau: ngành Ăn uống bỏ tiêu chí bưu cục, tăng vai trò mật độ, điểm bán và cạnh tranh, đồng thời sử dụng nhóm đối thủ khác. Xem [kịch bản demo GĐ4](../analysis/kich_ban.md) để đối chiếu từng điểm đóng góp và [báo cáo độ nhạy](../analysis/do_nhay.md) để xem tác động của việc thay trọng số trong cùng một ngành.
+
+MPI là chỉ số ưu tiên khảo sát, không phải dự báo doanh thu. Dữ liệu POI OpenStreetMap có độ phủ không đồng đều, và khoảng cách trong mô hình không phải thời gian di chuyển theo đường. Người dùng cần kiểm tra thực địa, chi phí và nhu cầu trước khi quyết định vị trí.
+
 ## Chương 8. Kết luận và hướng phát triển *(GĐ4)*

@@ -1,0 +1,20 @@
+.mpi-panel .ant-form-item { margin-bottom: 14px; }
+.mpi-weight-heading, .mpi-weight-label, .mpi-contributions div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mpi-weight-heading { margin-bottom: 8px; }
+.mpi-weight-heading .ant-typography-secondary { font-size: 12px; }
+.mpi-weight { margin: 8px 0; }
+.mpi-weight .ant-slider { margin: 5px 6px 9px; }
+.mpi-actions { margin: 10px 0 14px; }
+.mpi-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 0; list-style: none; font-size: 12px; }
+.mpi-legend li { display: flex; align-items: center; gap: 4px; }
+.mpi-legend span { width: 12px; height: 12px; border: 1px solid #777; border-radius: 2px; }
+.mpi-panel .mpi-area { max-width: 100%; height: auto; white-space: normal; text-align: left; padding: 0; }
+.mpi-panel .ant-table-cell { overflow-wrap: anywhere; }
+.mpi-panel .ant-table.ant-table-small .ant-table-cell { padding-inline: 6px; }
+.mpi-contributions { margin: 0; }
+.mpi-contributions dd { flex-shrink: 0; margin: 0; }
