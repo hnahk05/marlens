@@ -101,6 +101,18 @@ async function mockProvinces() {
   return fc.features.map((f) => ({ ...f.properties }));
 }
 
+// So sánh 2-3 khu vực: dùng /compare, chưa có (hoặc đang dùng dữ liệu giả) thì ghép từ /statistics.
+async function compareAreas(codes) {
+  if (!USE_MOCK) {
+    try {
+      return await request(`/compare?ma=${codes.join(',')}`);
+    } catch {
+      /* ghép từ statistics bên dưới */
+    }
+  }
+  return Promise.all(codes.map((ma) => api.statistics(ma)));
+}
+
 export const api = {
   provinces: () => (USE_MOCK ? mockProvinces() : request('/provinces')),
   geoProvinces: () => (USE_MOCK ? mockJson('provinces.geojson') : request('/geo/provinces')),
@@ -126,6 +138,7 @@ export const api = {
   // Nguồn, kỳ số liệu, ghi chú từng lớp (bảng nguon_du_lieu): [{ lop, nguon, ky, ghi_chu }]
   sources: () => request('/sources'),
   nganh: () => request('/nganh'),
+  compare: (codes) => compareAreas(codes),
   mpi: (body) => request('/mpi', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
