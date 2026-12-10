@@ -187,7 +187,7 @@ def load_sources(cur: psycopg.Cursor) -> None:
             "Điểm bán lẻ, bưu cục và đối thủ (POI Hà Nội)",
             "OpenStreetMap (Overpass Turbo)",
             "12/2026",
-            "6.998 điểm (Point) cho 10 mã loại; dữ liệu cộng đồng có thể thiếu một số điểm thực tế.",
+            "6.998 điểm (Point, 10 mã loại); độ phủ OSM không đều ở ngoại thành (my_pham 21/126 xã, nha_cua 28/126 xã).",
         ),
     ]
     cur.executemany(
