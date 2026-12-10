@@ -2,6 +2,7 @@
 
 import json
 import os
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -196,6 +197,9 @@ def load_sources(cur: psycopg.Cursor) -> None:
 
 
 def main() -> None:
+    # Console Windows mặc định (cp1252) không in được tiếng Việt: ép UTF-8 cho dòng tổng kết.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     db_url = get_database_url()
     with psycopg.connect(db_url) as conn:
         with conn.cursor() as cur:

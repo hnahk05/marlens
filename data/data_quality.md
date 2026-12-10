@@ -63,5 +63,3 @@ Kết quả chạy kiểm tra chéo `scripts/check_gd4.py` giữa `pois.geojson`
 - **Lưu ý khi phân tích MPI:** Với các ngành ít điểm trên OSM (`my_pham`, `nha_cua`), giá trị `0` ở các xã ngoại thành phản ánh **chưa có dữ liệu gắn thẻ trên OSM** chứ không đồng nghĩa ngoài thực tế không có cửa hàng cạnh tranh; cần kết hợp khảo sát thực địa khi ra quyết định.
 - **Bưu cục gần nhất (`data/processed/nearest_post_office.csv`):** Đã tính sẵn tọa độ tâm xã và bưu cục gần nhất cho đủ **126/126** xã/phường (`min = 0,106 km`, `trung vị = 3,251 km`, `max = 13,716 km`) để phục vụ và đối chiếu với WeRouting.
 
-
-

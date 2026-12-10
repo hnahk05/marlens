@@ -1,0 +1,222 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, Empty, Select, Segmented, Table, Tag } from 'antd';
+import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { api } from '../../api/client';
+import { fitToBbox } from '../../map/layers';
+import { useMap } from '../../map/useMap';
+import { PILOT_PROVINCE } from '../../map/useMapData';
+import { bboxOf } from '../../utils/geo';
+import { clearRoutes, showRoutes } from './routeLayer';
+import { bboxCenter, routeToNearestPost } from './routing';
+
+const COLORS = ['#1f77b4', '#e31a1c', '#2ca02c'];
+const METRICS = [
+  { k: 'mpi', t: 'MPI' },
+  { k: 'dan_so', t: 'Dân số' },
+  { k: 'mat_do', t: 'Mật độ' },
+  { k: 'dien_tich_km2', t: 'Diện tích' },
+  { k: 'so_diem_ban', t: 'Điểm bán' },
+  { k: 'so_doi_thu', t: 'Đối thủ' },
+  { k: 'khoang_cach_buu_cuc', t: 'Cách bưu cục' },
+];
+const ALWAYS = ['dan_so', 'mat_do'];
+const fmt = (v) => (v == null ? 'Chưa có dữ liệu' : Number(v).toLocaleString('vi-VN', { maximumFractionDigits: 1 }));
+const pick = (it, k) => it[k] ?? it.chi_tieu?.find((c) => c.ma_chi_tieu === k)?.gia_tri ?? null;
+
+// Chấp nhận cả dạng phẳng lẫn dạng { chi_tieu: [...] } của /api/statistics
+function normalize(it) {
+  const o = {
+    ma: it.ma ?? it.ma_xa ?? it.ma_tinh,
+    ten: it.ten,
+    bbox: it.bbox ?? null,
+    moPhong: !!it.chi_tieu?.some((c) => c.loai_du_lieu === 'mo_phong'),
+  };
+  METRICS.forEach((m) => { o[m.k] = pick(it, m.k); });
+  return o;
+}
+
+let wardCache; // ranh giới xã/phường tỉnh thí điểm, chỉ dùng khi chọn khu vực mà chưa biết khung bao
+async function wardBbox(ma) {
+  try {
+    wardCache ??= await api.geoWards(PILOT_PROVINCE);
+  } catch {
+    return null;
+  }
+  const f = wardCache.features.find((x) => x.properties.ma_xa === ma);
+  return f ? bboxOf(f.geometry) : null;
+}
+
+const unionBbox = (boxes) => [
+  Math.min(...boxes.map((b) => b[0])), Math.min(...boxes.map((b) => b[1])),
+  Math.max(...boxes.map((b) => b[2])), Math.max(...boxes.map((b) => b[3])),
+];
+
+export default function SoSanh() {
+  const { map } = useMap();
+  // /so-sanh?ma=00004,00005 để màn hình khác chuyển sang kèm sẵn khu vực
+  const [sel, setSel] = useState(() => (new URLSearchParams(window.location.search).get('ma') || '').split(',').filter(Boolean).slice(0, 3));
+  const [opts, setOpts] = useState([]);
+  const [data, setData] = useState({ codes: '', rows: [], error: '' });
+  const [routes, setRoutes] = useState({});
+  const [metric, setMetric] = useState('dan_so');
+  const known = useRef({});
+  const timer = useRef(null);
+  const codes = sel.join(',');
+  const rows = useMemo(() => (data.codes === codes ? data.rows : []), [data, codes]);
+
+  const onSearch = (q) => {
+    clearTimeout(timer.current);
+    if (q.trim().length < 2) return;
+    timer.current = setTimeout(async () => {
+      try {
+        const list = await api.search(q.trim(), 10);
+        setOpts(list.map((x) => ({ value: x.ma, label: x.ten + (x.ten_tinh ? ` – ${x.ten_tinh}` : ''), item: x })));
+      } catch (e) {
+        console.warn(e.message);
+      }
+    }, 300);
+  };
+
+  const onChange = (vals) => {
+    const list = vals.slice(0, 3);
+    list.forEach((v) => {
+      const o = opts.find((p) => p.value === v.value);
+      if (o) known.current[v.value] = { ten: o.item.ten, bbox: o.item.bbox ?? null };
+    });
+    setSel(list.map((v) => v.value));
+  };
+
+  // 1) tải số liệu so sánh
+  useEffect(() => {
+    if (!codes) return undefined;
+    let dead = false;
+    (async () => {
+      try {
+        const r = await api.compare(codes.split(','));
+        const list = (Array.isArray(r) ? r : r.khu_vuc ?? r.ket_qua ?? Object.values(r)).filter((x) => x && typeof x === 'object').map(normalize);
+        const out = [];
+        for (const ma of codes.split(',')) {
+          const f = list.find((x) => x.ma === ma);
+          if (f) {
+            const k = known.current[ma];
+            out.push({ ...f, ten: f.ten ?? k?.ten ?? ma, bbox: f.bbox ?? k?.bbox ?? await wardBbox(ma) });
+          }
+        }
+        if (!dead) setData({ codes, rows: out, error: out.length ? '' : 'Không có số liệu cho khu vực đã chọn.' });
+      } catch (e) {
+        if (!dead) setData({ codes, rows: [], error: `Không tải được số liệu so sánh. ${e.message}` });
+      }
+    })();
+    return () => { dead = true; };
+  }, [codes]);
+
+  // 2) bay tới các khu vực và tính đường tới bưu cục gần nhất
+  useEffect(() => {
+    if (!map || !rows.length) return undefined;
+    const boxes = rows.map((r) => r.bbox).filter(Boolean);
+    if (boxes.length) fitToBbox(map, unionBbox(boxes), { maxZoom: 14 });
+    let dead = false;
+    rows.forEach(async (r) => {
+      const set = (v) => { if (!dead) setRoutes((p) => ({ ...p, [r.ma]: v })); };
+      if (!r.bbox) { set({ error: 'Thiếu tọa độ khu vực' }); return; }
+      try {
+        set(await routeToNearestPost(r.ma, bboxCenter(r.bbox)));
+      } catch (e) {
+        set({ error: e.message });
+      }
+    });
+    return () => { dead = true; };
+  }, [map, rows]);
+
+  // 3) vẽ tuyến đường lên bản đồ (vẽ lại khi đổi kiểu bản đồ)
+  const fc = useMemo(() => {
+    const features = [];
+    rows.forEach((r, i) => {
+      const x = routes[r.ma];
+      if (!x?.line) return;
+      const color = COLORS[i];
+      features.push({ type: 'Feature', properties: { color }, geometry: { type: 'LineString', coordinates: x.line } });
+      features.push({ type: 'Feature', properties: { color, ten: x.post.ten }, geometry: { type: 'Point', coordinates: x.post.coord } });
+      features.push({ type: 'Feature', properties: { color }, geometry: { type: 'Point', coordinates: x.center } });
+    });
+    return { type: 'FeatureCollection', features };
+  }, [rows, routes]);
+
+  useEffect(() => {
+    if (!map) return undefined;
+    const draw = () => (fc.features.length ? showRoutes(map, fc) : clearRoutes(map));
+    if (map.isStyleLoaded()) draw();
+    else map.once('idle', draw);
+    map.on('style.load', draw);
+    return () => { map.off('idle', draw); map.off('style.load', draw); };
+  }, [map, fc]);
+
+  useEffect(() => () => { if (map) clearRoutes(map); }, [map]);
+
+  const metrics = METRICS.filter((m) => ALWAYS.includes(m.k) || rows.some((r) => r[m.k] != null));
+  const current = metrics.some((m) => m.k === metric) ? metric : metrics[0].k;
+  const chart = rows.map((r, i) => ({ name: r.ten, value: r[current], color: COLORS[i] }));
+
+  const columns = [
+    { title: 'Khu vực', dataIndex: 'ten', fixed: 'left', render: (t, r) => <b style={{ color: COLORS[rows.indexOf(r)] }}>● {t}</b> },
+    ...metrics.map((m) => ({ title: m.t, dataIndex: m.k, align: 'right', render: fmt })),
+    {
+      title: 'Đường tới bưu cục gần nhất',
+      render: (_, r) => {
+        const x = routes[r.ma];
+        if (!x) return 'Đang tính...';
+        if (x.error) return <span style={{ color: '#cf1322' }}>{x.error}</span>;
+        return (
+          <>
+            {fmt(x.km)} km · {Math.round(x.phut)} phút<br />
+            <small>{x.post.ten}{x.uoc ? ' (ước lượng, không có mạng)' : ''}</small>
+          </>
+        );
+      },
+    },
+  ];
+
+  return (
+    <div style={{ padding: 12, height: '100%', overflowY: 'auto' }}>
+      <h3 style={{ marginTop: 0 }}>
+        So sánh khu vực {rows.some((r) => r.moPhong) && <Tag color="orange">Có số liệu mô phỏng</Tag>}
+      </h3>
+      <Select
+        mode="multiple"
+        labelInValue
+        showSearch
+        filterOption={false}
+        style={{ width: '100%' }}
+        placeholder="Gõ tên xã/phường để thêm (tối đa 3)"
+        value={sel.map((ma) => ({ value: ma, label: rows.find((r) => r.ma === ma)?.ten ?? opts.find((o) => o.value === ma)?.item.ten ?? ma }))}
+        options={opts}
+        onSearch={onSearch}
+        onChange={onChange}
+        notFoundContent="Gõ ít nhất 2 ký tự"
+      />
+      {data.error && data.codes === codes && <Alert style={{ marginTop: 8 }} type="warning" showIcon title={data.error} />}
+      {!rows.length ? (
+        <Empty style={{ marginTop: 24 }} description="Chọn 2–3 khu vực để so sánh" />
+      ) : (
+        <>
+          <Table
+            style={{ marginTop: 12 }} size="small" rowKey="ma" pagination={false}
+            dataSource={rows} columns={columns} scroll={{ x: 'max-content' }}
+            onRow={(r) => ({ onClick: () => map && r.bbox && fitToBbox(map, r.bbox, { maxZoom: 14 }), style: { cursor: 'pointer' } })}
+          />
+          <Segmented style={{ marginTop: 12 }} options={metrics.map((m) => ({ label: m.t, value: m.k }))} value={current} onChange={setMetric} />
+          <div style={{ height: 220, marginTop: 8 }}>
+            <ResponsiveContainer>
+              <BarChart data={chart}>
+                <XAxis dataKey="name" />
+                <YAxis />
+                <Tooltip formatter={(v) => fmt(v)} />
+                <Bar dataKey="value">{chart.map((d) => <Cell key={d.name} fill={d.color} />)}</Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

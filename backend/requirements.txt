@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+psycopg[binary]
+numpy
+pandas
+pytest
+httpx
+ruff
