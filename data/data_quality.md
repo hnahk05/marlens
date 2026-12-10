@@ -46,4 +46,22 @@
   - `tttm` (trung tâm thương mại): **51**
 - **Hạn chế dữ liệu:** Dữ liệu lấy từ OpenStreetMap mang tính cộng đồng nên độ phủ không đồng đều giữa nội thành và ngoại thành (một số cửa hàng/bưu cục thực tế có thể chưa được gắn thẻ trên OSM).
 
+## 4. Kiểm tra độ phủ đối thủ 6 ngành & bưu cục gần nhất (Giai đoạn 4)
+Kết quả chạy kiểm tra chéo `scripts/check_gd4.py` giữa `pois.geojson` và `wards_hanoi.geojson`:
+- **Phạm vi không gian:** `6.998 / 6.998` điểm POI nằm hoàn toàn trong ranh giới 126 xã/phường Hà Nội (`0` điểm nằm ngoài).
+- **Độ phủ điểm đối thủ theo 6 ngành trên 126 xã/phường:**
+
+| Mã ngành | Tên ngành | Số điểm trong HN | Số xã/phường có điểm | Số xã/phường = 0 điểm | Đánh giá độ phủ OSM |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| `my_pham` | Làm đẹp – mỹ phẩm | 85 | 21 / 126 | 105 | **Ít điểm** (tập trung nội thành; ngoại thành thiếu thẻ OSM) |
+| `nha_cua` | Nhà cửa – Đời sống | 104 | 28 / 126 | 98 | **Ít điểm** (thiếu thẻ OSM ở khu vực ngoại thành) |
+| `thoi_trang` | Thời trang | 770 | 39 / 126 | 87 | Trung bình (tập trung rất dày ở nội đô) |
+| `dien_tu` | Điện thoại – Điện tử | 247 | 51 / 126 | 75 | Trung bình |
+| `an_uong` | Ăn uống | 3.919 | 88 / 126 | 38 | Tốt |
+| `bach_hoa` | Bách hóa – Thực phẩm | 1.520 | 104 / 126 | 22 | Rộng nhất (dùng `tien_loi`, `sieu_thi`) |
+
+- **Lưu ý khi phân tích MPI:** Với các ngành ít điểm trên OSM (`my_pham`, `nha_cua`), giá trị `0` ở các xã ngoại thành phản ánh **chưa có dữ liệu gắn thẻ trên OSM** chứ không đồng nghĩa ngoài thực tế không có cửa hàng cạnh tranh; cần kết hợp khảo sát thực địa khi ra quyết định.
+- **Bưu cục gần nhất (`data/processed/nearest_post_office.csv`):** Đã tính sẵn tọa độ tâm xã và bưu cục gần nhất cho đủ **126/126** xã/phường (`min = 0,106 km`, `trung vị = 3,251 km`, `max = 13,716 km`) để phục vụ và đối chiếu với WeRouting.
+
+
 

@@ -50,3 +50,13 @@
   2. Chuẩn hóa bằng `scripts/prepare_pois.py`: ép 100% về `Point`, giữ 3 thuộc tính (`id`, `ten`, `loai`), ánh xạ sang 10 mã `loai` chuẩn của `backend/app/mpi/nganh.json`, xuất ra `data/processed/pois.geojson` (6.998 điểm, `1,09 MB`).
   3. Cập nhật `scripts/load_data.py` để nạp vào bảng `poi`, gán `ma_xa` bằng PostGIS `ST_Within` và điền bảng `nguon_du_lieu`.
 
+## 4. Tổng hợp nguồn, kỳ số liệu và độ tin cậy từng lớp (Giai đoạn 4)
+
+| Lớp dữ liệu | Nguồn chính thức | Kỳ số liệu | Độ tin cậy & Ghi chú |
+| :--- | :--- | :---: | :--- |
+| Ranh giới 34 tỉnh/TP | Vietnamese Provinces Database v5.2.0 (`sapnhap.bando.com.vn` – Bộ NN&MT) | 2025 | **Cao** (chuẩn QĐ 19/2025/QĐ-TTg, `EPSG:4326`, có Hoàng Sa & Trường Sa) |
+| Ranh giới 126 xã/phường Hà Nội | Vietnamese Provinces Database v5.2.0 (`sapnhap.bando.com.vn` – Bộ NN&MT) | 2025 | **Cao** (đủ 126/126 đơn vị Hà Nội, `EPSG:4326`) |
+| Dân số & diện tích (34 tỉnh) | Nghị quyết 202/2025/QH15; QĐ 19/2025/QĐ-TTg | 2025 | **Cao** (tổng 113,6 triệu gồm dân số quản lý hành chính/tạm trú tại địa phương) |
+| Dân số & diện tích (126 xã HN) | Nghị quyết 1656/NQ-UBTVQH15; Đề án 369/ĐA-CP | 2025 | **Cao** (khớp 126/126 đơn vị và tổng 8.807.523 người TP Hà Nội) |
+| Điểm bán lẻ & bưu cục (POI) | OpenStreetMap (Overpass Turbo) | 12/2026 | **Trung bình** (dữ liệu cộng đồng; bưu cục 108 điểm, `bach_hoa` phủ 104/126 xã) |
+| Đối thủ 6 ngành (POI) | OpenStreetMap (Overpass Turbo) | 12/2026 | **Trung bình – Thấp ở ngoại thành** (`my_pham` chỉ phủ 21/126 xã, `nha_cua` 28/126 xã; `an_uong` phủ tốt 88/126 xã) |
