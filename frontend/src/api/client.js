@@ -102,10 +102,12 @@ async function mockProvinces() {
 }
 
 // So sánh 2-3 khu vực: dùng /compare, chưa có (hoặc đang dùng dữ liệu giả) thì ghép từ /statistics.
-async function compareAreas(codes) {
+// nganh (tùy chọn): kèm MPI, hạng và số đối thủ của ngành đó.
+async function compareAreas(codes, nganh) {
   if (!USE_MOCK) {
     try {
-      return await request(`/compare?ma=${codes.join(',')}`);
+      const q = nganh ? `&nganh=${encodeURIComponent(nganh)}` : '';
+      return await request(`/compare?ma=${codes.join(',')}${q}`);
     } catch {
       /* ghép từ statistics bên dưới */
     }
@@ -138,7 +140,7 @@ export const api = {
   // Nguồn, kỳ số liệu, ghi chú từng lớp (bảng nguon_du_lieu): [{ lop, nguon, ky, ghi_chu }]
   sources: () => request('/sources'),
   nganh: () => request('/nganh'),
-  compare: (codes) => compareAreas(codes),
+  compare: (codes, nganh) => compareAreas(codes, nganh),
   mpi: (body) => request('/mpi', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

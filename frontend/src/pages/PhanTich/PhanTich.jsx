@@ -109,6 +109,11 @@ export default function PhanTich() {
         trong_so: Object.fromEntries(INDICATORS.map(([key], i) => [key, weights[i]])),
       });
       dispatch({ type: 'success', id, data: response });
+      try {
+        sessionStorage.setItem('marlens:nganh', industry); // màn hình So sánh kèm MPI của ngành vừa tính
+      } catch {
+        /* bỏ qua */
+      }
     } catch (error) {
       dispatch({ type: 'error', id, error: `Không tính được MPI. ${error.message}` });
     }

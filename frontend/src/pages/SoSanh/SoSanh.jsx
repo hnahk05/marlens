@@ -29,6 +29,8 @@ function normalize(it) {
     ma: it.ma ?? it.ma_xa ?? it.ma_tinh,
     ten: it.ten,
     bbox: it.bbox ?? null,
+    tam: it.tam ?? null,
+    buuCuc: it.buu_cuc_gan_nhat ?? null,
     moPhong: !!it.chi_tieu?.some((c) => c.loai_du_lieu === 'mo_phong'),
   };
   METRICS.forEach((m) => { o[m.k] = pick(it, m.k); });
@@ -51,8 +53,21 @@ const unionBbox = (boxes) => [
   Math.max(...boxes.map((b) => b[2])), Math.max(...boxes.map((b) => b[3])),
 ];
 
+// Ngành để kèm MPI/đối thủ: ?nganh= trên URL, không có thì lấy ngành vừa tính ở màn hình Phân tích.
+function initialNganh() {
+  const q = new URLSearchParams(window.location.search).get('nganh');
+  if (q) return q;
+  try {
+    return sessionStorage.getItem('marlens:nganh') || null;
+  } catch {
+    return null;
+  }
+}
+
 export default function SoSanh() {
   const { map } = useMap();
+  const [nganh] = useState(initialNganh);
+  const [tenNganh, setTenNganh] = useState('');
   // /so-sanh?ma=00004,00005 để màn hình khác chuyển sang kèm sẵn khu vực
   const [sel, setSel] = useState(() => (new URLSearchParams(window.location.search).get('ma') || '').split(',').filter(Boolean).slice(0, 3));
   const [opts, setOpts] = useState([]);
@@ -62,6 +77,13 @@ export default function SoSanh() {
   const known = useRef({});
   const timer = useRef(null);
   const codes = sel.join(',');
+
+  useEffect(() => {
+    if (!nganh) return undefined;
+    let dead = false;
+    api.nganh().then((ds) => { if (!dead) setTenNganh(ds.find((n) => n.ma_nganh === nganh)?.ten ?? nganh); }).catch(() => {});
+    return () => { dead = true; };
+  }, [nganh]);
   const rows = useMemo(() => (data.codes === codes ? data.rows : []), [data, codes]);
 
   const onSearch = (q) => {
@@ -92,7 +114,7 @@ export default function SoSanh() {
     let dead = false;
     (async () => {
       try {
-        const r = await api.compare(codes.split(','));
+        const r = await api.compare(codes.split(','), nganh);
         const list = (Array.isArray(r) ? r : r.khu_vuc ?? r.ket_qua ?? Object.values(r)).filter((x) => x && typeof x === 'object').map(normalize);
         const out = [];
         for (const ma of codes.split(',')) {
@@ -108,7 +130,7 @@ export default function SoSanh() {
       }
     })();
     return () => { dead = true; };
-  }, [codes]);
+  }, [codes, nganh]);
 
   // 2) bay tới các khu vực và tính đường tới bưu cục gần nhất
   useEffect(() => {
@@ -118,9 +140,10 @@ export default function SoSanh() {
     let dead = false;
     rows.forEach(async (r) => {
       const set = (v) => { if (!dead) setRoutes((p) => ({ ...p, [r.ma]: v })); };
-      if (!r.bbox) { set({ error: 'Thiếu tọa độ khu vực' }); return; }
+      const center = r.tam ?? (r.bbox && bboxCenter(r.bbox));
+      if (!center) { set({ error: 'Thiếu tọa độ khu vực' }); return; }
       try {
-        set(await routeToNearestPost(r.ma, bboxCenter(r.bbox)));
+        set(await routeToNearestPost(r.ma, center, r.buuCuc));
       } catch (e) {
         set({ error: e.message });
       }
@@ -160,26 +183,25 @@ export default function SoSanh() {
   const columns = [
     { title: 'Khu vực', dataIndex: 'ten', fixed: 'left', render: (t, r) => <b style={{ color: COLORS[rows.indexOf(r)] }}>● {t}</b> },
     ...metrics.map((m) => ({ title: m.t, dataIndex: m.k, align: 'right', render: fmt })),
-    {
-      title: 'Đường tới bưu cục gần nhất',
-      render: (_, r) => {
-        const x = routes[r.ma];
-        if (!x) return 'Đang tính...';
-        if (x.error) return <span style={{ color: '#cf1322' }}>{x.error}</span>;
-        return (
-          <>
-            {fmt(x.km)} km · {Math.round(x.phut)} phút<br />
-            <small>{x.post.ten}{x.uoc ? ' (ước lượng, không có mạng)' : ''}</small>
-          </>
-        );
-      },
-    },
   ];
+
+  // Thời gian tới bưu cục hiện riêng phía trên bảng: để làm cột cuối thì khung 360 px che mất (phải cuộn ngang).
+  const routeInfo = (r) => {
+    const x = routes[r.ma];
+    if (!x) return <span style={{ color: '#888' }}>Đang tính đường đi...</span>;
+    if (x.error) return <span style={{ color: '#cf1322' }}>{x.error}</span>;
+    return (
+      <>
+        <b>{Math.round(x.phut)} phút</b> · {fmt(x.km)} km bằng ô tô tới {x.post.ten}
+        <small style={{ color: '#888' }}>{x.uoc ? ' (ước lượng, không gọi được WeRouting)' : ' · WeRouting'}</small>
+      </>
+    );
+  };
 
   return (
     <div style={{ padding: 12, height: '100%', overflowY: 'auto' }}>
       <h3 style={{ marginTop: 0 }}>
-        So sánh khu vực {rows.some((r) => r.moPhong) && <Tag color="orange">Có số liệu mô phỏng</Tag>}
+        So sánh khu vực {tenNganh && <Tag color="blue">MPI theo ngành: {tenNganh}</Tag>} {rows.some((r) => r.moPhong) && <Tag color="orange">Có số liệu mô phỏng</Tag>}
       </h3>
       <Select
         mode="multiple"
@@ -199,6 +221,14 @@ export default function SoSanh() {
         <Empty style={{ marginTop: 24 }} description="Chọn 2–3 khu vực để so sánh" />
       ) : (
         <>
+          <div style={{ marginTop: 12, padding: '8px 10px', background: '#f6f8fa', borderRadius: 6 }}>
+            <div style={{ fontWeight: 600, marginBottom: 4 }}>Thời gian tới bưu cục gần nhất</div>
+            {rows.map((r, i) => (
+              <div key={r.ma} style={{ fontSize: 13, lineHeight: 1.6 }}>
+                <b style={{ color: COLORS[i] }}>● {r.ten}:</b> {routeInfo(r)}
+              </div>
+            ))}
+          </div>
           <Table
             style={{ marginTop: 12 }} size="small" rowKey="ma" pagination={false}
             dataSource={rows} columns={columns} scroll={{ x: 'max-content' }}

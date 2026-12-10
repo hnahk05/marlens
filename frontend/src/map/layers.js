@@ -151,9 +151,23 @@ export function resetFill(map, which) {
 }
 
 export function fitToBbox(map, bbox, options = {}) {
-  map.fitBounds([[bbox[0], bbox[1]], [bbox[2], bbox[3]]], {
+  // Khung bản đồ chưa có kích thước (đang ẩn/đổi cỡ) thì fitBounds ném lỗi NaN làm trắng cả app (BUG-G4-04)
+  const box = map.getContainer?.();
+  if (!bbox?.every(Number.isFinite) || (box && (!box.clientWidth || !box.clientHeight))) return;
+  const fit = () => map.fitBounds([[bbox[0], bbox[1]], [bbox[2], bbox[3]]], {
     padding: 40, maxZoom: 12, duration: 800, ...options,
   });
+  try {
+    fit();
+  } catch {
+    // Khung đã có kích thước nhưng bản đồ chưa cập nhật theo: đo lại rồi thử một lần nữa
+    try {
+      map.resize();
+      fit();
+    } catch (e) {
+      console.warn('Bỏ qua fitBounds:', e.message);
+    }
+  }
 }
 
 // Dùng ở GĐ4 (TV4 gọi qua useMap())
