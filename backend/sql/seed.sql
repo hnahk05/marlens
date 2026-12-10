@@ -2,7 +2,7 @@
 --   cd backend; python tools/tao_seed.py
 -- Docker chạy file này khi tạo volume mới (sau schema.sql). Nạp lại vào CSDL đang có
 -- (xóa sạch 4 bảng rồi nạp, các VIEW vẫn giữ):
---   Get-Content backend/sql/seed.sql -Raw | docker compose exec -T db psql -U marlens -d marlens -v ON_ERROR_STOP=1
+--   docker compose exec -T db psql -U marlens -d marlens -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/seed.sql
 -- Nguồn từng lớp: bảng nguon_du_lieu ở cuối file, chi tiết ở data/sources.md.
 SET client_encoding = 'UTF8';
 SET client_min_messages = warning;
@@ -7185,7 +7185,7 @@ Ranh giới 34 tỉnh/thành phố	Vietnamese Provinces Database v5.2.0 (sapnhap
 Ranh giới 126 xã/phường Hà Nội	Vietnamese Provinces Database v5.2.0 (sapnhap.bando.com.vn, Bộ NN&MT)	2025	Thí điểm cấp xã tại Hà Nội (ma_tinh = 01); CRS EPSG:4326.
 Dân số và diện tích (34 tỉnh)	Nghị quyết 202/2025/QH15	2025	Tổng hợp 34 tỉnh/TP ~113,6 triệu người (bao gồm dân số quản lý hành chính/tạm trú tại địa phương).
 Dân số và diện tích (126 xã/phường Hà Nội)	Nghị quyết 1656/NQ-UBTVQH15	2025	Khớp 126/126 đơn vị và tổng dân số 8.807.523 người của TP Hà Nội.
-Điểm bán lẻ, bưu cục và đối thủ (POI Hà Nội)	OpenStreetMap (Overpass Turbo)	12/2026	6.998 điểm (Point) cho 10 mã loại; dữ liệu cộng đồng có thể thiếu một số điểm thực tế.
+Điểm bán lẻ, bưu cục và đối thủ (POI Hà Nội)	OpenStreetMap (Overpass Turbo)	12/2026	6.998 điểm (Point, 10 mã loại); độ phủ OSM không đều ở ngoại thành (my_pham 21/126 xã, nha_cua 28/126 xã).
 \.
 
 SELECT setval('poi_id_seq', COALESCE((SELECT max(id) FROM poi), 1));
