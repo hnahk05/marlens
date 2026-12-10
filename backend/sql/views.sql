@@ -1,7 +1,7 @@
--- Hai VIEW cho MPI và bộ lọc (GĐ3). Chạy sau schema.sql; docker-compose chạy
+-- Hai VIEW cho MPI và bộ lọc (GĐ3) cùng index đi kèm (GĐ4). Chạy sau schema.sql; docker-compose chạy
 -- các file trong thư mục này theo thứ tự tên nên lần khởi tạo đầu tự có VIEW.
 -- CSDL đã có sẵn thì áp dụng lại bất cứ lúc nào (CREATE OR REPLACE, không mất dữ liệu):
---   docker compose exec -T db psql -U marlens -d marlens < backend/sql/views.sql
+--   docker compose exec -T db psql -U marlens -d marlens -f /docker-entrypoint-initdb.d/views.sql
 
 -- poi_dem: số POI mỗi loại ở mỗi xã/phường. Có đủ mọi tổ hợp (xã, loại) của các loại
 -- đã nạp, và ghi 0 tường minh khi xã không có điểm nào. MPI (app/mpi/indicators.py)
@@ -34,3 +34,10 @@ LEFT JOIN LATERAL (
   ORDER BY b.geom <-> ST_PointOnSurface(x.geom)
   LIMIT 1
 ) bc ON TRUE;
+
+-- Index phục vụ hai VIEW trên (GĐ4, đo trên 126 xã Hà Nội: chi_tieu_xa 531 ms -> ~30 ms).
+-- poi_ma_xa_loai_idx: đếm POI theo xã và loại không phải quét cả bảng poi mỗi xã.
+-- poi_buu_cuc_geom_idx: tìm bưu cục gần nhất (<->) chỉ duyệt các điểm bưu cục,
+-- không lướt qua hàng nghìn POI loại khác trong index GIST chung.
+CREATE INDEX IF NOT EXISTS poi_ma_xa_loai_idx ON poi (ma_xa, loai);
+CREATE INDEX IF NOT EXISTS poi_buu_cuc_geom_idx ON poi USING GIST (geom) WHERE loai = 'buu_cuc';

@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.routers import (  # thêm router mới vào đây
+    compare,
     geo,
     mpi,
     pois,
@@ -34,3 +35,4 @@ app.include_router(search.router, prefix="/api")
 app.include_router(pois.router, prefix="/api")
 app.include_router(sources.router, prefix="/api")
 app.include_router(mpi.router, prefix="/api")
+app.include_router(compare.router, prefix="/api")
