@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel, Field
 
 from app.db import get_conn
@@ -14,8 +14,33 @@ router = APIRouter(tags=["Chọn ngành và MPI"])
 NGANH_JSON = Path(__file__).resolve().parent.parent / "mpi" / "nganh.json"
 
 SQL_HINH_HOC = """
-SELECT ma_xa, ST_AsGeoJSON(ST_Multi(ST_SimplifyPreserveTopology(geom, %(sai_so)s)), 6)::json AS geometry
+SELECT ma_xa, ST_AsGeoJSON(ST_Multi(ST_SimplifyPreserveTopology(geom, %(sai_so)s)), 6) AS geometry
 FROM xa_phuong WHERE ma_tinh = %(ma_tinh)s ORDER BY ma_xa"""
+
+# Hình học đã đơn giản hóa theo tỉnh, giữ dạng chuỗi GeoJSON để ghép thẳng vào
+# response. Đơn giản hóa 126 xã Hà Nội tốn ~200 ms mỗi lần mà ranh giới không đổi
+# khi chạy app, nên chỉ làm một lần. Nạp lại ranh giới thì khởi động lại backend.
+_HINH_HOC_CACHE: dict[str, list[tuple[str, str]]] = {}
+
+
+def doc_nganh() -> list[dict]:
+    return json.loads(NGANH_JSON.read_text(encoding="utf-8"))
+
+
+def hinh_hoc_xa(conn, ma_tinh: str) -> list[tuple[str, str]]:
+    """[(ma_xa, chuỗi GeoJSON geometry)] của các xã trong tỉnh, sắp theo mã."""
+    if ma_tinh not in _HINH_HOC_CACHE:
+        rows = conn.execute(
+            SQL_HINH_HOC, {"sai_so": SAI_SO_XA, "ma_tinh": ma_tinh}
+        ).fetchall()
+        if not rows:
+            return []  # không cache: tỉnh có thể được nạp dữ liệu sau
+        _HINH_HOC_CACHE[ma_tinh] = [(r["ma_xa"], r["geometry"]) for r in rows]
+    return _HINH_HOC_CACHE[ma_tinh]
+
+
+def _dumps(obj) -> str:
+    return json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
 
 
 class MpiRequest(BaseModel):
@@ -33,14 +58,13 @@ class MpiRequest(BaseModel):
 @router.get("/nganh")
 def nganh():
     """Danh mục ngành và trọng số mặc định (đọc từ app/mpi/nganh.json của TV4)."""
-    catalog = json.loads(NGANH_JSON.read_text(encoding="utf-8"))
     return [
         {
             "ma_nganh": n["ma_nganh"],
             "ten": n["ten"],
             "trong_so_mac_dinh": n["trong_so_mac_dinh"],
         }
-        for n in catalog
+        for n in doc_nganh()
     ]
 
 
@@ -54,9 +78,7 @@ def mpi(body: MpiRequest):
     with get_conn() as conn:
         if not tinh_ton_tai(conn, body.ma_tinh):
             raise HTTPException(404, f"Không có tỉnh mã {body.ma_tinh}")
-        hinh_hoc = conn.execute(
-            SQL_HINH_HOC, {"sai_so": SAI_SO_XA, "ma_tinh": body.ma_tinh}
-        ).fetchall()
+        hinh_hoc = hinh_hoc_xa(conn, body.ma_tinh)
     if not hinh_hoc:
         raise HTTPException(409, f"Tỉnh {body.ma_tinh} chưa có dữ liệu cấp xã/phường")
 
@@ -65,21 +87,21 @@ def mpi(body: MpiRequest):
     except ValueError as e:
         raise HTTPException(422, str(e)) from e
 
+    # Ghép chuỗi JSON thay vì để FastAPI duyệt lại ~470 kB tọa độ (tiết kiệm ~0,5 s).
     theo_ma = {r["ma"]: r for r in ket_qua["xep_hang"]}
     features = []
-    for h in hinh_hoc:
-        r = theo_ma.get(h["ma_xa"])
+    for ma_xa, geometry in hinh_hoc:
+        r = theo_ma.get(ma_xa, {})
+        properties = {
+            "ma_xa": ma_xa,
+            "ten": r.get("ten"),
+            "ma_tinh": body.ma_tinh,
+            "mpi": r.get("mpi"),
+            "hang": r.get("hang"),
+        }
         features.append(
-            {
-                "type": "Feature",
-                "geometry": h["geometry"],
-                "properties": {
-                    "ma_xa": h["ma_xa"],
-                    "ten": r["ten"] if r else None,
-                    "ma_tinh": body.ma_tinh,
-                    "mpi": r["mpi"] if r else None,
-                    "hang": r["hang"] if r else None,
-                },
-            }
+            f'{{"type":"Feature","geometry":{geometry},"properties":{_dumps(properties)}}}'
         )
-    return {**ket_qua, "geojson": {"type": "FeatureCollection", "features": features}}
+    geojson = '{"type":"FeatureCollection","features":[' + ",".join(features) + "]}"
+    noi_dung = _dumps(ket_qua)[:-1] + ',"geojson":' + geojson + "}"
+    return Response(content=noi_dung, media_type="application/json")

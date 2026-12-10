@@ -23,22 +23,6 @@ BA_DINH = "00004"
 KEYS_NGANH = {"dan_so", "mat_do", "so_diem_ban", "khoang_cach_buu_cuc", "so_doi_thu"}
 
 
-@pytest.fixture(scope="module")
-def poi_client(db_client):
-    """Client cho test cần POI Hà Nội và 2 VIEW đã có trong CSDL."""
-    with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
-        n_poi = conn.execute("SELECT count(*) FROM poi").fetchone()[0]
-        co_view = conn.execute(
-            "SELECT to_regclass('poi_dem') IS NOT NULL AND to_regclass('chi_tieu_xa') IS NOT NULL"
-        ).fetchone()[0]
-        n_nguon = conn.execute("SELECT count(*) FROM nguon_du_lieu").fetchone()[0]
-    if n_poi == 0 or n_nguon == 0:
-        pytest.skip("Chưa nạp POI/nguồn dữ liệu, chạy python scripts/load_data.py")
-    if not co_view:
-        pytest.skip("Chưa có VIEW, chạy backend/sql/views.sql")
-    return db_client
-
-
 # ---------- không cần CSDL ----------
 
 

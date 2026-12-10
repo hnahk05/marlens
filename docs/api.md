@@ -25,15 +25,29 @@ Người giữ: TV2. Đổi hợp đồng phải báo TV3, TV4 và sửa file n�
 | GET | `/api/sources` | – | `[{lop, nguon, ky, ghi_chu}]` | GĐ3 |
 | GET | `/api/nganh` | – | `[{ma_nganh, ten, trong_so_mac_dinh}]` | GĐ3 |
 | POST | `/api/mpi` | body JSON có `nganh` | `trong_so_da_chuan_hoa, xep_hang, geojson` | GĐ3 bản đầu, GĐ4 đủ |
-| GET | `/api/compare` | `ma` = 2–3 mã, cách nhau dấu phẩy | Thống kê và MPI từng khu vực | GĐ4 |
+| GET | `/api/compare` | `ma` = 2–3 mã cùng cấp, cách nhau dấu phẩy; `nganh` (tùy chọn) | `nganh, trong_so_da_chuan_hoa, khu_vuc: [{ma, cap, ten, ..., chi_tieu, tam, buu_cuc_gan_nhat, mpi, hang, ...}]` (Ví dụ 4) | GĐ4 |
 
 Trọng số gửi lên `/api/mpi` phải ≥ 0 và tổng > 0, nếu không trả 422. Mã không tồn tại trả 404.
 
-## Trạng thái (cập nhật GĐ3, 05/12)
+## Trạng thái (cập nhật GĐ4, 09/12)
 
-Đã chạy với dữ liệu thật (34 tỉnh, 126 xã/phường Hà Nội, 6.998 POI Hà Nội): `/api/health`, `/api/provinces`, `/api/provinces/{ma_tinh}/wards`, `/api/geo/provinces`, `/api/geo/wards`, `/api/statistics/{ma}`, `/api/search`, `/api/filter`, `/api/pois`, `/api/sources`, `/api/nganh`, `POST /api/mpi` (đủ dạng ở Ví dụ 2). `/api/compare` làm ở GĐ4.
+Đủ 14 endpoint ở bảng trên, đã chạy với dữ liệu thật (34 tỉnh, 126 xã/phường Hà Nội, 6.998 POI Hà Nội) và có test trong `backend/tests/` (`test_api_gd4.py` cho GĐ4).
 
-CSDL cần thêm hai VIEW `poi_dem` và `chi_tieu_xa` (`backend/sql/views.sql`). Máy đã có CSDL từ trước chạy một lần: `docker compose exec -T db psql -U marlens -d marlens < backend/sql/views.sql`.
+CSDL cần hai VIEW `poi_dem`, `chi_tieu_xa` và hai index trên bảng `poi` (đều ở `backend/sql/views.sql`). `run.bat` tự áp dụng lại file này mỗi lần chạy; chạy tay thì dùng `docker compose exec -T db psql -U marlens -d marlens -f /docker-entrypoint-initdb.d/views.sql`. Máy mới (volume trống) tự có đủ dữ liệu, VIEW và index nhờ `schema.sql` → `seed.sql` → `views.sql`, xem `backend/README.md`.
+
+Thời gian phản hồi đo ngày 09/12 trên laptop của nhóm (TestClient, CSDL Docker cục bộ, trung vị 3 lần sau lần gọi đầu). Mục tiêu GĐ4 là < 1 s:
+
+| Endpoint | Kích thước | Thời gian |
+| --- | --- | --- |
+| `/api/provinces`, `/api/statistics/{ma}`, `/api/search`, `/api/sources`, `/api/nganh` | ≤ 4 kB | 10–50 ms |
+| `/api/filter?ma_tinh=01&chua_co_buu_cuc=true` | 6 kB | 70 ms |
+| `/api/pois` (toàn bộ 6.998 điểm) | 1,1 MB | 90 ms |
+| `/api/geo/provinces` | 206 kB | 270 ms |
+| `/api/geo/wards?ma_tinh=01` | 451 kB | 330 ms |
+| `POST /api/mpi` (Hà Nội) | 472 kB | 150 ms (lần đầu sau khi bật backend ~560 ms); trước GĐ4 là 1,5 s |
+| `/api/compare` 3 xã có `nganh` | 5 kB | 190 ms |
+
+`POST /api/mpi` nhanh hơn nhờ ba thay đổi. VIEW `chi_tieu_xa` có thêm 2 index nên giảm từ 530 ms xuống 30 ms. Hình học xã đã đơn giản hóa được giữ trong bộ nhớ backend nên chỉ tính một lần. GeoJSON được ghép thẳng thành chuỗi JSON. Nạp lại ranh giới xã thì khởi động lại backend.
 
 Ghi chú cho GĐ3:
 
@@ -42,6 +56,31 @@ Ghi chú cho GĐ3:
 - `/api/pois`: `bbox` = `minLng,minLat,maxLng,maxLat`; `loai` = một hoặc nhiều mã cách nhau dấu phẩy. Sai bbox hoặc mã loại không có trong dữ liệu trả 422 (kèm danh sách loại hợp lệ). Mã loại hiện có: `an_uong, tien_loi, thoi_trang, sieu_thi, dien_tu, cho, buu_cuc, nha_cua, my_pham, tttm`. `ten` là `null` khi OSM không có tên. Trả `application/geo+json`.
 - `/api/nganh`: đọc `backend/app/mpi/nganh.json` (TV4 giữ).
 - `POST /api/mpi`: `ma_tinh` mặc định `"01"`. Trọng số âm, tất cả bằng 0 hoặc mã chỉ tiêu lạ, ngành không có: 422. Tỉnh không có: 404. Tỉnh có nhưng chưa có dữ liệu cấp xã: 409. `geojson` là FeatureCollection xã/phường của tỉnh với properties `ma_xa, ten, ma_tinh, mpi, hang` (`mpi`, `hang` là `null` nếu thiếu chỉ tiêu), cùng mức đơn giản hóa với `/api/geo/wards`.
+
+Ghi chú cho GĐ4:
+
+- `/api/compare`:
+  - **Tham số `ma`:**
+    - 2 hoặc 3 mã khác nhau, cách nhau bằng dấu phẩy. Khoảng trắng quanh mã được bỏ qua.
+    - Các mã phải cùng là tỉnh (2 chữ số) hoặc cùng là xã/phường (5 chữ số).
+    - Sai số lượng, trùng mã, khác cấp hay sai định dạng đều trả 422. Mã đúng dạng nhưng không có trong CSDL trả 404 (ghi mã đó trong `detail`).
+    - Thứ tự `khu_vuc` giữ đúng thứ tự trong `ma`.
+  - **Tham số `nganh`** (tùy chọn): mã từ `/api/nganh`; ngành lạ trả 422.
+  - **Chỉ tiêu:**
+    - Cấp tỉnh có `dan_so, dien_tich_km2, mat_do`.
+    - Cấp xã/phường có thêm `so_diem_ban` và `khoang_cach_buu_cuc` (km, 2 chữ số thập phân).
+    - Khi có `nganh`, xã/phường có thêm `so_doi_thu`.
+    - 3 chỉ tiêu đầu giống hệt `/api/statistics/{ma}`. Hai chỉ tiêu POI lấy từ VIEW `chi_tieu_xa`, với `nguon`, `ky` của lớp POI trong `/api/sources`.
+  - **`tam` và `buu_cuc_gan_nhat`:**
+    - `tam` là `[lng, lat]`, điểm đại diện luôn nằm trong ranh giới.
+    - `buu_cuc_gan_nhat` gồm `{ten, toa_do: [lng, lat], khoang_cach_km}`: bưu cục gần `tam` nhất theo đường chim bay. Đây là cùng số liệu với chỉ tiêu MPI.
+    - TV3 dùng hai tọa độ này để gọi WeRouting vẽ đường đi.
+    - Cấp tỉnh, hoặc khi chưa nạp bưu cục, thì `buu_cuc_gan_nhat` là `null`.
+  - **MPI:**
+    - Khi có `nganh`, các trường `mpi, hang, thanh_phan, thieu_du_lieu` lấy từ bảng xếp hạng toàn tỉnh với trọng số mặc định của ngành, khớp đúng `POST /api/mpi` không gửi `trong_so`.
+    - `tong_so_xa` là số xã trong bảng xếp hạng đó, để hiển thị kiểu "hạng 11/126".
+    - Không có `nganh`, hoặc so sánh cấp tỉnh, thì các trường này và `trong_so_da_chuan_hoa` là `null`.
+- `POST /api/mpi`: hợp đồng không đổi. Response vẫn là JSON (`application/json`), chỉ cách dựng bên trong khác đi.
 
 Ghi chú cho frontend:
 
@@ -98,3 +137,33 @@ Kết quả thật của `GET /api/statistics/00004`:
 ```
 
 Chỉ tiêu chưa có dữ liệu có dạng `{"ma_chi_tieu": "so_diem_ban", ..., "gia_tri": null, "ky": null, "nguon": null, "loai_du_lieu": null}`.
+
+## Ví dụ 4: `GET /api/compare`
+
+Kết quả thật của `GET /api/compare?ma=00004,00008&nganh=my_pham`. Ở đây rút gọn: lược khu vực thứ hai (Ngọc Hà, hạng 11/126) và các chỉ tiêu dân số/diện tích/mật độ, vốn giống hệt Ví dụ 3. Số thập phân dài cũng đã cắt bớt.
+
+```json
+{"nganh": "my_pham",
+ "trong_so_da_chuan_hoa": {"dan_so": 0.25, "mat_do": 0.25, "so_diem_ban": 0.15,
+                           "khoang_cach_buu_cuc": 0.2, "so_doi_thu": 0.15},
+ "khu_vuc": [
+   {"ma": "00004", "cap": "xa", "ten": "Ba Đình", "loai": "Phường",
+    "ma_tinh": "01", "ten_tinh": "Hà Nội",
+    "tam": [105.836365, 21.039446],
+    "chi_tieu": [
+      ...,
+      {"ma_chi_tieu": "so_diem_ban", "ten": "Số điểm bán lẻ", "gia_tri": 26, "don_vi": "điểm",
+       "ky": "12/2026", "nguon": "OpenStreetMap (Overpass Turbo)", "loai_du_lieu": "quan_sat"},
+      {"ma_chi_tieu": "khoang_cach_buu_cuc", "ten": "Khoảng cách tới bưu cục gần nhất",
+       "gia_tri": 0.51, "don_vi": "km", "ky": "12/2026",
+       "nguon": "OpenStreetMap (Overpass Turbo)", "loai_du_lieu": "quan_sat"},
+      {"ma_chi_tieu": "so_doi_thu", "ten": "Số đối thủ cùng ngành", "gia_tri": 2, "don_vi": "điểm",
+       "ky": "12/2026", "nguon": "OpenStreetMap (Overpass Turbo)", "loai_du_lieu": "quan_sat"}],
+    "buu_cuc_gan_nhat": {"ten": "Bưu điện Thanh Niên", "toa_do": [105.836612, 21.04404],
+                         "khoang_cach_km": 0.51},
+    "mpi": 54.95, "hang": 26, "tong_so_xa": 126,
+    "thanh_phan": {"dan_so": 0.33, "mat_do": 0.39, "so_diem_ban": 0.27,
+                   "khoang_cach_buu_cuc": 0.97, "so_doi_thu": 0.89},
+    "thieu_du_lieu": []},
+   {"ma": "00008", "ten": "Ngọc Hà", "mpi": 65.89, "hang": 11, "...": "..."}]}
+```
