@@ -1,8 +1,10 @@
-fastapi
-uvicorn[standard]
-psycopg[binary]
-numpy
-pandas
-pytest
-httpx
-ruff
+# Ghim đúng phiên bản đã kiểm thử ở GĐ4 (147/147 test), để máy mới cài ra cùng bản như
+# máy nhóm demo. Muốn nâng phiên bản: báo TV2, chạy lại pytest rồi sửa file này.
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+psycopg[binary]==3.3.9
+numpy==2.5.5
+pandas==3.1.1
+pytest==9.2.0
+httpx==0.28.1
+ruff==0.17.6
