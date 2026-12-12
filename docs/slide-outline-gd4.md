@@ -75,7 +75,17 @@ Tổng hợp từ nội dung các thành viên gửi: TV1 (`data/data_quality.md
 **Hình:** `07-an-uong-xep-hang-thay-doi.jpg`
 
 - Cùng 5 địa bàn dẫn đầu nhưng đổi thứ tự: Bạch Mai 75,96 · **Tương Mai lên 2** · Văn Miếu lên 3 · Hà Đông 4 · **Hoàn Kiếm xuống 5**
-- Lý do: Ăn uống bỏ trọng số bưu cục, tăng mật độ, điểm bán, đối thủ; Hoàn Kiếm có 895 quán ăn trên OSM nên điểm cạnh tranh bằng 0
+- Lý do: Ăn uống bỏ trọng số bưu cục, tăng mật độ, điểm bán và đối thủ. Hoàn Kiếm có số POI Ăn uống ghi nhận cao nhất (895 điểm: nhà hàng, cà phê, đồ ăn nhanh), nên điểm thành phần đối thủ bằng 0 sau khi đảo chiều.
+
+**Bảng bổ sung GĐ5 — Độ nhạy trong ngành Mỹ phẩm:**
+
+| Cấu hình | Trùng top 10 mặc định | Thay đổi chính |
+|---|---:|---|
+| Mặc định | 10/10 | Bạch Mai hạng 1 (80,33) |
+| Ưu tiên dân cư | 10/10 | Hoàn Kiếm lên hạng 1 (78,63) |
+| Ưu tiên bưu cục | 9/10 | Ngọc Hà thay Giảng Võ trong top 10 |
+
+**Lời nói:** Trùng thành viên không có nghĩa là trùng thứ hạng. Ba cấu hình đều dùng cùng dữ liệu và ngành. [Số liệu và trọng số đã đối chiếu lại qua API](../analysis/danh_gia_mpi_gd5.md).
 
 ## Slide 9 — Dữ liệu và độ tin cậy (TV1)
 
@@ -85,7 +95,7 @@ Tổng hợp từ nội dung các thành viên gửi: TV1 (`data/data_quality.md
 | Dân số, diện tích | NQ 202/2025/QH15, NQ 1656/NQ-UBTVQH15 | 2025 | Cao |
 | POI (6.998 điểm, 10 loại) | OpenStreetMap | 12/2026 | Trung bình; thấp ở ngoại thành |
 
-**Cảnh báo:** Mỹ phẩm chỉ có điểm ở 21/126 xã, Nhà cửa 28/126 → số 0 là thiếu dữ liệu, không phải không có cửa hàng.
+**Cảnh báo:** OSM ghi nhận POI Mỹ phẩm ở 21/126 xã/phường, Nhà cửa 28/126 và Ăn uống 88/126. `0` nghĩa là không ghi nhận POI trong bộ đã nạp, không chứng minh ngoài thực tế không có cửa hàng; `null` mới là thiếu đầu vào tính MPI.
 
 ## Slide 10 — Kiểm thử (TV5)
 
