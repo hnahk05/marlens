@@ -63,3 +63,22 @@ Kết quả chạy kiểm tra chéo `scripts/check_gd4.py` giữa `pois.geojson`
 - **Lưu ý khi phân tích MPI:** Với các ngành ít điểm trên OSM (`my_pham`, `nha_cua`), giá trị `0` ở các xã ngoại thành phản ánh **chưa có dữ liệu gắn thẻ trên OSM** chứ không đồng nghĩa ngoài thực tế không có cửa hàng cạnh tranh; cần kết hợp khảo sát thực địa khi ra quyết định.
 - **Bưu cục gần nhất (`data/processed/nearest_post_office.csv`):** Đã tính sẵn tọa độ tâm xã và bưu cục gần nhất cho đủ **126/126** xã/phường (`min = 0,106 km`, `trung vị = 3,251 km`, `max = 13,716 km`) để phục vụ và đối chiếu với WeRouting.
 
+## 5. Đối chiếu ngẫu nhiên 10 khu vực giữa ứng dụng và nguồn gốc (Giai đoạn 5)
+Thực hiện kiểm tra chéo ngày 12/12/2026 trên giao diện web (`localhost:5173`) và API Backend (`localhost:8000`) với dữ liệu nguồn gốc (`population_tinh.csv`, `population_hanoi.csv`, NQ 202/2025/QH15, NQ 1656/NQ-UBTVQH15):
+
+| STT | Mã | Tên khu vực | Cấp | Diện tích (km²) | Dân số (người) | Kết quả đối chiếu App ↔ Nguồn |
+| :-: | :-: | :--- | :---: | :---: | :---: | :---: |
+| 1 | `01` | Hà Nội | Tỉnh/TP | 3.359,84 | 8.807.523 | Khớp 100% |
+| 2 | `48` | Đà Nẵng | Tỉnh/TP | 11.859,59 | 3.065.628 | Khớp 100% |
+| 3 | `79` | Hồ Chí Minh | Tỉnh/TP | 6.772,59 | 14.002.598 | Khớp 100% |
+| 4 | `00292` | Bạch Mai | Phường (HN) | 2,95 | 129.571 | Khớp 100% |
+| 5 | `00070` | Hoàn Kiếm | Phường (HN) | 1,91 | 105.301 | Khớp 100% |
+| 6 | `00004` | Ba Đình | Phường (HN) | 2,97 | 65.023 | Khớp 100% |
+| 7 | `00226` | Văn Miếu - Quốc Tử Giám | Phường (HN) | 1,92 | 105.604 | Khớp 100% |
+| 8 | `00454` | Đông Anh | Xã (HN) | 48,68 | 118.183 | Khớp 100% |
+| 9 | `00385` | Trung Giã | Xã (HN) | 77,52 | 61.315 | Khớp 100% |
+| 10 | `09661` | Minh Châu | Xã (HN) | 10,36 | 6.646 | Khớp 100% |
+
+- **Kết luận:** `10/10` khu vực khớp chính xác giữa ứng dụng và nguồn gốc, không phát hiện sai lệch.
+
+
