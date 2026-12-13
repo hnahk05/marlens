@@ -31,7 +31,7 @@ Trọng số gửi lên `/api/mpi` phải ≥ 0 và tổng > 0, nếu không tr�
 
 ## Trạng thái (cập nhật GĐ4, 09/12)
 
-Đủ 14 endpoint ở bảng trên, đã chạy với dữ liệu thật (34 tỉnh, 126 xã/phường Hà Nội, 6.998 POI Hà Nội) và có test trong `backend/tests/` (`test_api_gd4.py` cho GĐ4).
+Đủ 13 endpoint ở bảng trên, đã chạy với dữ liệu thật (34 tỉnh, 126 xã/phường Hà Nội, 6.998 POI Hà Nội) và có test trong `backend/tests/` (`test_api_gd4.py` cho GĐ4).
 
 CSDL cần hai VIEW `poi_dem`, `chi_tieu_xa` và hai index trên bảng `poi` (đều ở `backend/sql/views.sql`). `run.bat` tự áp dụng lại file này mỗi lần chạy; chạy tay thì dùng `docker compose exec -T db psql -U marlens -d marlens -f /docker-entrypoint-initdb.d/views.sql`. Máy mới (volume trống) tự có đủ dữ liệu, VIEW và index nhờ `schema.sql` → `seed.sql` → `views.sql`, xem `backend/README.md`.
 
