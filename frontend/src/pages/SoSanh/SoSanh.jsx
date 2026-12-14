@@ -238,7 +238,7 @@ export default function SoSanh() {
           <div style={{ height: 220, marginTop: 8 }}>
             <ResponsiveContainer>
               <BarChart data={chart}>
-                <XAxis dataKey="name" />
+                <XAxis dataKey="name" interval={0} tick={{ fontSize: 11 }} />
                 <YAxis />
                 <Tooltip formatter={(v) => fmt(v)} />
                 <Bar dataKey="value">{chart.map((d) => <Cell key={d.name} fill={d.color} />)}</Bar>
