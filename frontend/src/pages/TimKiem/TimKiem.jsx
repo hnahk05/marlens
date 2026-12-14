@@ -73,7 +73,15 @@ export default function TimKiem() {
       return;
     }
     try {
-      const ctrl = new wemapgl.WeGeocoder({ placeholder: 'Nhập địa chỉ...' });
+      // wemap-gl-js 0.0.4 không có provider mặc định: thiếu dòng này thì mọi lần gõ đều lỗi
+      // "Cannot read properties of undefined (reading 'search')". Dùng geocode v1 vì
+      // v2/geocode-2 trả 404/400 với token của nhóm (kiểm tra 14/12/2026).
+      const ctrl = new wemapgl.WeGeocoder({
+        placeholder: 'Nhập địa chỉ...',
+        provider: wemapgl.weGeoCoderProvider({ version: 1, apiKey: import.meta.env.VITE_WEMAP_TOKEN }),
+        language: 'vi',
+        limit: 8,
+      });
       map.addControl(ctrl, 'top-right');
       geocoderRef.current = { map, ctrl };
       setAddrErr('');
