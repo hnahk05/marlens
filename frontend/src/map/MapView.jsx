@@ -39,7 +39,14 @@ export default function MapView() {
       setStatus('');
       setMap(map);
     });
-    return () => { map.remove(); setMap(null); };
+    // Khung bản đồ đổi kích thước (chuyển bố cục máy tính <-> điện thoại, kéo cửa sổ)
+    // mà sự kiện resize của window không bắt kịp -> vẽ lại theo kích thước mới.
+    const ro = new ResizeObserver(() => {
+      const el = ref.current;
+      if (el && el.clientWidth > 0 && el.clientHeight > 0) map.resize();
+    });
+    ro.observe(ref.current);
+    return () => { ro.disconnect(); map.remove(); setMap(null); };
   }, [setMap]); // setMap là setter của useState, không đổi -> bản đồ chỉ tạo một lần
 
   return (
