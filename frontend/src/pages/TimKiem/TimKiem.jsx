@@ -4,6 +4,7 @@ import {
   Button, Card, Checkbox, Input, InputNumber, Radio, Select, Slider, Tag, Typography,
 } from 'antd';
 import { api } from '../../api/client';
+import InfoPanel from '../../components/InfoPanel';
 import { useMapData } from '../../map/useMapData';
 import { useDebounced } from '../../utils/hooks';
 import { fmtNumber, normalizeText } from '../../utils/format';
@@ -31,6 +32,17 @@ export default function TimKiem() {
   const searching = active && found.term !== term;
   const results = active && found.term === term ? found.items : [];
   const searchMsg = active && found.term === term ? found.msg : '';
+  // Kết quả vừa bấm chọn: điền tên vào ô, ẩn danh sách gợi ý và hiện thông tin khu vực
+  // ngay trong màn hình này (trước đây khung thông tin chỉ có ở màn hình Bản đồ nên bấm
+  // vào gợi ý trông như không có gì xảy ra). Gõ tiếp thì danh sách hiện lại.
+  const [chosen, setChosen] = useState(null);
+  const picked = chosen && q === chosen.ten ? chosen : null;
+  const pick = (r) => {
+    setFPicked(null);
+    setChosen(r);
+    setQ(r.ten);
+    focusArea(r);
+  };
 
   useEffect(() => {
     if (term.length < 2) return undefined;
@@ -103,8 +115,10 @@ export default function TimKiem() {
   const [fResults, setFResults] = useState(null);
   const [fMsg, setFMsg] = useState('');
   const [fLoading, setFLoading] = useState(false);
+  const [fPicked, setFPicked] = useState(null); // xã vừa bấm trong kết quả lọc: hiện thông tin ngay trên danh sách
 
   const runFilter = async () => {
+    setFPicked(null);
     setFLoading(true);
     setFMsg('');
     try {
@@ -130,6 +144,7 @@ export default function TimKiem() {
     setNoPost(false);
     setFResults(null);
     setFMsg('');
+    setFPicked(null);
     highlightWards(null, []);
   };
 
@@ -144,11 +159,15 @@ export default function TimKiem() {
             placeholder="Gõ tên, có dấu hoặc không dấu (vd: ba dinh)"
             value={q}
             onChange={(e) => setQ(e.target.value)}
+            onPressEnter={() => { if (!picked && !searching && results[0]) pick(results[0]); }}
           />
-          {searching && <Typography.Text type="secondary">Đang tìm...</Typography.Text>}
-          {searchMsg && <Typography.Text type="secondary">{searchMsg}</Typography.Text>}
-          {results.map((r) => (
-            <button key={`${r.cap}-${r.ma}`} type="button" style={rowBtn} onClick={() => focusArea(r)}>
+          {!picked && searching && <Typography.Text type="secondary">Đang tìm...</Typography.Text>}
+          {!picked && searchMsg && <Typography.Text type="secondary">{searchMsg}</Typography.Text>}
+          {!picked && results.length > 0 && (
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>Bấm vào một kết quả (hoặc Enter để chọn kết quả đầu tiên)</Typography.Text>
+          )}
+          {!picked && results.map((r) => (
+            <button key={`${r.cap}-${r.ma}`} type="button" style={rowBtn} onClick={() => pick(r)}>
               <Tag color={r.cap === 'tinh' ? 'blue' : 'green'}>{r.cap === 'tinh' ? 'Tỉnh' : 'Xã/phường'}</Tag>
               <strong>{r.ten}</strong>
               {r.cap === 'xa' && r.ten_tinh && <span style={{ color: '#8c8c8c' }}>, {r.ten_tinh}</span>}
@@ -161,6 +180,8 @@ export default function TimKiem() {
           {addrErr && <Typography.Text type="danger">{addrErr}</Typography.Text>}
         </div>
       </Card>
+
+      {picked && <InfoPanel />}
 
       <Card size="small" title="Lọc xã/phường">
         <div style={col}>
@@ -227,8 +248,14 @@ export default function TimKiem() {
           {fResults && fResults.length > 0 && (
             <>
               <Typography.Text strong>{fResults.length} xã/phường phù hợp (viền cam trên bản đồ)</Typography.Text>
+              {fPicked && <InfoPanel />}
               {fResults.map((r) => (
-                <button key={r.ma} type="button" style={rowBtn} onClick={() => focusWard(r.ma, maTinh)}>
+                <button
+                  key={r.ma}
+                  type="button"
+                  style={r.ma === fPicked ? { ...rowBtn, borderColor: '#1677ff', background: '#f3f8ff' } : rowBtn}
+                  onClick={() => { setFPicked(r.ma); setChosen(null); focusWard(r.ma, maTinh); }}
+                >
                   {r.loai && <Tag color={r.loai === 'Phường' ? 'geekblue' : 'green'}>{r.loai}</Tag>}
                   <strong>{r.ten}</strong>
                   <div style={{ fontSize: 12, color: '#595959' }}>

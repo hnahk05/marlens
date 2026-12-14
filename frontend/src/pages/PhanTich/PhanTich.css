@@ -18,3 +18,15 @@
 .mpi-panel .ant-table.ant-table-small .ant-table-cell { padding-inline: 6px; }
 .mpi-contributions { margin: 0; }
 .mpi-contributions dd { flex-shrink: 0; margin: 0; }
+.mpi-ket-luan {
+  margin: 4px 0 16px;
+  padding: 10px 12px;
+  border: 1px solid #b7d4f0;
+  border-left: 4px solid #1677ff;
+  border-radius: 6px;
+  background: #f3f8ff;
+}
+.mpi-ket-luan .ant-typography { margin-bottom: 6px; }
+.mpi-ket-luan-top { font-weight: 600; }
+.mpi-ket-luan .mpi-ket-luan-note { margin: 6px 0 0; font-size: 12px; }
+.mpi-compare { margin-top: 20px; padding-top: 14px; border-top: 2px solid #eef1f5; scroll-margin-top: 8px; }

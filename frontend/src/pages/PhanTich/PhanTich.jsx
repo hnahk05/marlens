@@ -6,6 +6,8 @@ import { flyToArea } from '../../map/layers';
 import { useMap } from '../../map/useMap';
 import { PILOT_PROVINCE } from '../../map/useMapData';
 import { bboxOf } from '../../utils/geo';
+import { ketLuanXepHang } from '../../utils/nhanXet';
+import SoSanh from '../SoSanh/SoSanh';
 import { clearMpiLayer, MPI_BREAKS, showMpiLayer } from './mpiLayer';
 import {
   INDICATORS, contributions, initialResult, normalizeWeights, resultReducer, sliderWeights,
@@ -32,6 +34,30 @@ function MpiLegend() {
   );
 }
 
+// Thẻ kết luận phía trên bảng xếp hạng: đọc ra "nên khảo sát ở đâu, vì sao" và
+// đưa 3 khu vực đứng đầu xuống phần So sánh ngay bên dưới.
+function KetLuan({ data, tenNganh, onCompare }) {
+  const k = ketLuanXepHang({ tenNganh, xepHang: data.xep_hang, trongSo: data.trong_so_da_chuan_hoa });
+  if (!k) return null;
+  const toCompare = () => onCompare(k.top.map((r) => r.ma));
+  return (
+    <div className="mpi-ket-luan" role="region" aria-label="Kết luận">
+      <Text strong>{k.tieuDe}</Text>
+      <Paragraph className="mpi-ket-luan-top">{k.danhSach}</Paragraph>
+      {k.diemChung && <Paragraph>{k.diemChung}</Paragraph>}
+      {k.luuY && <Paragraph type="secondary">{k.luuY}</Paragraph>}
+      {k.top.length >= 2 && (
+        <Button type="primary" ghost size="small" onClick={toCompare}>
+          So sánh {k.top.length} khu vực này ↓
+        </Button>
+      )}
+      <Paragraph type="secondary" className="mpi-ket-luan-note">
+        MPI dùng để chọn khu vực ưu tiên khảo sát, không dự báo doanh thu.
+      </Paragraph>
+    </div>
+  );
+}
+
 export default function PhanTich() {
   const { map } = useMap();
   const [catalog, setCatalog] = useState(null);
@@ -41,6 +67,9 @@ export default function PhanTich() {
   const [weights, setWeights] = useState([0, 0, 0, 0, 0]);
   const [result, dispatch] = useReducer(resultReducer, initialResult);
   const sequence = useRef(0);
+  const compareRef = useRef(null);
+  // Khu vực đang so sánh; đổi key để dựng lại phần So sánh với danh sách mới.
+  const [compare, setCompare] = useState({ key: 0, codes: [] });
   const normalized = normalizeWeights(weights);
   const data = result.data;
   const geojson = data?.geojson;
@@ -119,6 +148,16 @@ export default function PhanTich() {
     }
   }
 
+  function openCompare(codes) {
+    setCompare((c) => ({ key: c.key + 1, codes: codes.slice(0, 3) }));
+    setTimeout(() => compareRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  }
+
+  function addToCompare(ma) {
+    const codes = compare.codes.includes(ma) ? compare.codes : [...compare.codes, ma].slice(-3);
+    openCompare(codes);
+  }
+
   function focusRow(row) {
     const bounds = boundsByCode.get(row.ma);
     if (map && bounds) flyToArea(map, bounds, { maxZoom: 14 });
@@ -139,8 +178,8 @@ export default function PhanTich() {
 
   return (
     <section className="mpi-panel" aria-labelledby="mpi-title">
-      <Title id="mpi-title" level={4}>Phân tích tiềm năng</Title>
-      <Paragraph type="secondary">126 xã/phường Hà Nội · MPI từ 0 đến 100, dùng để ưu tiên khảo sát.</Paragraph>
+      <Title id="mpi-title" level={4}>Phân tích &amp; So sánh</Title>
+      <Paragraph type="secondary">126 xã/phường Hà Nội · Chọn ngành → xem khu vực nên ưu tiên → so sánh 2–3 khu vực. MPI từ 0 đến 100, dùng để ưu tiên khảo sát.</Paragraph>
       {catalogError && (
         <Alert type="error" showIcon title={catalogError} action={(
           <Button size="small" onClick={() => { setCatalogError(''); setCatalogAttempt((n) => n + 1); }}>Thử lại</Button>
@@ -190,6 +229,11 @@ export default function PhanTich() {
       </div>
       {data && (
         <>
+          <KetLuan
+            data={data}
+            tenNganh={catalog?.find((item) => item.ma_nganh === industry)?.ten}
+            onCompare={openCompare}
+          />
           <Title level={5}>Bảng xếp hạng MPI</Title>
           <Text type="secondary">{data.xep_hang.filter((row) => row.mpi != null).length}/{data.xep_hang.length} địa bàn có điểm. Mở từng dòng để xem đóng góp.</Text>
           {map && <MpiLegend />}
@@ -205,18 +249,32 @@ export default function PhanTich() {
             expandable={{
               columnWidth: 34,
               expandedRowRender: (row) => (
-                <dl className="mpi-contributions">
-                  {contributions(row.thanh_phan, data.trong_so_da_chuan_hoa).map((points, i) => (
-                    <div key={INDICATORS[i][0]}>
-                      <dt>{INDICATORS[i][1]}</dt><dd>{points == null ? 'Thiếu dữ liệu' : `${format(points)} điểm`}</dd>
-                    </div>
-                  ))}
-                </dl>
+                <>
+                  <dl className="mpi-contributions">
+                    {contributions(row.thanh_phan, data.trong_so_da_chuan_hoa).map((points, i) => (
+                      <div key={INDICATORS[i][0]}>
+                        <dt>{INDICATORS[i][1]}</dt><dd>{points == null ? 'Thiếu dữ liệu' : `${format(points)} điểm`}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <Button size="small" style={{ marginTop: 6 }} disabled={compare.codes.includes(row.ma)} onClick={() => addToCompare(row.ma)}>
+                    {compare.codes.includes(row.ma) ? 'Đang so sánh' : 'Thêm vào so sánh ↓'}
+                  </Button>
+                </>
               ),
             }}
           />
         </>
       )}
+      <div ref={compareRef} className="mpi-compare">
+        <SoSanh
+          key={compare.key}
+          embedded
+          initialCodes={compare.codes}
+          nganh={data ? industry : null}
+          xepHang={data?.xep_hang}
+        />
+      </div>
     </section>
   );
 }

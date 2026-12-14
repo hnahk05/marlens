@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { diemManhYeu, ketLuanSoSanh, ketLuanXepHang } from './nhanXet.js';
+
+const trongSo = { dan_so: 0.25, mat_do: 0.25, so_diem_ban: 0.15, khoang_cach_buu_cuc: 0.2, so_doi_thu: 0.15 };
+
+test('điểm mạnh/yếu bỏ qua chỉ tiêu trọng số 0 và chỉ tiêu thiếu', () => {
+  const r = diemManhYeu(
+    { dan_so: 0.9, mat_do: 0.7, so_diem_ban: 0.1, khoang_cach_buu_cuc: null, so_doi_thu: 0.95 },
+    { ...trongSo, so_doi_thu: 0 },
+  );
+  assert.deepEqual(r.manh.map((x) => x.key), ['dan_so', 'mat_do']);
+  assert.deepEqual(r.yeu.map((x) => x.key), ['so_diem_ban']);
+});
+
+test('kết luận xếp hạng: top 3 có điểm, điểm chung, bỏ qua khu vực thiếu dữ liệu', () => {
+  const xepHang = [
+    { ma: 'a', ten: 'A', mpi: 80.33, hang: 1, thanh_phan: { dan_so: 0.9, mat_do: 0.8, so_diem_ban: 0.3, khoang_cach_buu_cuc: 0.9, so_doi_thu: 0.5 } },
+    { ma: 'b', ten: 'B', mpi: 75, hang: 2, thanh_phan: { dan_so: 0.7, mat_do: 0.9, so_diem_ban: 0.6, khoang_cach_buu_cuc: 0.8, so_doi_thu: 0.5 } },
+    { ma: 'c', ten: 'C', mpi: 70, hang: 3, thanh_phan: { dan_so: 0.6, mat_do: 0.7, so_diem_ban: 0.7, khoang_cach_buu_cuc: 0.95, so_doi_thu: 0.5 } },
+    { ma: 'd', ten: 'D', mpi: 60, hang: 4, thanh_phan: {} },
+    { ma: 'e', ten: 'E', mpi: null, hang: null, thanh_phan: {} },
+  ];
+  const k = ketLuanXepHang({ tenNganh: 'Mỹ phẩm', xepHang, trongSo });
+  assert.deepEqual(k.top.map((x) => x.ma), ['a', 'b', 'c']);
+  assert.equal(k.danhSach, 'A (MPI 80,3), B (MPI 75) và C (MPI 70)');
+  assert.equal(k.diemChung, 'Điểm chung: dân số đông, mật độ dân cao và gần bưu cục.');
+  assert.match(k.luuY, /ít điểm bán lẻ/);
+  assert.equal(k.thieu, 1);
+  assert.equal(ketLuanXepHang({ xepHang: [{ mpi: null }], trongSo }), null);
+});
+
+test('so sánh: chọn khu vực MPI cao nhất, nêu lý do và điểm yếu', () => {
+  const rows = [
+    { ten: 'Ba Đình', mpi: 54.95, hang: 26, tongSoXa: 126, thanhPhan: { dan_so: 0.33, mat_do: 0.39, so_diem_ban: 0.27, khoang_cach_buu_cuc: 0.97, so_doi_thu: 0.89 } },
+    { ten: 'Ngọc Hà', mpi: 65.89, hang: 11, tongSoXa: 126, thanhPhan: { dan_so: 0.49, mat_do: 0.63, so_diem_ban: 0.29, khoang_cach_buu_cuc: 0.97, so_doi_thu: 0.95 } },
+  ];
+  const k = ketLuanSoSanh(rows, 'Làm đẹp – mỹ phẩm');
+  assert.equal(k.chon, 'Ngọc Hà');
+  assert.equal(k.chiTiet, 'Ngọc Hà (hạng 11/126) xếp trên Ba Đình (hạng 26/126), chủ yếu nhờ dân số đông hơn và mật độ dân cao hơn.');
+  assert.equal(k.luuY, 'Điểm cần khảo sát thêm ở Ngọc Hà: ít điểm bán lẻ.');
+});
+
+test('so sánh: chênh dưới 2 điểm thì coi là ngang; chưa có MPI thì không kết luận', () => {
+  const k = ketLuanSoSanh([{ ten: 'A', mpi: 60, thanhPhan: {} }, { ten: 'B', mpi: 59.2, thanhPhan: {} }]);
+  assert.equal(k.chon, null);
+  assert.match(k.tieuDe, /gần tương đương/);
+  assert.equal(ketLuanSoSanh([{ ten: 'A', mpi: null }, { ten: 'B', mpi: null }]), null);
+  assert.equal(ketLuanSoSanh([{ ten: 'A', mpi: 50 }]), null);
+});

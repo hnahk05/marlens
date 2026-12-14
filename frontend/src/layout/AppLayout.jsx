@@ -2,7 +2,7 @@ import { Grid, Menu } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   EnvironmentOutlined, SearchOutlined, BarChartOutlined,
-  SwapOutlined, DatabaseOutlined,
+  DatabaseOutlined,
 } from '@ant-design/icons';
 import MapView from '../map/MapView';
 import Legend from '../components/Legend';
@@ -10,13 +10,14 @@ import Legend from '../components/Legend';
 const items = [
   { key: '/ban-do', icon: <EnvironmentOutlined />, label: 'Bản đồ' },
   { key: '/tim-kiem', icon: <SearchOutlined />, label: 'Tìm kiếm' },
-  { key: '/phan-tich', icon: <BarChartOutlined />, label: 'Phân tích' },
-  { key: '/so-sanh', icon: <SwapOutlined />, label: 'So sánh' },
+  { key: '/phan-tich', icon: <BarChartOutlined />, label: 'Phân tích & So sánh' },
   { key: '/nguon-du-lieu', icon: <DatabaseOutlined />, label: 'Nguồn' },
 ];
 
 const NAV_W = 200;
 const PANEL_W = 360;
+// Phân tích & So sánh gộp chung một khung nên cần rộng hơn để bảng không phải cuộn ngang.
+const PANEL_W_WIDE = 440;
 const TAB_H = 56;
 
 export default function AppLayout() {
@@ -26,6 +27,7 @@ export default function AppLayout() {
   const navigate = useNavigate();
   const selected = items.find((i) => pathname.startsWith(i.key))?.key;
   const selectedKeys = selected ? [selected] : [];
+  const panelW = pathname.startsWith('/phan-tich') ? PANEL_W_WIDE : PANEL_W;
 
   return (
     <div style={{ position: 'relative', height: '100%', overflow: 'hidden' }}>
@@ -34,7 +36,7 @@ export default function AppLayout() {
         style={{
           position: 'absolute', top: 0, right: 0,
           bottom: isDesktop ? 0 : TAB_H,
-          left: isDesktop ? NAV_W + PANEL_W : 0,
+          left: isDesktop ? NAV_W + panelW : 0,
         }}
       >
         <MapView />
@@ -47,7 +49,7 @@ export default function AppLayout() {
             <div style={{ padding: 16, fontWeight: 700, fontSize: 20 }}>MarLens</div>
             <Menu mode="inline" selectedKeys={selectedKeys} items={items} onClick={(e) => navigate(e.key)} style={{ border: 'none' }} />
           </div>
-          <div style={{ position: 'absolute', top: 0, bottom: 0, left: NAV_W, width: PANEL_W, background: '#fff', overflow: 'auto', padding: 16 }}>
+          <div style={{ position: 'absolute', top: 0, bottom: 0, left: NAV_W, width: panelW, background: '#fff', overflow: 'auto', padding: 16 }}>
             <Outlet />
           </div>
         </>
