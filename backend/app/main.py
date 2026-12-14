@@ -17,7 +17,7 @@ from app.routers import (  # thêm router mới vào đây
 app = FastAPI(title="MarLens API")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=os.getenv("CORS_ORIGINS", "http://localhost:5173").split(","),
+    allow_origins=os.getenv("CORS_ORIGINS", "http://localhost:5173,http://localhost:4173").split(","),
     allow_methods=["*"],
     allow_headers=["*"],
 )
