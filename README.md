@@ -13,7 +13,7 @@
 
 ## Chạy lần đầu
 
-Cài Git, Node.js 22 LTS, Python 3.12 và Docker Desktop. Các lệnh dưới đây dùng PowerShell. Chạy sau khi nhánh `develop` có Docker Compose, backend và frontend do TV2 và TV3 bàn giao. Repo khởi tạo mới chỉ có cấu trúc thư mục.
+Cài Git, Node.js 22 LTS, Python 3.12 (hoặc 3.11) và Docker Desktop. Các lệnh dưới đây dùng PowerShell. Chạy sau khi nhánh `develop` có Docker Compose, backend và frontend do TV2 và TV3 bàn giao. Repo khởi tạo mới chỉ có cấu trúc thư mục.
 
 ```powershell
 git clone https://github.com/hnahk05/marlens.git

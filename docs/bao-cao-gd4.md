@@ -325,6 +325,18 @@ Với dữ liệu dân cư và 6.998 điểm POI đã nạp, API tính được 
 
 MPI là chỉ số ưu tiên khảo sát, không phải dự báo doanh thu. Dữ liệu POI OpenStreetMap có độ phủ không đồng đều, và khoảng cách trong mô hình không phải thời gian di chuyển theo đường. Người dùng cần kiểm tra thực địa, chi phí và nhu cầu trước khi quyết định vị trí.
 
+#### Đối chiếu số liệu GĐ5
+
+Đã chạy lại API của app trên seed demo: cả 6 ngành đều có **126/126 xã/phường có điểm**; điểm và hạng trong bảng khớp GeoJSON theo mã xã. Top 5 Mỹ phẩm và Ăn uống giữ nguyên so với biên bản demo GĐ4. Chi tiết điểm và môi trường chạy: [Đánh giá MPI GĐ5](../analysis/danh_gia_mpi_gd5.md).
+
+| Kịch bản trong ngành Mỹ phẩm | Trọng số (%) — dân số / mật độ / điểm bán / bưu cục / đối thủ | Trùng top 10 mặc định | Khác biệt đáng chú ý |
+|---|---|---:|---|
+| Mặc định | 25 / 25 / 15 / 20 / 15 | 10/10 | Bạch Mai hạng 1 (80,33) |
+| Ưu tiên dân cư | 40 / 35 / 10 / 10 / 5 | 10/10 | Hoàn Kiếm lên hạng 1 (78,63); không đổi thành viên top 10 |
+| Ưu tiên bưu cục | 15 / 15 / 10 / 50 / 10 | 9/10 | Bạch Mai hạng 1 (86,92); Ngọc Hà vào thay Giảng Võ |
+
+Số trùng đo thành viên top 10, không đo số địa bàn giữ nguyên hạng. Kết quả chỉ mô tả ba cấu hình đã thử. [Câu hỏi phản biện và trả lời](phan-bien-mpi.md) phân tích các giả định và giới hạn của mô hình.
+
 ### 7.2 Đánh giá theo mục tiêu *(TV5, bản nháp)*
 
 | Mục tiêu | Đánh giá |

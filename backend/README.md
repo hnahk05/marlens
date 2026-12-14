@@ -9,7 +9,7 @@ Muốn chạy cả web (backend + frontend) bằng một cú bấm đúp thì d�
 | Phần mềm | Phiên bản | Ghi chú |
 | --- | --- | --- |
 | Git | bất kỳ | |
-| Python | 3.12 trở lên | Khi cài trên Windows, tick "Add python.exe to PATH" |
+| Python | 3.12 trở lên (3.11 vẫn cài được) | Khi cài trên Windows, tick "Add python.exe to PATH" |
 | Docker Desktop | bản mới | Windows cần WSL 2. Lần đầu mở Docker Desktop, chờ tới khi góc dưới báo "Engine running" |
 
 Kiểm tra:
