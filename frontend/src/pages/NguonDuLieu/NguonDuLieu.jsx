@@ -4,6 +4,7 @@ import {
 } from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
 import { api } from '../../api/client';
+import PageHeader from '../../components/PageHeader';
 import { NO_DATA_TEXT, normalizeText } from '../../utils/format';
 
 // Màn hình Nguồn dữ liệu (TV5, GĐ3): bảng nguồn, kỳ số liệu và ghi chú của mọi lớp,
@@ -81,16 +82,15 @@ export default function NguonDuLieu() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <Typography.Title level={4} style={{ margin: 0 }}>Nguồn dữ liệu</Typography.Title>
-        <Button size="small" icon={<ReloadOutlined />} onClick={reload} loading={loading}>Tải lại</Button>
-      </div>
-
-      <Typography.Text type="secondary" style={{ fontSize: 13 }}>
-        Mỗi lớp trên bản đồ ghi rõ nguồn và kỳ số liệu. Nguồn, kỳ của từng chỉ tiêu trong bảng
-        thông tin khu vực (màn hình Bản đồ) lấy từ cùng các nguồn dưới đây. Giá trị thiếu hiện
-        “{NO_DATA_TEXT}”, không tự điền 0.
-      </Typography.Text>
+      <PageHeader
+        title="Nguồn dữ liệu"
+        extra={<Button size="small" icon={<ReloadOutlined />} onClick={reload} loading={loading}>Tải lại</Button>}
+        sub={<>
+          Mỗi lớp trên bản đồ ghi rõ nguồn và kỳ số liệu. Nguồn, kỳ của từng chỉ tiêu trong bảng
+          thông tin khu vực (màn hình Bản đồ) lấy từ cùng các nguồn dưới đây. Giá trị thiếu hiện
+          “{NO_DATA_TEXT}”, không tự điền 0.
+        </>}
+      />
 
       {error && (
         <Alert

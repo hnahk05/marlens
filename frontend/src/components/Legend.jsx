@@ -21,12 +21,7 @@ export default function Legend() {
   const box = (color) => ({ width: 16, height: 12, background: color, border: '1px solid rgba(0,0,0,.2)', flex: 'none' });
 
   return (
-    <div
-      style={{
-        position: 'absolute', top: 12, left: 12, zIndex: 5, maxWidth: 230, padding: '8px 10px',
-        background: 'rgba(255,255,255,.95)', borderRadius: 6, boxShadow: '0 1px 4px rgba(0,0,0,.3)',
-      }}
-    >
+    <div className="ml-legend">
       <div style={{ fontWeight: 600, fontSize: 12, marginBottom: 4 }}>
         {title} ({unit})
         <div style={{ fontWeight: 400, color: '#8c8c8c' }}>{level === 'wards' ? 'Cấp xã/phường' : 'Cấp tỉnh'}</div>

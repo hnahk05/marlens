@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Empty, Select, Segmented, Table, Tag } from 'antd';
+import { Alert, Empty, Select, Segmented, Spin, Table, Tag } from 'antd';
+import { CarOutlined, CheckCircleFilled } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from '../../api/client';
@@ -11,7 +12,7 @@ import { ketLuanSoSanh } from '../../utils/nhanXet';
 import { clearRoutes, showRoutes } from './routeLayer';
 import { bboxCenter, routeToNearestPost } from './routing';
 
-const COLORS = ['#1f77b4', '#e31a1c', '#2ca02c'];
+const COLORS = ['#1456c6', '#e8590c', '#2f9e44'];
 const METRICS = [
   { k: 'mpi', t: 'MPI' },
   { k: 'dan_so', t: 'Dân số' },
@@ -222,9 +223,7 @@ export default function SoSanh({ embedded = false, nganh: nganhProp, initialCode
   return (
     <div style={embedded ? {} : { padding: 12, height: '100%', overflowY: 'auto' }}>
       {embedded ? (
-        <h4 style={{ margin: '0 0 8px' }}>
-          So sánh 2–3 khu vực {rows.some((r) => r.moPhong) && <Tag color="orange">Có số liệu mô phỏng</Tag>}
-        </h4>
+        rows.some((r) => r.moPhong) && <Tag color="orange" style={{ marginBottom: 8 }}>Có số liệu mô phỏng</Tag>
       ) : (
         <h3 style={{ marginTop: 0 }}>
           So sánh khu vực {tenNganh && <Tag color="blue">MPI theo ngành: {tenNganh}</Tag>} {rows.some((r) => r.moPhong) && <Tag color="orange">Có số liệu mô phỏng</Tag>}
@@ -237,23 +236,26 @@ export default function SoSanh({ embedded = false, nganh: nganhProp, initialCode
         filterOption={false}
         style={{ width: '100%' }}
         placeholder="Gõ tên xã/phường để thêm (tối đa 3)"
-        value={sel.map((ma) => ({ value: ma, label: rows.find((r) => r.ma === ma)?.ten ?? opts.find((o) => o.value === ma)?.item.ten ?? ma }))}
+        value={sel.map((ma) => ({ value: ma, label: rows.find((r) => r.ma === ma)?.ten ?? opts.find((o) => o.value === ma)?.item.ten ?? xepHang?.find((x) => x.ma === ma)?.ten ?? ma }))}
         options={opts}
         onSearch={onSearch}
         onChange={onChange}
         notFoundContent="Gõ ít nhất 2 ký tự"
       />
       {data.error && data.codes === codes && <Alert style={{ marginTop: 8 }} type="warning" showIcon title={data.error} />}
-      {!rows.length ? (
+      {!rows.length && codes && data.codes !== codes ? (
+        <div style={{ textAlign: 'center', padding: 24 }}><Spin tip="Đang tải số liệu so sánh..."><div style={{ height: 40 }} /></Spin></div>
+      ) : !rows.length ? (
         <Empty style={{ marginTop: 24 }} description={embedded ? 'Bấm "So sánh 3 khu vực này" ở phần Kết luận, hoặc gõ tên 2–3 xã/phường' : 'Chọn 2–3 khu vực để so sánh'} />
       ) : (
         <>
           {ketLuan ? (
-            <div role="region" aria-label="Khuyến nghị" style={{ marginTop: 12, padding: '10px 12px', background: '#f3f8ff', border: '1px solid #b7d4f0', borderLeft: '4px solid #1677ff', borderRadius: 6, fontSize: 13, lineHeight: 1.6 }}>
-              <div style={{ fontWeight: 600, fontSize: 14 }}>Khuyến nghị: {ketLuan.tieuDe}</div>
+            <div role="region" aria-label="Khuyến nghị" className="ml-reco">
+              <div className="ml-reco-label"><CheckCircleFilled /> Khuyến nghị</div>
+              <div className="ml-reco-title">{ketLuan.tieuDe}</div>
               <div>{ketLuan.chiTiet}</div>
-              {ketLuan.luuY && <div style={{ color: '#666' }}>{ketLuan.luuY}</div>}
-              <div style={{ color: '#888', fontSize: 12, marginTop: 4 }}>MPI dùng để chọn khu vực ưu tiên khảo sát, không dự báo doanh thu.</div>
+              {ketLuan.luuY && <div className="ml-reco-warn">{ketLuan.luuY}</div>}
+              <div className="ml-note" style={{ marginTop: 6 }}>MPI dùng để chọn khu vực ưu tiên khảo sát, không dự báo doanh thu.</div>
             </div>
           ) : !nganh && (
             <Alert
@@ -263,8 +265,8 @@ export default function SoSanh({ embedded = false, nganh: nganhProp, initialCode
                 : <>Chưa chọn ngành nên chưa có khuyến nghị. Vào <Link to="/phan-tich">Phân tích</Link>, chọn ngành và bấm Tính, rồi quay lại đây.</>}
             />
           )}
-          <div style={{ marginTop: 12, padding: '8px 10px', background: '#f6f8fa', borderRadius: 6 }}>
-            <div style={{ fontWeight: 600, marginBottom: 4 }}>Thời gian tới bưu cục gần nhất</div>
+          <div className="ml-route">
+            <div style={{ fontWeight: 600, marginBottom: 4 }}><CarOutlined /> Thời gian tới bưu cục gần nhất</div>
             {rows.map((r, i) => (
               <div key={r.ma} style={{ fontSize: 13, lineHeight: 1.6 }}>
                 <b style={{ color: COLORS[i] }}>● {r.ten}:</b> {routeInfo(r)}

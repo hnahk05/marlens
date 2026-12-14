@@ -3,17 +3,15 @@ import wemapgl from 'wemap-gl-js';
 import {
   Button, Card, Checkbox, Input, InputNumber, Radio, Select, Slider, Tag, Typography,
 } from 'antd';
+import { EnvironmentOutlined, FilterOutlined, SearchOutlined } from '@ant-design/icons';
 import { api } from '../../api/client';
 import InfoPanel from '../../components/InfoPanel';
+import PageHeader from '../../components/PageHeader';
 import { useMapData } from '../../map/useMapData';
 import { useDebounced } from '../../utils/hooks';
 import { fmtNumber, normalizeText } from '../../utils/format';
 
 const col = { display: 'flex', flexDirection: 'column', gap: 8 };
-const rowBtn = {
-  display: 'block', width: '100%', textAlign: 'left', padding: '6px 8px', background: '#fff',
-  border: '1px solid #f0f0f0', borderRadius: 6, cursor: 'pointer',
-};
 const thousand = (v) => String(v ?? '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const unthousand = (v) => Number(String(v ?? '').replace(/\./g, '')) || 0;
 
@@ -150,9 +148,12 @@ export default function TimKiem() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <Typography.Title level={4} style={{ margin: 0 }}>Tìm kiếm &amp; Lọc</Typography.Title>
+      <PageHeader
+        title="Tìm kiếm & Lọc"
+        sub="Tìm nhanh một tỉnh, xã/phường, hoặc lọc ra những nơi đủ đông dân, đủ mật độ để mở điểm bán."
+      />
 
-      <Card size="small" title="Tìm tỉnh, xã/phường">
+      <Card size="small" title={<><SearchOutlined /> Tìm tỉnh, xã/phường</>}>
         <div style={col}>
           <Input
             allowClear
@@ -167,13 +168,13 @@ export default function TimKiem() {
             <Typography.Text type="secondary" style={{ fontSize: 12 }}>Bấm vào một kết quả (hoặc Enter để chọn kết quả đầu tiên)</Typography.Text>
           )}
           {!picked && results.map((r) => (
-            <button key={`${r.cap}-${r.ma}`} type="button" style={rowBtn} onClick={() => pick(r)}>
+            <button key={`${r.cap}-${r.ma}`} type="button" className="ml-pick" onClick={() => pick(r)}>
               <Tag color={r.cap === 'tinh' ? 'blue' : 'green'}>{r.cap === 'tinh' ? 'Tỉnh' : 'Xã/phường'}</Tag>
               <strong>{r.ten}</strong>
               {r.cap === 'xa' && r.ten_tinh && <span style={{ color: '#8c8c8c' }}>, {r.ten_tinh}</span>}
             </button>
           ))}
-          <Button onClick={toggleAddress}>
+          <Button icon={<EnvironmentOutlined />} onClick={toggleAddress}>
             {addrOn ? 'Ẩn ô tìm địa chỉ' : 'Tìm địa chỉ'}
           </Button>
           {addrOn && <Typography.Text type="secondary">Ô tìm địa chỉ nằm ở góc trên bên phải bản đồ.</Typography.Text>}
@@ -183,7 +184,7 @@ export default function TimKiem() {
 
       {picked && <InfoPanel />}
 
-      <Card size="small" title="Lọc xã/phường">
+      <Card size="small" title={<><FilterOutlined /> Lọc xã/phường</>}>
         <div style={col}>
           <Select
             showSearch
@@ -241,7 +242,7 @@ export default function TimKiem() {
             Chỉ xã/phường chưa có bưu cục
           </Checkbox>
           <div style={{ display: 'flex', gap: 8 }}>
-            <Button type="primary" loading={fLoading} onClick={runFilter}>Lọc</Button>
+            <Button type="primary" icon={<FilterOutlined />} loading={fLoading} onClick={runFilter}>Lọc</Button>
             <Button onClick={resetFilter}>Xóa lọc</Button>
           </div>
           {fMsg && <Typography.Text type="secondary">{fMsg}</Typography.Text>}
@@ -253,12 +254,12 @@ export default function TimKiem() {
                 <button
                   key={r.ma}
                   type="button"
-                  style={r.ma === fPicked ? { ...rowBtn, borderColor: '#1677ff', background: '#f3f8ff' } : rowBtn}
+                  className={r.ma === fPicked ? 'ml-pick is-active' : 'ml-pick'}
                   onClick={() => { setFPicked(r.ma); setChosen(null); focusWard(r.ma, maTinh); }}
                 >
                   {r.loai && <Tag color={r.loai === 'Phường' ? 'geekblue' : 'green'}>{r.loai}</Tag>}
                   <strong>{r.ten}</strong>
-                  <div style={{ fontSize: 12, color: '#595959' }}>
+                  <div className="ml-pick-meta">
                     Dân số: {fmtNumber(r.dan_so)} · Mật độ: {fmtNumber(r.mat_do, 1)}
                   </div>
                 </button>
