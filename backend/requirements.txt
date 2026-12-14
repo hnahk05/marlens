@@ -1,9 +1,12 @@
-# Ghim đúng phiên bản đã kiểm thử ở GĐ4 (147/147 test), để máy mới cài ra cùng bản như
-# máy nhóm demo. Muốn nâng phiên bản: báo TV2, chạy lại pytest rồi sửa file này.
+# Pinned versions tested by the team (GD4-GD5, 147/147 tests). ASCII only: old pip on
+# Windows reads this file with the system code page and fails on non-ASCII comments.
+# To upgrade: tell TV2, re-run pytest, then edit this file.
 fastapi==0.165.0
 uvicorn[standard]==0.54.0
 psycopg[binary]==3.3.9
-numpy==2.5.5
+# numpy 2.5.x requires Python >= 3.12; Python 3.11 machines get the last 2.4.x release.
+numpy==2.5.5; python_version >= "3.12"
+numpy==2.4.6; python_version < "3.12"
 pandas==3.1.1
 pytest==9.2.0
 httpx==0.28.1

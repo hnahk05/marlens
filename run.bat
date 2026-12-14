@@ -97,7 +97,7 @@ if errorlevel 1 (
 )
 
 echo [6/6] Mo backend va frontend trong 2 cua so rieng...
-start "MarLens - backend" cmd /k "cd /d "%ROOT%backend" && set "DATABASE_URL=%DATABASE_URL%" && set "CORS_ORIGINS=http://localhost:5173" && .venv\Scripts\python -m uvicorn app.main:app --reload --port 8000"
+start "MarLens - backend" cmd /k "cd /d "%ROOT%backend" && set "DATABASE_URL=%DATABASE_URL%" && set "CORS_ORIGINS=http://localhost:5173,http://localhost:4173" && .venv\Scripts\python -m uvicorn app.main:app --reload --port 8000"
 start "MarLens - frontend" cmd /k "cd /d "%ROOT%frontend" && npm run dev -- --port 5173 --strictPort"
 
 rem Doi frontend san sang roi mo trinh duyet
