@@ -2,16 +2,21 @@ import { useEffect, useRef, useState } from 'react';
 import wemapgl from 'wemap-gl-js';
 import 'wemap-gl-js/dist/wemap-gl.css';
 import { useMap } from './useMap';
+import { useLang } from '../i18n/useLang';
 
 const TOKEN = import.meta.env.VITE_WEMAP_TOKEN;
-const NO_TOKEN = 'CHƯA ĐỌC ĐƯỢC TOKEN. Điền VITE_WEMAP_TOKEN trong frontend/.env rồi chạy lại npm run dev.';
+const NO_TOKEN = [
+  'CHƯA ĐỌC ĐƯỢC TOKEN. Điền VITE_WEMAP_TOKEN trong frontend/.env rồi chạy lại npm run dev.',
+  'WeMap token not found. Set VITE_WEMAP_TOKEN in frontend/.env and restart npm run dev.',
+];
 
 // Chỉ file này được tạo bản đồ. Lớp dữ liệu do từng màn hình thêm qua useMap().
 export default function MapView() {
   const ref = useRef(null);
   const { setMap } = useMap();
+  const { tx } = useLang();
   // Thiếu token thì báo ngay từ đầu, không cần setState trong effect
-  const [status, setStatus] = useState(TOKEN ? 'Đang khởi tạo bản đồ...' : NO_TOKEN);
+  const [status, setStatus] = useState(TOKEN ? ['Đang khởi tạo bản đồ...', 'Loading map...'] : NO_TOKEN);
 
   useEffect(() => {
     if (!TOKEN) return undefined;
@@ -26,14 +31,14 @@ export default function MapView() {
       });
     } catch (err) {
       // Báo lỗi ở lượt render sau (không gọi setState đồng bộ trong effect)
-      queueMicrotask(() => setStatus(`Lỗi khởi tạo: ${err.message}`));
+      queueMicrotask(() => setStatus([`Lỗi khởi tạo: ${err.message}`, `Map init error: ${err.message}`]));
       return undefined;
     }
     map.addControl(new wemapgl.NavigationControl(), 'bottom-right');
     map.addControl(new wemapgl.WeStyleSelector(), 'bottom-right');
     map.on('error', (e) => {
       console.error('WeMap lỗi:', e.error);
-      setStatus(`WeMap lỗi: ${e.error?.message || 'xem Console'}`);
+      setStatus([`WeMap lỗi: ${e.error?.message || 'xem Console'}`, `WeMap error: ${e.error?.message || 'see Console'}`]);
     });
     map.on('load', () => {
       setStatus('');
@@ -54,7 +59,7 @@ export default function MapView() {
       <div ref={ref} style={{ width: '100%', height: '100%' }} />
       {status && (
         <div style={{ position: 'absolute', top: 12, left: 12, right: 12, padding: 8, background: '#fff8e1', border: '1px solid #f0c36d', borderRadius: 6, fontSize: 13 }}>
-          {status}
+          {tx(status)}
         </div>
       )}
     </div>

@@ -17,6 +17,21 @@ body {
 .ml-brand-name { font-size: 20px; font-weight: 700; letter-spacing: .2px; line-height: 1.1; }
 .ml-brand-sub { font-size: 11px; color: rgba(255,255,255,.62); margin-top: 3px; line-height: 1.3; }
 .ml-nav .ant-menu { padding: 0 8px; }
+.ml-lang {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 16px 12px;
+  padding: 6px 8px 6px 10px;
+  border-radius: 8px;
+  background: rgba(255,255,255,.08);
+  font-size: 12px;
+  color: rgba(255,255,255,.75);
+}
+.ml-lang .ant-segmented { background: rgba(0,0,0,.25); }
+.ml-lang .ant-segmented-item { color: rgba(255,255,255,.75); }
+.ml-lang .ant-segmented-item-selected { color: #0d2440; }
+.ml-lang-float { position: absolute; top: 12px; right: 12px; z-index: 6; box-shadow: 0 2px 8px rgba(13,36,64,.2); }
 .ml-nav-foot {
   margin-top: auto;
   padding: 14px 16px;

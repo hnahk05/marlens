@@ -9,21 +9,25 @@ import { useMap } from '../../map/useMap';
 import { PILOT_PROVINCE } from '../../map/useMapData';
 import { bboxOf } from '../../utils/geo';
 import { ketLuanSoSanh } from '../../utils/nhanXet';
+import { fmtNumber, noData } from '../../utils/format';
+import { useLang } from '../../i18n/useLang';
+import { term } from '../../i18n/terms';
 import { clearRoutes, showRoutes } from './routeLayer';
 import { bboxCenter, routeToNearestPost } from './routing';
 
 const COLORS = ['#1456c6', '#e8590c', '#2f9e44'];
 const METRICS = [
-  { k: 'mpi', t: 'MPI' },
-  { k: 'dan_so', t: 'Dân số' },
-  { k: 'mat_do', t: 'Mật độ' },
-  { k: 'dien_tich_km2', t: 'Diện tích' },
-  { k: 'so_diem_ban', t: 'Điểm bán' },
-  { k: 'so_doi_thu', t: 'Đối thủ' },
-  { k: 'khoang_cach_buu_cuc', t: 'Cách bưu cục' },
+  { k: 'mpi', t: 'MPI', en: 'MPI' },
+  { k: 'dan_so', t: 'Dân số', en: 'Population' },
+  { k: 'mat_do', t: 'Mật độ', en: 'Density' },
+  { k: 'dien_tich_km2', t: 'Diện tích', en: 'Area' },
+  { k: 'so_diem_ban', t: 'Điểm bán', en: 'Retail pts' },
+  { k: 'so_doi_thu', t: 'Đối thủ', en: 'Competitors' },
+  { k: 'khoang_cach_buu_cuc', t: 'Cách bưu cục', en: 'To post office' },
 ];
 const ALWAYS = ['dan_so', 'mat_do'];
-const fmt = (v) => (v == null ? 'Chưa có dữ liệu' : Number(v).toLocaleString('vi-VN', { maximumFractionDigits: 1 }));
+// Theo ngôn ngữ đang chọn (fmtNumber đọc VI/EN)
+const fmt = (v) => (v == null ? noData() : fmtNumber(v, 1));
 const pick = (it, k) => it[k] ?? it.chi_tieu?.find((c) => c.ma_chi_tieu === k)?.gia_tri ?? null;
 
 // Chấp nhận cả dạng phẳng lẫn dạng { chi_tieu: [...] } của /api/statistics
@@ -77,6 +81,7 @@ function initialNganh() {
 //   trọng số người dùng đang dùng ở phần trên, thay vì trọng số mặc định của /api/compare.
 export default function SoSanh({ embedded = false, nganh: nganhProp, initialCodes, xepHang } = {}) {
   const { map } = useMap();
+  const { lang, tr, tx } = useLang();
   const [nganhState] = useState(initialNganh);
   const nganh = embedded ? (nganhProp ?? null) : nganhState;
   const [tenNganh, setTenNganh] = useState('');
@@ -144,9 +149,9 @@ export default function SoSanh({ embedded = false, nganh: nganhProp, initialCode
             out.push({ ...f, ten: f.ten ?? k?.ten ?? ma, bbox: f.bbox ?? k?.bbox ?? await wardBbox(ma) });
           }
         }
-        if (!dead) setData({ codes, rows: out, error: out.length ? '' : 'Không có số liệu cho khu vực đã chọn.' });
+        if (!dead) setData({ codes, rows: out, error: out.length ? '' : ['Không có số liệu cho khu vực đã chọn.', 'No data for the selected areas.'] });
       } catch (e) {
-        if (!dead) setData({ codes, rows: [], error: `Không tải được số liệu so sánh. ${e.message}` });
+        if (!dead) setData({ codes, rows: [], error: [`Không tải được số liệu so sánh. ${e.message}`, `Could not load comparison data. ${e.message}`] });
       }
     })();
     return () => { dead = true; };
@@ -161,7 +166,7 @@ export default function SoSanh({ embedded = false, nganh: nganhProp, initialCode
     rows.forEach(async (r) => {
       const set = (v) => { if (!dead) setRoutes((p) => ({ ...p, [r.ma]: v })); };
       const center = r.tam ?? (r.bbox && bboxCenter(r.bbox));
-      if (!center) { set({ error: 'Thiếu tọa độ khu vực' }); return; }
+      if (!center) { set({ error: ['Thiếu tọa độ khu vực', 'Area coordinates missing'] }); return; }
       try {
         set(await routeToNearestPost(r.ma, center, r.buuCuc));
       } catch (e) {
@@ -201,21 +206,22 @@ export default function SoSanh({ embedded = false, nganh: nganhProp, initialCode
   const chart = rows.map((r, i) => ({ name: r.ten, value: r[current], color: COLORS[i] }));
 
   const columns = [
-    { title: 'Khu vực', dataIndex: 'ten', fixed: 'left', render: (t, r) => <b style={{ color: COLORS[rows.indexOf(r)] }}>● {t}</b> },
-    ...metrics.map((m) => ({ title: m.t, dataIndex: m.k, align: 'right', render: fmt })),
+    { title: tr('Khu vực', 'Area'), dataIndex: 'ten', fixed: 'left', render: (t, r) => <b style={{ color: COLORS[rows.indexOf(r)] }}>● {t}</b> },
+    ...metrics.map((m) => ({ title: tr(m.t, m.en), dataIndex: m.k, align: 'right', render: fmt })),
   ];
 
-  const ketLuan = ketLuanSoSanh(rows, tenNganh);
+  const tenNganhHien = term(lang, 'nganh', nganh, tenNganh);
+  const ketLuan = ketLuanSoSanh(rows, tenNganhHien, lang);
 
   // Thời gian tới bưu cục hiện riêng phía trên bảng: để làm cột cuối thì khung 360 px che mất (phải cuộn ngang).
   const routeInfo = (r) => {
     const x = routes[r.ma];
-    if (!x) return <span style={{ color: '#888' }}>Đang tính đường đi...</span>;
-    if (x.error) return <span style={{ color: '#cf1322' }}>{x.error}</span>;
+    if (!x) return <span style={{ color: '#888' }}>{tr('Đang tính đường đi...', 'Calculating route...')}</span>;
+    if (x.error) return <span style={{ color: '#cf1322' }}>{tx(x.error)}</span>;
     return (
       <>
-        <b>{Math.round(x.phut)} phút</b> · {fmt(x.km)} km bằng ô tô tới {x.post.ten}
-        <small style={{ color: '#888' }}>{x.uoc ? ' (ước lượng, không gọi được WeRouting)' : ' · WeRouting'}</small>
+        <b>{Math.round(x.phut)} {tr('phút', 'min')}</b> · {fmt(x.km)} km {tr('bằng ô tô tới', 'by car to')} {x.post.ten}
+        <small style={{ color: '#888' }}>{x.uoc ? tr(' (ước lượng, không gọi được WeRouting)', ' (estimate, WeRouting unavailable)') : ' · WeRouting'}</small>
       </>
     );
   };
@@ -223,10 +229,10 @@ export default function SoSanh({ embedded = false, nganh: nganhProp, initialCode
   return (
     <div style={embedded ? {} : { padding: 12, height: '100%', overflowY: 'auto' }}>
       {embedded ? (
-        rows.some((r) => r.moPhong) && <Tag color="orange" style={{ marginBottom: 8 }}>Có số liệu mô phỏng</Tag>
+        rows.some((r) => r.moPhong) && <Tag color="orange" style={{ marginBottom: 8 }}>{tr('Có số liệu mô phỏng', 'Includes simulated data')}</Tag>
       ) : (
         <h3 style={{ marginTop: 0 }}>
-          So sánh khu vực {tenNganh && <Tag color="blue">MPI theo ngành: {tenNganh}</Tag>} {rows.some((r) => r.moPhong) && <Tag color="orange">Có số liệu mô phỏng</Tag>}
+          {tr('So sánh khu vực', 'Compare areas')} {tenNganh && <Tag color="blue">{tr('MPI theo ngành', 'MPI for')}: {tenNganhHien}</Tag>} {rows.some((r) => r.moPhong) && <Tag color="orange">{tr('Có số liệu mô phỏng', 'Includes simulated data')}</Tag>}
         </h3>
       )}
       <Select
@@ -235,38 +241,40 @@ export default function SoSanh({ embedded = false, nganh: nganhProp, initialCode
         showSearch
         filterOption={false}
         style={{ width: '100%' }}
-        placeholder="Gõ tên xã/phường để thêm (tối đa 3)"
+        placeholder={tr('Gõ tên xã/phường để thêm (tối đa 3)', 'Type a commune/ward name to add (max 3)')}
         value={sel.map((ma) => ({ value: ma, label: rows.find((r) => r.ma === ma)?.ten ?? opts.find((o) => o.value === ma)?.item.ten ?? xepHang?.find((x) => x.ma === ma)?.ten ?? ma }))}
         options={opts}
         onSearch={onSearch}
         onChange={onChange}
-        notFoundContent="Gõ ít nhất 2 ký tự"
+        notFoundContent={tr('Gõ ít nhất 2 ký tự', 'Type at least 2 characters')}
       />
-      {data.error && data.codes === codes && <Alert style={{ marginTop: 8 }} type="warning" showIcon title={data.error} />}
+      {data.error && data.codes === codes && <Alert style={{ marginTop: 8 }} type="warning" showIcon title={tx(data.error)} />}
       {!rows.length && codes && data.codes !== codes ? (
-        <div style={{ textAlign: 'center', padding: 24 }}><Spin tip="Đang tải số liệu so sánh..."><div style={{ height: 40 }} /></Spin></div>
+        <div style={{ textAlign: 'center', padding: 24 }}><Spin description={tr('Đang tải số liệu so sánh...', 'Loading comparison data...')}><div style={{ height: 40 }} /></Spin></div>
       ) : !rows.length ? (
-        <Empty style={{ marginTop: 24 }} description={embedded ? 'Bấm "So sánh 3 khu vực này" ở phần Kết luận, hoặc gõ tên 2–3 xã/phường' : 'Chọn 2–3 khu vực để so sánh'} />
+        <Empty style={{ marginTop: 24 }} description={embedded
+          ? tr('Bấm "So sánh 3 khu vực này" ở phần Kết luận, hoặc gõ tên 2–3 xã/phường', 'Press "Compare these 3 areas" in the Conclusion, or type 2–3 commune/ward names')
+          : tr('Chọn 2–3 khu vực để so sánh', 'Choose 2–3 areas to compare')} />
       ) : (
         <>
           {ketLuan ? (
-            <div role="region" aria-label="Khuyến nghị" className="ml-reco">
-              <div className="ml-reco-label"><CheckCircleFilled /> Khuyến nghị</div>
+            <div role="region" aria-label={tr('Khuyến nghị', 'Recommendation')} className="ml-reco">
+              <div className="ml-reco-label"><CheckCircleFilled /> {tr('Khuyến nghị', 'Recommendation')}</div>
               <div className="ml-reco-title">{ketLuan.tieuDe}</div>
               <div>{ketLuan.chiTiet}</div>
               {ketLuan.luuY && <div className="ml-reco-warn">{ketLuan.luuY}</div>}
-              <div className="ml-note" style={{ marginTop: 6 }}>MPI dùng để chọn khu vực ưu tiên khảo sát, không dự báo doanh thu.</div>
+              <div className="ml-note" style={{ marginTop: 6 }}>{tr('MPI dùng để chọn khu vực ưu tiên khảo sát, không dự báo doanh thu.', 'MPI helps pick areas to survey first; it does not forecast revenue.')}</div>
             </div>
           ) : !nganh && (
             <Alert
               style={{ marginTop: 12 }} type="info" showIcon
               title={embedded
-                ? 'Chọn ngành và bấm Tính ở phần trên để có MPI và khuyến nghị cho các khu vực này.'
-                : <>Chưa chọn ngành nên chưa có khuyến nghị. Vào <Link to="/phan-tich">Phân tích</Link>, chọn ngành và bấm Tính, rồi quay lại đây.</>}
+                ? tr('Chọn ngành và bấm Tính ở phần trên để có MPI và khuyến nghị cho các khu vực này.', 'Pick an industry and press Calculate above to get MPI and a recommendation for these areas.')
+                : <>{tr('Chưa chọn ngành nên chưa có khuyến nghị. Vào', 'No industry selected, so no recommendation yet. Go to')} <Link to="/phan-tich">{tr('Phân tích', 'Analysis')}</Link>{tr(', chọn ngành và bấm Tính, rồi quay lại đây.', ', pick an industry and press Calculate, then come back.')}</>}
             />
           )}
           <div className="ml-route">
-            <div style={{ fontWeight: 600, marginBottom: 4 }}><CarOutlined /> Thời gian tới bưu cục gần nhất</div>
+            <div style={{ fontWeight: 600, marginBottom: 4 }}><CarOutlined /> {tr('Thời gian tới bưu cục gần nhất', 'Time to the nearest post office')}</div>
             {rows.map((r, i) => (
               <div key={r.ma} style={{ fontSize: 13, lineHeight: 1.6 }}>
                 <b style={{ color: COLORS[i] }}>● {r.ten}:</b> {routeInfo(r)}
@@ -278,7 +286,7 @@ export default function SoSanh({ embedded = false, nganh: nganhProp, initialCode
             dataSource={rows} columns={columns} scroll={{ x: 'max-content' }}
             onRow={(r) => ({ onClick: () => map && r.bbox && fitToBbox(map, r.bbox, { maxZoom: 14 }), style: { cursor: 'pointer' } })}
           />
-          <div style={{ marginTop: 12, overflowX: 'auto' }}><Segmented options={metrics.map((m) => ({ label: m.t, value: m.k }))} value={current} onChange={setMetric} /></div>
+          <div style={{ marginTop: 12, overflowX: 'auto' }}><Segmented options={metrics.map((m) => ({ label: tr(m.t, m.en), value: m.k }))} value={current} onChange={setMetric} /></div>
           <div style={{ height: 220, marginTop: 8 }}>
             <ResponsiveContainer>
               <BarChart data={chart}>

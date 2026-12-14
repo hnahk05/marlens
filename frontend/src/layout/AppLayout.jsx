@@ -8,12 +8,14 @@ import MapView from '../map/MapView';
 import Legend from '../components/Legend';
 import Logo from '../components/Logo';
 import { BRAND } from '../theme';
+import LangSwitch from '../i18n/LangSwitch';
+import { useLang } from '../i18n/useLang';
 
-const items = [
-  { key: '/ban-do', icon: <EnvironmentOutlined />, label: 'Bản đồ' },
-  { key: '/tim-kiem', icon: <SearchOutlined />, label: 'Tìm kiếm & Lọc' },
-  { key: '/phan-tich', icon: <BarChartOutlined />, label: 'Phân tích & So sánh' },
-  { key: '/nguon-du-lieu', icon: <DatabaseOutlined />, label: 'Nguồn dữ liệu' },
+const menu = (tr) => [
+  { key: '/ban-do', icon: <EnvironmentOutlined />, label: tr('Bản đồ', 'Map') },
+  { key: '/tim-kiem', icon: <SearchOutlined />, label: tr('Tìm kiếm & Lọc', 'Search & Filter') },
+  { key: '/phan-tich', icon: <BarChartOutlined />, label: tr('Phân tích & So sánh', 'Analysis & Compare') },
+  { key: '/nguon-du-lieu', icon: <DatabaseOutlined />, label: tr('Nguồn dữ liệu', 'Data sources') },
 ];
 
 const NAV_W = 236;
@@ -27,6 +29,8 @@ export default function AppLayout() {
   const isDesktop = !!md;
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const { tr } = useLang();
+  const items = menu(tr);
   const selected = items.find((i) => pathname.startsWith(i.key))?.key;
   const selectedKeys = selected ? [selected] : [];
   const panelW = pathname.startsWith('/phan-tich') ? PANEL_W_WIDE : PANEL_W;
@@ -43,6 +47,7 @@ export default function AppLayout() {
       >
         <MapView />
         <Legend />
+        {!isDesktop && <LangSwitch className="ml-lang-float" />}
       </div>
 
       {isDesktop ? (
@@ -52,14 +57,18 @@ export default function AppLayout() {
               <Logo />
               <div>
                 <div className="ml-brand-name">MarLens</div>
-                <div className="ml-brand-sub">Bản đồ tiềm năng thị trường Việt Nam</div>
+                <div className="ml-brand-sub">{tr('Bản đồ tiềm năng thị trường Việt Nam', 'Vietnam market potential map')}</div>
               </div>
+            </div>
+            <div className="ml-lang">
+              <span>{tr('Ngôn ngữ', 'Language')}</span>
+              <LangSwitch />
             </div>
             <Menu theme="dark" mode="inline" selectedKeys={selectedKeys} items={items} onClick={(e) => navigate(e.key)} style={{ border: 'none', background: 'transparent' }} />
             <div className="ml-nav-foot">
-              Nhóm 5 · Thương mại điện tử
+              {tr('Nhóm 5 · Thương mại điện tử', 'Team 5 · E-commerce course')}
               <br />
-              Bản đồ nền: WeMap
+              {tr('Bản đồ nền: WeMap', 'Base map: WeMap')}
             </div>
           </nav>
           <div className="ml-panel" style={{ position: 'absolute', top: 0, bottom: 0, left: NAV_W, width: panelW, overflow: 'auto', padding: '20px 16px' }}>

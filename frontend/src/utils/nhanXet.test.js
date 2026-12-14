@@ -41,6 +41,18 @@ test('so sánh: chọn khu vực MPI cao nhất, nêu lý do và điểm yếu',
   assert.equal(k.luuY, 'Điểm cần khảo sát thêm ở Ngọc Hà: ít điểm bán lẻ.');
 });
 
+test('tiếng Anh: cùng số liệu, câu và định dạng số theo tiếng Anh', () => {
+  const rows = [
+    { ten: 'Ba Đình', mpi: 54.95, hang: 26, tongSoXa: 126, thanhPhan: { dan_so: 0.33, mat_do: 0.39, so_diem_ban: 0.27, khoang_cach_buu_cuc: 0.97, so_doi_thu: 0.89 } },
+    { ten: 'Ngọc Hà', mpi: 65.89, hang: 11, tongSoXa: 126, thanhPhan: { dan_so: 0.49, mat_do: 0.63, so_diem_ban: 0.29, khoang_cach_buu_cuc: 0.97, so_doi_thu: 0.95 } },
+  ];
+  const k = ketLuanSoSanh(rows, 'Beauty – cosmetics', 'en');
+  assert.equal(k.tieuDe, 'Survey Ngọc Hà first for Beauty – cosmetics');
+  assert.equal(k.chiTiet, 'Ngọc Hà (rank 11/126) ranks above Ba Đình (rank 26/126), mainly thanks to a larger population and higher density.');
+  const x = ketLuanXepHang({ xepHang: [{ ma: 'a', ten: 'A', mpi: 80.33, thanh_phan: {} }, { ma: 'b', ten: 'B', mpi: 75, thanh_phan: {} }], lang: 'en' });
+  assert.equal(x.danhSach, 'A (MPI 80.3) and B (MPI 75)');
+});
+
 test('so sánh: chênh dưới 2 điểm thì coi là ngang; chưa có MPI thì không kết luận', () => {
   const k = ketLuanSoSanh([{ ten: 'A', mpi: 60, thanhPhan: {} }, { ten: 'B', mpi: 59.2, thanhPhan: {} }]);
   assert.equal(k.chon, null);

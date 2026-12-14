@@ -7,6 +7,8 @@ import { EnvironmentOutlined, FilterOutlined, SearchOutlined } from '@ant-design
 import { api } from '../../api/client';
 import InfoPanel from '../../components/InfoPanel';
 import PageHeader from '../../components/PageHeader';
+import { useLang } from '../../i18n/useLang';
+import { loaiDonVi } from '../../i18n/terms';
 import { useMapData } from '../../map/useMapData';
 import { useDebounced } from '../../utils/hooks';
 import { fmtNumber, normalizeText } from '../../utils/format';
@@ -19,6 +21,7 @@ export default function TimKiem() {
   const {
     map, provinceOptions, focusArea, focusWard, highlightWards,
   } = useMapData();
+  const { lang, tr, tx } = useLang();
 
   // --- Tìm tên tỉnh/xã (có dấu và không dấu), gợi ý sau 300 ms ngừng gõ
   const [q, setQ] = useState('');
@@ -47,10 +50,10 @@ export default function TimKiem() {
     let cancelled = false;
     api.search(term)
       .then((r) => {
-        if (!cancelled) setFound({ term, items: r, msg: r.length ? '' : 'Không tìm thấy kết quả' });
+        if (!cancelled) setFound({ term, items: r, msg: r.length ? '' : ['Không tìm thấy kết quả', 'No results found'] });
       })
       .catch((e) => {
-        if (!cancelled) setFound({ term, items: [], msg: `Không tìm kiếm được (${e.message})` });
+        if (!cancelled) setFound({ term, items: [], msg: [`Không tìm kiếm được (${e.message})`, `Search failed (${e.message})`] });
       });
     return () => { cancelled = true; };
   }, [term]);
@@ -75,11 +78,11 @@ export default function TimKiem() {
       return;
     }
     if (!map) {
-      setAddrErr('Bản đồ chưa sẵn sàng (kiểm tra token WeMap).');
+      setAddrErr(['Bản đồ chưa sẵn sàng (kiểm tra token WeMap).', 'The map is not ready (check the WeMap token).']);
       return;
     }
     if (!wemapgl.WeGeocoder) {
-      setAddrErr('Thư viện WeMap không có WeGeocoder (kiểm tra phiên bản wemap-gl-js).');
+      setAddrErr(['Thư viện WeMap không có WeGeocoder (kiểm tra phiên bản wemap-gl-js).', 'WeMap library has no WeGeocoder (check the wemap-gl-js version).']);
       return;
     }
     try {
@@ -87,9 +90,9 @@ export default function TimKiem() {
       // "Cannot read properties of undefined (reading 'search')". Dùng geocode v1 vì
       // v2/geocode-2 trả 404/400 với token của nhóm (kiểm tra 14/12/2026).
       const ctrl = new wemapgl.WeGeocoder({
-        placeholder: 'Nhập địa chỉ...',
+        placeholder: tr('Nhập địa chỉ...', 'Enter an address...'),
         provider: wemapgl.weGeoCoderProvider({ version: 1, apiKey: import.meta.env.VITE_WEMAP_TOKEN }),
-        language: 'vi',
+        language: lang,
         limit: 8,
       });
       map.addControl(ctrl, 'top-right');
@@ -97,7 +100,7 @@ export default function TimKiem() {
       setAddrErr('');
       setAddrOn(true);
     } catch (e) {
-      setAddrErr(`Không bật được WeGeocoder: ${e.message}`);
+      setAddrErr([`Không bật được WeGeocoder: ${e.message}`, `Could not enable WeGeocoder: ${e.message}`]);
     }
   };
 
@@ -125,11 +128,11 @@ export default function TimKiem() {
       });
       const sorted = [...res].sort((a, b) => (b.dan_so ?? -1) - (a.dan_so ?? -1));
       setFResults(sorted);
-      if (!sorted.length) setFMsg('Không có xã/phường phù hợp');
+      if (!sorted.length) setFMsg(['Không có xã/phường phù hợp', 'No matching communes/wards']);
       await highlightWards(maTinh, sorted.map((x) => x.ma));
     } catch (e) {
       setFResults(null);
-      setFMsg(`Không lọc được (${e.message})`);
+      setFMsg([`Không lọc được (${e.message})`, `Filter failed (${e.message})`]);
     } finally {
       setFLoading(false);
     }
@@ -149,53 +152,56 @@ export default function TimKiem() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <PageHeader
-        title="Tìm kiếm & Lọc"
-        sub="Tìm nhanh một tỉnh, xã/phường, hoặc lọc ra những nơi đủ đông dân, đủ mật độ để mở điểm bán."
+        title={tr('Tìm kiếm & Lọc', 'Search & Filter')}
+        sub={tr(
+          'Tìm nhanh một tỉnh, xã/phường, hoặc lọc ra những nơi đủ đông dân, đủ mật độ để mở điểm bán.',
+          'Find a province or commune/ward, or filter for places with enough population and density to open a store.',
+        )}
       />
 
-      <Card size="small" title={<><SearchOutlined /> Tìm tỉnh, xã/phường</>}>
+      <Card size="small" title={<><SearchOutlined /> {tr('Tìm tỉnh, xã/phường', 'Find a province, commune/ward')}</>}>
         <div style={col}>
           <Input
             allowClear
-            placeholder="Gõ tên, có dấu hoặc không dấu (vd: ba dinh)"
+            placeholder={tr('Gõ tên, có dấu hoặc không dấu (vd: ba dinh)', 'Type a name, with or without accents (e.g. ba dinh)')}
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onPressEnter={() => { if (!picked && !searching && results[0]) pick(results[0]); }}
           />
-          {!picked && searching && <Typography.Text type="secondary">Đang tìm...</Typography.Text>}
-          {!picked && searchMsg && <Typography.Text type="secondary">{searchMsg}</Typography.Text>}
+          {!picked && searching && <Typography.Text type="secondary">{tr('Đang tìm...', 'Searching...')}</Typography.Text>}
+          {!picked && searchMsg && <Typography.Text type="secondary">{tx(searchMsg)}</Typography.Text>}
           {!picked && results.length > 0 && (
-            <Typography.Text type="secondary" style={{ fontSize: 12 }}>Bấm vào một kết quả (hoặc Enter để chọn kết quả đầu tiên)</Typography.Text>
+            <Typography.Text type="secondary" style={{ fontSize: 12 }}>{tr('Bấm vào một kết quả (hoặc Enter để chọn kết quả đầu tiên)', 'Click a result (or press Enter for the first one)')}</Typography.Text>
           )}
           {!picked && results.map((r) => (
             <button key={`${r.cap}-${r.ma}`} type="button" className="ml-pick" onClick={() => pick(r)}>
-              <Tag color={r.cap === 'tinh' ? 'blue' : 'green'}>{r.cap === 'tinh' ? 'Tỉnh' : 'Xã/phường'}</Tag>
+              <Tag color={r.cap === 'tinh' ? 'blue' : 'green'}>{r.cap === 'tinh' ? tr('Tỉnh', 'Province') : tr('Xã/phường', 'Commune/ward')}</Tag>
               <strong>{r.ten}</strong>
               {r.cap === 'xa' && r.ten_tinh && <span style={{ color: '#8c8c8c' }}>, {r.ten_tinh}</span>}
             </button>
           ))}
           <Button icon={<EnvironmentOutlined />} onClick={toggleAddress}>
-            {addrOn ? 'Ẩn ô tìm địa chỉ' : 'Tìm địa chỉ'}
+            {addrOn ? tr('Ẩn ô tìm địa chỉ', 'Hide address search') : tr('Tìm địa chỉ', 'Find an address')}
           </Button>
-          {addrOn && <Typography.Text type="secondary">Ô tìm địa chỉ nằm ở góc trên bên phải bản đồ.</Typography.Text>}
-          {addrErr && <Typography.Text type="danger">{addrErr}</Typography.Text>}
+          {addrOn && <Typography.Text type="secondary">{tr('Ô tìm địa chỉ nằm ở góc trên bên phải bản đồ.', 'The address box is at the top right of the map.')}</Typography.Text>}
+          {addrErr && <Typography.Text type="danger">{tx(addrErr)}</Typography.Text>}
         </div>
       </Card>
 
       {picked && <InfoPanel />}
 
-      <Card size="small" title={<><FilterOutlined /> Lọc xã/phường</>}>
+      <Card size="small" title={<><FilterOutlined /> {tr('Lọc xã/phường', 'Filter communes/wards')}</>}>
         <div style={col}>
           <Select
             showSearch
             options={provinceOptions}
             value={maTinh}
             onChange={setMaTinh}
-            placeholder="Chọn tỉnh"
+            placeholder={tr('Chọn tỉnh', 'Choose a province')}
             filterOption={(input, option) => normalizeText(option.label).includes(normalizeText(input))}
           />
           <div>
-            <div style={{ marginBottom: 4 }}>Loại đơn vị</div>
+            <div style={{ marginBottom: 4 }}>{tr('Loại đơn vị', 'Unit type')}</div>
             <Radio.Group
               size="small"
               optionType="button"
@@ -203,14 +209,14 @@ export default function TimKiem() {
               value={loai}
               onChange={(e) => setLoai(e.target.value)}
               options={[
-                { label: 'Tất cả', value: '' },
-                { label: 'Phường', value: 'Phường' },
-                { label: 'Xã', value: 'Xã' },
+                { label: tr('Tất cả', 'All'), value: '' },
+                { label: tr('Phường', 'Ward'), value: 'Phường' },
+                { label: tr('Xã', 'Commune'), value: 'Xã' },
               ]}
             />
           </div>
           <div>
-            <div>Dân số tối thiểu</div>
+            <div>{tr('Dân số tối thiểu', 'Minimum population')}</div>
             <InputNumber
               min={0}
               step={1000}
@@ -222,11 +228,11 @@ export default function TimKiem() {
             />
             <Slider min={0} max={100000} step={1000} value={danSoMin} onChange={setDanSoMin} />
             <Button size="small" onClick={() => { setLoai('Phường'); setDanSoMin(30000); }}>
-              Phường trên 30.000 dân
+              {tr('Phường trên 30.000 dân', 'Wards over 30,000 people')}
             </Button>
           </div>
           <div>
-            <div>Mật độ tối thiểu (người/km²)</div>
+            <div>{tr('Mật độ tối thiểu (người/km²)', 'Minimum density (people/km²)')}</div>
             <InputNumber
               min={0}
               step={500}
@@ -239,16 +245,16 @@ export default function TimKiem() {
             <Slider min={0} max={50000} step={500} value={matDoMin} onChange={setMatDoMin} />
           </div>
           <Checkbox checked={noPost} onChange={(e) => setNoPost(e.target.checked)}>
-            Chỉ xã/phường chưa có bưu cục
+            {tr('Chỉ xã/phường chưa có bưu cục', 'Only communes/wards without a post office')}
           </Checkbox>
           <div style={{ display: 'flex', gap: 8 }}>
-            <Button type="primary" icon={<FilterOutlined />} loading={fLoading} onClick={runFilter}>Lọc</Button>
-            <Button onClick={resetFilter}>Xóa lọc</Button>
+            <Button type="primary" icon={<FilterOutlined />} loading={fLoading} onClick={runFilter}>{tr('Lọc', 'Filter')}</Button>
+            <Button onClick={resetFilter}>{tr('Xóa lọc', 'Clear')}</Button>
           </div>
-          {fMsg && <Typography.Text type="secondary">{fMsg}</Typography.Text>}
+          {fMsg && <Typography.Text type="secondary">{tx(fMsg)}</Typography.Text>}
           {fResults && fResults.length > 0 && (
             <>
-              <Typography.Text strong>{fResults.length} xã/phường phù hợp (viền cam trên bản đồ)</Typography.Text>
+              <Typography.Text strong>{tr(`${fResults.length} xã/phường phù hợp (viền cam trên bản đồ)`, `${fResults.length} matching communes/wards (orange outline on the map)`)}</Typography.Text>
               {fPicked && <InfoPanel />}
               {fResults.map((r) => (
                 <button
@@ -257,10 +263,10 @@ export default function TimKiem() {
                   className={r.ma === fPicked ? 'ml-pick is-active' : 'ml-pick'}
                   onClick={() => { setFPicked(r.ma); setChosen(null); focusWard(r.ma, maTinh); }}
                 >
-                  {r.loai && <Tag color={r.loai === 'Phường' ? 'geekblue' : 'green'}>{r.loai}</Tag>}
+                  {r.loai && <Tag color={r.loai === 'Phường' ? 'geekblue' : 'green'}>{loaiDonVi(lang, r.loai)}</Tag>}
                   <strong>{r.ten}</strong>
                   <div className="ml-pick-meta">
-                    Dân số: {fmtNumber(r.dan_so)} · Mật độ: {fmtNumber(r.mat_do, 1)}
+                    {tr('Dân số', 'Population')}: {fmtNumber(r.dan_so)} · {tr('Mật độ', 'Density')}: {fmtNumber(r.mat_do, 1)}
                   </div>
                 </button>
               ))}
