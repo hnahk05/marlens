@@ -1,5 +1,37 @@
 # Báo cáo chất lượng dữ liệu – MarLens
 
+> Mục **Đà Nẵng** là dữ liệu đang dùng. Các mục đánh số phía dưới ghi lại bản Hà Nội trước đây.
+
+## Đà Nẵng
+
+- **Xã/phường:** 94 đơn vị (23 phường, 70 xã, 1 đặc khu). Hoàng Sa có dân số 0, vẫn hiện trên bản đồ nhưng không xếp hạng MPI.
+- **Dân số:** tổng 94 đơn vị là 3.121.681 người, cao hơn khoảng **1,8%** so với 3.065.628 người của Nghị quyết 202/2025/QH15. Số cấp xã lấy từ Wikipedia và **chưa đối chiếu được với văn bản gốc**.
+- **Diện tích:** tính theo bộ ranh giới; riêng Hoàng Sa ghi 305 km² theo Wikipedia (bộ ranh giới ghi 350 km²).
+- **Đường:** 81.148 đoạn, 21.430 km. Ngõ/kiệt chưa ai vẽ trên OpenStreetMap thì không có.
+- **Công ty:** 3.147 điểm, gán được xã 100%. Đây **không phải** danh sách đăng ký kinh doanh. Nhóm ngành suy ra từ tên. Xem thử ngẫu nhiên 45 điểm thấy hợp lý, có vài điểm không hẳn là công ty (ví dụ khu công viên phần mềm).
+- **POI:** 10.175 điểm, 1.740 điểm không có tên (giữ `null`). Dày ở nội thành, thưa ở miền núi. Số điểm theo loại:
+  - `an_uong`: 3.038
+  - `luu_tru`: 1.254
+  - `giao_thong`: 1.223
+  - `cua_hang_khac`: 1.111
+  - `du_lich`: 664
+  - `ngan_hang`: 510
+  - `tien_loi`: 504
+  - `giao_duc`: 432
+  - `giai_tri`: 327
+  - `ton_giao`: 248
+  - `y_te`: 240
+  - `co_quan`: 189
+  - `thoi_trang`: 144
+  - `cho`: 84
+  - `sieu_thi`: 78
+  - `dien_tu`: 71
+  - `buu_cuc`: 20
+  - `nha_cua`: 17
+  - `tttm`: 11
+  - `my_pham`: 10
+- **Ảnh hưởng tới MPI:** mỹ phẩm, đồ nhà cửa và bưu cục có rất ít điểm, nên "ít đối thủ" có thể chỉ là thiếu dữ liệu.
+
 ## 1. Dữ liệu ranh giới hành chính (Giai đoạn 1)
 - **Cấp tỉnh (`data/processed/provinces.geojson`):**
   - Tổng số đơn vị: **34/34** tỉnh/thành phố (đạt 100%).

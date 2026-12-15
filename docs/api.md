@@ -4,7 +4,7 @@ Người giữ: TV2. Đổi hợp đồng phải báo TV3, TV4 và sửa file n�
 
 - Mọi đường dẫn bắt đầu bằng `/api`, trả JSON UTF-8. Tài liệu tự sinh: http://localhost:8000/docs
 - Lỗi trả mã HTTP kèm `{"detail": "..."}` (mặc định của FastAPI).
-- Mã hành chính là **chuỗi**: `ma_tinh` 2 ký tự (Hà Nội là `"01"`), `ma_xa` 5 ký tự.
+- Mã hành chính là **chuỗi**: `ma_tinh` 2 ký tự (Đà Nẵng là `"48"`), `ma_xa` 5 ký tự.
 - Thiếu dữ liệu: `null`, không bao giờ điền 0. Số liệu mô phỏng: `loai_du_lieu = "mo_phong"`.
 - Tọa độ WGS 84, thứ tự `[kinh độ, vĩ độ]`. Đơn vị: km², người/km², km, phút.
 - Khi API chưa xong, TV3 dùng JSON giả đúng dạng này trong `frontend/public/mock/`.
@@ -16,46 +16,35 @@ Người giữ: TV2. Đổi hợp đồng phải báo TV3, TV4 và sửa file n�
 | GET | `/api/health` | – | `{"status": "ok"}` | GĐ1 |
 | GET | `/api/provinces` | – | Danh sách tỉnh: `ma_tinh, ten, loai, dien_tich_km2, dan_so, mat_do` | GĐ2 |
 | GET | `/api/provinces/{ma_tinh}/wards` | – | Danh sách xã: `ma_xa, ten, loai, ma_tinh, dien_tich_km2, dan_so, mat_do` | GĐ2 |
-| GET | `/api/geo/provinces` | – | GeoJSON FeatureCollection, properties như `/api/provinces` | GĐ2 |
+| GET | `/api/geo/provinces` | `ma_tinh` (tùy chọn) | GeoJSON FeatureCollection, properties như `/api/provinces` | GĐ2 |
 | GET | `/api/geo/wards` | `ma_tinh` (bắt buộc) | GeoJSON xã/phường của tỉnh | GĐ2 |
 | GET | `/api/statistics/{ma}` | mã tỉnh hoặc mã xã | `ma, cap ("tinh"\|"xa"), ten, chi_tieu: [{ma_chi_tieu, ten, gia_tri, don_vi, ky, nguon, loai_du_lieu}]` | GĐ2 |
-| GET | `/api/search` | `q` (≥ 2 ký tự), `limit` = 10 | `[{ma, cap, ten, ma_tinh, ten_tinh, bbox: [minLng, minLat, maxLng, maxLat]}]` | GĐ3 |
+| GET | `/api/search` | `q` (≥ 2 ký tự), `limit` = 10, `ma_tinh` (tùy chọn) | `[{ma, cap, ten, ma_tinh, ten_tinh, bbox: [minLng, minLat, maxLng, maxLat]}]` | GĐ3 |
 | GET | `/api/filter` | `ma_tinh, loai, dan_so_min, mat_do_min, chua_co_buu_cuc` | `[{ma, ten, loai, dan_so, mat_do}]` | GĐ3 |
 | GET | `/api/pois` | `bbox`, `loai` (`cho, buu_cuc, my_pham, an_uong, ...`) | GeoJSON điểm, properties `id, ten, loai` | GĐ3 |
 | GET | `/api/sources` | – | `[{lop, nguon, ky, ghi_chu}]` | GĐ3 |
 | GET | `/api/nganh` | – | `[{ma_nganh, ten, trong_so_mac_dinh}]` | GĐ3 |
 | POST | `/api/mpi` | body JSON có `nganh` | `trong_so_da_chuan_hoa, xep_hang, geojson` | GĐ3 bản đầu, GĐ4 đủ |
 | GET | `/api/compare` | `ma` = 2–3 mã cùng cấp, cách nhau dấu phẩy; `nganh` (tùy chọn) | `nganh, trong_so_da_chuan_hoa, khu_vuc: [{ma, cap, ten, ..., chi_tieu, tam, buu_cuc_gan_nhat, mpi, hang, ...}]` (Ví dụ 4) | GĐ4 |
+| GET | `/api/search/places` | `q` (≥ 2 ký tự) | Đường, POI, công ty: `[{cap: "duong"\|"poi"\|"cong_ty", ten, dia_chi, ten_xa, ma_xa, bbox}]` | Đà Nẵng |
+| GET | `/api/companies` | – | GeoJSON điểm, properties `id, ten, nhom, dia_chi, nguon, tin_cay, ma_xa` (`tin_cay` là `null` với điểm OpenStreetMap) | Đà Nẵng |
+| GET | `/api/tiles/duong/{z}/{x}/{y}` | số ô bản đồ | Vector tile MVT, layer `duong`, thuộc tính `ten, loai, nhom`. Trục chính mọi mức zoom, đường phố từ z11, ngõ/kiệt từ z13 | Đà Nẵng |
 
 Trọng số gửi lên `/api/mpi` phải ≥ 0 và tổng > 0, nếu không trả 422. Mã không tồn tại trả 404.
 
-## Trạng thái (cập nhật GĐ4, 09/12)
+## Trạng thái (cập nhật 15/12)
 
-Đủ 13 endpoint ở bảng trên, đã chạy với dữ liệu thật (34 tỉnh, 126 xã/phường Hà Nội, 6.998 POI Hà Nội) và có test trong `backend/tests/` (`test_api_gd4.py` cho GĐ4).
+Đủ 16 endpoint ở bảng trên, chạy với dữ liệu Đà Nẵng (94 xã/phường, 81.148 đoạn đường, 10.175 POI, 3.147 công ty) và có test trong `backend/tests/`. Máy mới tự có dữ liệu nhờ `schema.sql` → `seed.sql.gz` → `views.sql`, xem `backend/README.md`. Nạp lại ranh giới xã thì khởi động lại backend vì hình học xã được giữ trong bộ nhớ.
 
-CSDL cần hai VIEW `poi_dem`, `chi_tieu_xa` và hai index trên bảng `poi` (đều ở `backend/sql/views.sql`). `run.bat` tự áp dụng lại file này mỗi lần chạy; chạy tay thì dùng `docker compose exec -T db psql -U marlens -d marlens -f /docker-entrypoint-initdb.d/views.sql`. Máy mới (volume trống) tự có đủ dữ liệu, VIEW và index nhờ `schema.sql` → `seed.sql` → `views.sql`, xem `backend/README.md`.
-
-Thời gian phản hồi đo ngày 09/12 trên laptop của nhóm (TestClient, CSDL Docker cục bộ, trung vị 3 lần sau lần gọi đầu). Mục tiêu GĐ4 là < 1 s:
-
-| Endpoint | Kích thước | Thời gian |
-| --- | --- | --- |
-| `/api/provinces`, `/api/statistics/{ma}`, `/api/search`, `/api/sources`, `/api/nganh` | ≤ 4 kB | 10–50 ms |
-| `/api/filter?ma_tinh=01&chua_co_buu_cuc=true` | 6 kB | 70 ms |
-| `/api/pois` (toàn bộ 6.998 điểm) | 1,1 MB | 90 ms |
-| `/api/geo/provinces` | 206 kB | 270 ms |
-| `/api/geo/wards?ma_tinh=01` | 451 kB | 330 ms |
-| `POST /api/mpi` (Hà Nội) | 472 kB | 150 ms (lần đầu sau khi bật backend ~560 ms); trước GĐ4 là 1,5 s |
-| `/api/compare` 3 xã có `nganh` | 5 kB | 190 ms |
-
-`POST /api/mpi` nhanh hơn nhờ ba thay đổi. VIEW `chi_tieu_xa` có thêm 2 index nên giảm từ 530 ms xuống 30 ms. Hình học xã đã đơn giản hóa được giữ trong bộ nhớ backend nên chỉ tính một lần. GeoJSON được ghép thẳng thành chuỗi JSON. Nạp lại ranh giới xã thì khởi động lại backend.
+Các ví dụ 1–4 phía dưới chụp từ bản Hà Nội, vẫn đúng về **cấu trúc**; số liệu và mã thay bằng Đà Nẵng khi gọi thật.
 
 Ghi chú cho GĐ3:
 
 - `/api/search`: `q` cắt khoảng trắng hai đầu rồi cần ≥ 2 ký tự (không thì 422), `limit` 1–50. So khớp không phân biệt dấu và hoa thường ("ba dinh" = "Ba Đình"). Tên bắt đầu bằng từ khóa xếp trước, tỉnh xếp trước xã. Kết quả cấp tỉnh có `ten_tinh = null` và `ma_tinh = ma`; kết quả cấp xã có `ma_tinh` của tỉnh chứa xã (thêm 07/12, BUG-G3-07). `bbox` lấy theo mảnh đất liền lớn nhất, nên Đà Nẵng và Khánh Hòa không bị kéo ra Hoàng Sa, Trường Sa.
-- `/api/filter`: mọi tham số đều tùy chọn; `loai` = `Phường` hoặc `Xã` (giá trị khác trả 422; thêm 07/12 cho tiêu chí "phường trên 30.000 dân", BUG-G3-01); không truyền `ma_tinh` thì lọc mọi tỉnh có dữ liệu xã. Xã thiếu dân số hoặc diện tích không qua bộ lọc dân số/mật độ. Xếp theo mật độ giảm dần. `chua_co_buu_cuc=true` nghĩa là không có bưu cục nằm trong ranh giới xã; nếu chưa nạp bưu cục nào thì trả 409 thay vì coi mọi xã là "chưa có".
-- `/api/pois`: `bbox` = `minLng,minLat,maxLng,maxLat`; `loai` = một hoặc nhiều mã cách nhau dấu phẩy. Sai bbox hoặc mã loại không có trong dữ liệu trả 422 (kèm danh sách loại hợp lệ). Mã loại hiện có: `an_uong, tien_loi, thoi_trang, sieu_thi, dien_tu, cho, buu_cuc, nha_cua, my_pham, tttm`. `ten` là `null` khi OSM không có tên. Trả `application/geo+json`.
+- `/api/filter`: mọi tham số đều tùy chọn; `loai` = `Phường`, `Xã` hoặc `Đặc khu` (giá trị khác trả 422; thêm 07/12 cho tiêu chí "phường trên 30.000 dân", BUG-G3-01); không truyền `ma_tinh` thì lọc mọi tỉnh có dữ liệu xã. Xã thiếu dân số hoặc diện tích không qua bộ lọc dân số/mật độ. Xếp theo mật độ giảm dần. `chua_co_buu_cuc=true` nghĩa là không có bưu cục nằm trong ranh giới xã; nếu chưa nạp bưu cục nào thì trả 409 thay vì coi mọi xã là "chưa có".
+- `/api/pois`: `bbox` = `minLng,minLat,maxLng,maxLat`; `loai` = một hoặc nhiều mã cách nhau dấu phẩy. Sai bbox hoặc mã loại không có trong dữ liệu trả 422 (kèm danh sách loại hợp lệ). Mã loại hiện có: `giao_thong, ngan_hang, y_te, an_uong, tien_loi, giai_tri, du_lich, luu_tru, giao_duc, ton_giao, cho, buu_cuc, cua_hang_khac, thoi_trang, co_quan, sieu_thi, dien_tu, nha_cua, my_pham, tttm`. `ten` là `null` khi OSM không có tên. Trả `application/geo+json`.
 - `/api/nganh`: đọc `backend/app/mpi/nganh.json` (TV4 giữ).
-- `POST /api/mpi`: `ma_tinh` mặc định `"01"`. Trọng số âm, tất cả bằng 0 hoặc mã chỉ tiêu lạ, ngành không có: 422. Tỉnh không có: 404. Tỉnh có nhưng chưa có dữ liệu cấp xã: 409. `geojson` là FeatureCollection xã/phường của tỉnh với properties `ma_xa, ten, ma_tinh, mpi, hang` (`mpi`, `hang` là `null` nếu thiếu chỉ tiêu), cùng mức đơn giản hóa với `/api/geo/wards`.
+- `POST /api/mpi`: `ma_tinh` mặc định `"48"`. Đặc khu Hoàng Sa không xếp hạng. Trọng số âm, tất cả bằng 0 hoặc mã chỉ tiêu lạ, ngành không có: 422. Tỉnh không có: 404. Tỉnh có nhưng chưa có dữ liệu cấp xã: 409. `geojson` là FeatureCollection xã/phường của tỉnh với properties `ma_xa, ten, ma_tinh, mpi, hang` (`mpi`, `hang` là `null` nếu thiếu chỉ tiêu), cùng mức đơn giản hóa với `/api/geo/wards`.
 
 Ghi chú cho GĐ4:
 
@@ -85,10 +74,10 @@ Ghi chú cho GĐ4:
 Ghi chú cho frontend:
 
 - `ma_tinh` sai định dạng (không phải 2 chữ số, ví dụ `1`) trả **422**; đúng định dạng nhưng không có trong CSDL (ví dụ `99`) trả **404**.
-- Tỉnh có trong CSDL nhưng chưa có dữ liệu cấp xã (mọi tỉnh trừ Hà Nội) thì `/wards` và `/geo/wards` trả danh sách rỗng / FeatureCollection rỗng, không phải 404.
-- `/api/geo/*` trả `Content-Type: application/geo+json`, đọc bằng `res.json()` hoặc truyền thẳng URL vào source của WeMap. Hình học luôn là `MultiPolygon`, đã đơn giản hóa (tỉnh ~500 m, khoảng 200 kB; xã ~10 m, khoảng 450 kB cho Hà Nội).
+- Tỉnh có trong CSDL nhưng chưa có dữ liệu cấp xã (mọi tỉnh trừ Đà Nẵng) thì `/wards` và `/geo/wards` trả danh sách rỗng / FeatureCollection rỗng, không phải 404.
+- `/api/geo/*` trả `Content-Type: application/geo+json`, đọc bằng `res.json()` hoặc truyền thẳng URL vào source của WeMap. Hình học luôn là `MultiPolygon`, đã đơn giản hóa (tỉnh ~500 m, khoảng 200 kB; xã ~10 m, Đà Nẵng).
 - `properties` của `/api/geo/provinces`: `ma_tinh, ten, loai, dien_tich_km2, dan_so, mat_do`. Của `/api/geo/wards`: `ma_xa, ten, loai, ma_tinh, dien_tich_km2, dan_so, mat_do, mpi` (`mpi` là `null` cho tới khi có lớp MPI).
-- `/api/statistics/{ma}`: mã 2 ký tự là tỉnh, 5 ký tự là xã. Hiện có 3 chỉ tiêu `dan_so`, `dien_tich_km2`, `mat_do`; chỉ tiêu thiếu giá trị thì `gia_tri`, `ky`, `nguon`, `loai_du_lieu` đều `null`.
+- `/api/statistics/{ma}`: mã 2 ký tự là tỉnh, 5 ký tự là xã. Các chỉ tiêu: `dan_so`, `dien_tich_km2`, `mat_do`, thêm `so_poi`, `so_cong_ty`, `km_duong` cho nơi có dữ liệu; chỉ tiêu thiếu giá trị thì `gia_tri`, `ky`, `nguon`, `loai_du_lieu` đều `null`.
 
 ## Ví dụ 1: một Feature trong `/api/geo/wards`
 

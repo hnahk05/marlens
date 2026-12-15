@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import wemapgl from 'wemap-gl-js';
 import {
-  Button, Card, Checkbox, Input, InputNumber, Radio, Select, Slider, Tag, Typography,
+  Button, Card, Checkbox, Input, InputNumber, Radio, Slider, Tag, Typography,
 } from 'antd';
 import { EnvironmentOutlined, FilterOutlined, SearchOutlined } from '@ant-design/icons';
 import { api } from '../../api/client';
@@ -9,21 +9,26 @@ import InfoPanel from '../../components/InfoPanel';
 import PageHeader from '../../components/PageHeader';
 import { useLang } from '../../i18n/useLang';
 import { loaiDonVi } from '../../i18n/terms';
-import { useMapData } from '../../map/useMapData';
+import { CITY, useMapData } from '../../map/useMapData';
 import { useDebounced } from '../../utils/hooks';
-import { fmtNumber, normalizeText } from '../../utils/format';
+import { fmtNumber } from '../../utils/format';
 
 const col = { display: 'flex', flexDirection: 'column', gap: 8 };
+const PLACE_TAG = {
+  duong: ['Đường', 'Road', 'volcano'],
+  poi: ['Địa điểm', 'Place', 'purple'],
+  cong_ty: ['Công ty', 'Company', 'gold'],
+};
 const thousand = (v) => String(v ?? '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const unthousand = (v) => Number(String(v ?? '').replace(/\./g, '')) || 0;
 
 export default function TimKiem() {
   const {
-    map, provinceOptions, focusArea, focusWard, highlightWards,
+    map, focusArea, focusPlace, focusWard, highlightWards,
   } = useMapData();
   const { lang, tr, tx } = useLang();
 
-  // --- Tìm tên tỉnh/xã (có dấu và không dấu), gợi ý sau 300 ms ngừng gõ
+  // --- Tìm xã/phường, đường, POI, công ty (có dấu và không dấu), gợi ý sau 300 ms ngừng gõ
   const [q, setQ] = useState('');
   const dq = useDebounced(q, 300);
   const term = dq.trim();
@@ -42,14 +47,16 @@ export default function TimKiem() {
     setFPicked(null);
     setChosen(r);
     setQ(r.ten);
-    focusArea(r);
+    if (PLACE_TAG[r.cap]) focusPlace(r);
+    else focusArea(r);
   };
 
   useEffect(() => {
     if (term.length < 2) return undefined;
     let cancelled = false;
-    api.search(term)
-      .then((r) => {
+    Promise.all([api.search(term, 6), api.searchPlaces(term)])
+      .then(([areas, places]) => {
+        const r = [...areas, ...places];
         if (!cancelled) setFound({ term, items: r, msg: r.length ? '' : ['Không tìm thấy kết quả', 'No results found'] });
       })
       .catch((e) => {
@@ -108,7 +115,6 @@ export default function TimKiem() {
   useEffect(() => () => removeGeocoder(), [map]);
 
   // --- Bộ lọc xã/phường
-  const [maTinh, setMaTinh] = useState('01');
   const [loai, setLoai] = useState(''); // '' = cả phường và xã
   const [danSoMin, setDanSoMin] = useState(0);
   const [matDoMin, setMatDoMin] = useState(0);
@@ -124,12 +130,12 @@ export default function TimKiem() {
     setFMsg('');
     try {
       const res = await api.filter({
-        ma_tinh: maTinh, loai, dan_so_min: danSoMin, mat_do_min: matDoMin, chua_co_buu_cuc: noPost,
+        ma_tinh: CITY, loai, dan_so_min: danSoMin, mat_do_min: matDoMin, chua_co_buu_cuc: noPost,
       });
       const sorted = [...res].sort((a, b) => (b.dan_so ?? -1) - (a.dan_so ?? -1));
       setFResults(sorted);
       if (!sorted.length) setFMsg(['Không có xã/phường phù hợp', 'No matching communes/wards']);
-      await highlightWards(maTinh, sorted.map((x) => x.ma));
+      await highlightWards(CITY, sorted.map((x) => x.ma));
     } catch (e) {
       setFResults(null);
       setFMsg([`Không lọc được (${e.message})`, `Filter failed (${e.message})`]);
@@ -154,16 +160,16 @@ export default function TimKiem() {
       <PageHeader
         title={tr('Tìm kiếm & Lọc', 'Search & Filter')}
         sub={tr(
-          'Tìm nhanh một tỉnh, xã/phường, hoặc lọc ra những nơi đủ đông dân, đủ mật độ để mở điểm bán.',
-          'Find a province or commune/ward, or filter for places with enough population and density to open a store.',
+          'Tìm xã/phường, đường, địa điểm, công ty ở Đà Nẵng, hoặc lọc ra những nơi đủ đông dân, đủ mật độ để mở điểm bán.',
+          'Find a commune/ward, road, place or company in Đà Nẵng, or filter for places with enough population and density to open a store.',
         )}
       />
 
-      <Card size="small" title={<><SearchOutlined /> {tr('Tìm tỉnh, xã/phường', 'Find a province, commune/ward')}</>}>
+      <Card size="small" title={<><SearchOutlined /> {tr('Tìm trên bản đồ', 'Find on the map')}</>}>
         <div style={col}>
           <Input
             allowClear
-            placeholder={tr('Gõ tên, có dấu hoặc không dấu (vd: ba dinh)', 'Type a name, with or without accents (e.g. ba dinh)')}
+            placeholder={tr('Gõ tên, có dấu hoặc không dấu (vd: hai chau)', 'Type a name, with or without accents (e.g. hai chau)')}
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onPressEnter={() => { if (!picked && !searching && results[0]) pick(results[0]); }}
@@ -174,10 +180,14 @@ export default function TimKiem() {
             <Typography.Text type="secondary" style={{ fontSize: 12 }}>{tr('Bấm vào một kết quả (hoặc Enter để chọn kết quả đầu tiên)', 'Click a result (or press Enter for the first one)')}</Typography.Text>
           )}
           {!picked && results.map((r) => (
-            <button key={`${r.cap}-${r.ma}`} type="button" className="ml-pick" onClick={() => pick(r)}>
-              <Tag color={r.cap === 'tinh' ? 'blue' : 'green'}>{r.cap === 'tinh' ? tr('Tỉnh', 'Province') : tr('Xã/phường', 'Commune/ward')}</Tag>
+            <button key={`${r.cap}-${r.ma ?? `${r.ten}-${r.bbox.join()}`}`} type="button" className="ml-pick" onClick={() => pick(r)}>
+              {PLACE_TAG[r.cap]
+                ? <Tag color={PLACE_TAG[r.cap][2]}>{tr(PLACE_TAG[r.cap][0], PLACE_TAG[r.cap][1])}</Tag>
+                : <Tag color={r.cap === 'tinh' ? 'blue' : 'green'}>{r.cap === 'tinh' ? tr('Thành phố', 'City') : tr('Xã/phường', 'Commune/ward')}</Tag>}
               <strong>{r.ten}</strong>
-              {r.cap === 'xa' && r.ten_tinh && <span style={{ color: '#8c8c8c' }}>, {r.ten_tinh}</span>}
+              {PLACE_TAG[r.cap] && (r.dia_chi || r.ten_xa) && (
+                <div className="ml-pick-meta">{[r.dia_chi, r.ten_xa].filter(Boolean).join(', ')}</div>
+              )}
             </button>
           ))}
           <Button icon={<EnvironmentOutlined />} onClick={toggleAddress}>
@@ -188,18 +198,10 @@ export default function TimKiem() {
         </div>
       </Card>
 
-      {picked && <InfoPanel />}
+      {picked && !PLACE_TAG[picked.cap] && <InfoPanel />}
 
       <Card size="small" title={<><FilterOutlined /> {tr('Lọc xã/phường', 'Filter communes/wards')}</>}>
         <div style={col}>
-          <Select
-            showSearch
-            options={provinceOptions}
-            value={maTinh}
-            onChange={setMaTinh}
-            placeholder={tr('Chọn tỉnh', 'Choose a province')}
-            filterOption={(input, option) => normalizeText(option.label).includes(normalizeText(input))}
-          />
           <div>
             <div style={{ marginBottom: 4 }}>{tr('Loại đơn vị', 'Unit type')}</div>
             <Radio.Group
@@ -261,7 +263,7 @@ export default function TimKiem() {
                   key={r.ma}
                   type="button"
                   className={r.ma === fPicked ? 'ml-pick is-active' : 'ml-pick'}
-                  onClick={() => { setFPicked(r.ma); setChosen(null); focusWard(r.ma, maTinh); }}
+                  onClick={() => { setFPicked(r.ma); setChosen(null); focusWard(r.ma); }}
                 >
                   {r.loai && <Tag color={r.loai === 'Phường' ? 'geekblue' : 'green'}>{loaiDonVi(lang, r.loai)}</Tag>}
                   <strong>{r.ten}</strong>

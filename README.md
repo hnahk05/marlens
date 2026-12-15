@@ -1,9 +1,21 @@
 ## Giới thiệu
 
-**MarLens** là web app bản đồ thị trường Việt Nam **đa ngành**, xây dựng trên nền bản đồ số **WeMap**. Người dùng chọn ngành kinh doanh, xem các lớp dữ liệu dân số, mật độ, điểm bán và đối thủ trên bản đồ, rồi dùng chỉ số tiềm năng thị trường (MPI) để xếp hạng những khu vực nên ưu tiên khảo sát.
+**MarLens** là web app bản đồ dữ liệu **thành phố Đà Nẵng** (sau sáp nhập 2025), hiển thị bằng **WeMap SDK**. Ngoài việc xem bản đồ, người dùng có thể chọn ngành kinh doanh rồi dùng chỉ số tiềm năng thị trường (MPI) để xếp hạng những khu vực nên ưu tiên khảo sát.
 
-**Phạm vi MVP**
-- Hiển thị ranh giới 34 tỉnh, thành phố; thí điểm phân tích 126 xã/phường của Hà Nội.
+**Sáu lớp dữ liệu**
+
+| Lớp | Dữ liệu | Nguồn |
+| --- | --- | --- |
+| Địa giới thành phố | 1 đường bao, gồm cả Hoàng Sa | Vietnamese Provinces Database |
+| Xã/phường | 94 đơn vị: 23 phường, 70 xã, 1 đặc khu | Vietnamese Provinces Database |
+| Đường phố, ngõ ngách | 81.148 đoạn, 21.430 km | OpenStreetMap |
+| Điểm POI | 10.175 điểm, 20 loại | OpenStreetMap |
+| Dân số theo xã/phường | Số dân và mật độ, 94/94 đơn vị | Wikipedia tiếng Việt |
+| Công ty | 3.147 điểm có tọa độ, ghi nguồn từng điểm | OpenStreetMap, Overture Maps |
+
+Nguồn và hạn chế của từng lớp: [data/sources.md](data/sources.md), [data/data_quality.md](data/data_quality.md). Các báo cáo giai đoạn trong `docs/` và thư mục `analysis/` mô tả bản Hà Nội trước đây.
+
+**Tính năng phân tích**
 - 6 ngành: Làm đẹp – mỹ phẩm, Nhà cửa – Đời sống, Thời trang, Bách hóa – Thực phẩm, Điện thoại – Điện tử, Ăn uống (không gồm y tế, dược).
 - Chọn ngành thì hệ thống đổi nhóm đối thủ và trọng số mặc định; người dùng có thể chỉnh trọng số MPI để xếp hạng và so sánh khu vực.
 - Mỗi lớp dữ liệu ghi rõ nguồn và kỳ số liệu.

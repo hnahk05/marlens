@@ -26,8 +26,8 @@ export default function LangProvider({ children }) {
   useEffect(() => {
     document.documentElement.lang = lang;
     document.title = lang === 'en'
-      ? 'MarLens – Vietnam market potential map'
-      : 'MarLens – Bản đồ tiềm năng thị trường';
+      ? 'MarLens – Đà Nẵng data map'
+      : 'MarLens – Bản đồ dữ liệu Đà Nẵng';
   }, [lang]);
 
   const value = useMemo(() => ({

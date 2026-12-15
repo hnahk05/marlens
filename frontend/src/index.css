@@ -125,3 +125,15 @@ body {
   border: 1px solid #e4e8ef;
   border-radius: 10px;
 }
+
+/* Bảng lớp dữ liệu */
+.ml-layer + .ml-layer { border-top: 1px solid #eef1f6; }
+.ml-layer-head { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+.ml-layer-head > span:first-child { flex: 1; font-weight: 500; }
+.ml-layer-count { color: #64748b; font-size: 12px; font-variant-numeric: tabular-nums; }
+.ml-layer-body { padding: 0 0 10px; }
+.ml-layer-groups.ant-checkbox-group { display: flex; flex-direction: column; gap: 2px; }
+.ml-layer-hint { margin: 4px 0; font-size: 12px; color: #64748b; }
+.ml-layer-hint.is-warn { color: #b45309; }
+.ml-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; }
+.ml-swatch.is-line { width: 16px; height: 4px; border-radius: 2px; vertical-align: middle; }

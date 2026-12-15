@@ -13,6 +13,16 @@ SQL = {
         FROM xa_phuong WHERE ma_xa = %s""",
 }
 
+# Số điểm POI, công ty và km đường trong vùng. Chỉ tỉnh đã nạp cấp xã mới có, còn lại là null.
+SQL_LOP = """
+WITH xa AS (SELECT ma_xa FROM xa_phuong WHERE ma_xa = %(ma)s OR ma_tinh = %(ma)s)
+SELECT (SELECT count(*) FROM poi WHERE ma_xa IN (TABLE xa)) AS so_poi,
+       (SELECT count(*) FROM cong_ty WHERE ma_xa IN (TABLE xa)) AS so_cong_ty,
+       (SELECT COALESCE(round(sum(km)::numeric, 1), 0)::float8 FROM duong_xa WHERE ma_xa IN (TABLE xa)) AS km_duong
+WHERE EXISTS (TABLE xa)"""
+
+SQL_NGUON = "SELECT lop, nguon, ky FROM nguon_du_lieu"
+
 CAP_THEO_DO_DAI = {2: "tinh", 5: "xa"}
 
 
@@ -40,12 +50,18 @@ def statistics(ma: str):
 
     with get_conn() as conn:
         row = conn.execute(SQL[cap], (ma,)).fetchone()
+        lop = conn.execute(SQL_LOP, {"ma": ma}).fetchone() or {}
+        nguon_lop = conn.execute(SQL_NGUON).fetchall()
     if row is None:
         raise HTTPException(404, f"Không có đơn vị hành chính mã {ma}")
 
     dan_so, dien_tich = row["dan_so"], row["dien_tich_km2"]
     mat_do = round(dan_so / dien_tich, 1) if dan_so is not None and dien_tich else None
     ky, nguon = row["ky"], row["nguon"]
+
+    def nguon_cua(tu_khoa):
+        r = next((r for r in nguon_lop if tu_khoa in r["lop"].lower()), {})
+        return r.get("ky"), r.get("nguon")
 
     return {
         "ma": row["ma"],
@@ -62,5 +78,8 @@ def statistics(ma: str):
                 ky,
                 f"Tính từ dân số và diện tích ({nguon})" if nguon else None,
             ),
+            chi_tieu("so_poi", "Số điểm POI", lop.get("so_poi"), "điểm", *nguon_cua("poi")),
+            chi_tieu("so_cong_ty", "Số công ty", lop.get("so_cong_ty"), "công ty", *nguon_cua("công ty")),
+            chi_tieu("km_duong", "Chiều dài đường", lop.get("km_duong"), "km", *nguon_cua("đường")),
         ],
     }

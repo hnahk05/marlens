@@ -10,7 +10,7 @@ import unicodedata
 import psycopg
 import pytest
 
-HA_NOI = "01"
+DA_NANG = "48"
 
 
 def bo_dau(s: str) -> str:
@@ -19,7 +19,7 @@ def bo_dau(s: str) -> str:
     return "".join(c for c in s if unicodedata.category(c) != "Mn")
 
 
-BA_DINH = "00004"
+HAI_CHAU = "20242"
 KEYS_NGANH = {"dan_so", "mat_do", "so_diem_ban", "khoang_cach_buu_cuc", "so_doi_thu"}
 
 
@@ -76,24 +76,24 @@ def test_mpi_body_sai_tra_422(client, body):
 
 
 def test_search_co_dau_va_khong_dau_cung_ket_qua(poi_client):
-    a = poi_client.get("/api/search", params={"q": "ba dinh"}).json()
-    b = poi_client.get("/api/search", params={"q": "Ba Đình"}).json()
+    a = poi_client.get("/api/search", params={"q": "hai chau"}).json()
+    b = poi_client.get("/api/search", params={"q": "Hải Châu"}).json()
     assert a == b
-    assert a[0]["ma"] == BA_DINH
+    assert a[0]["ma"] == HAI_CHAU
     assert a[0]["cap"] == "xa"
-    assert a[0]["ten_tinh"] == "Hà Nội"
+    assert a[0]["ten_tinh"] == "Đà Nẵng"
     assert set(a[0]) == {"ma", "cap", "ten", "ma_tinh", "ten_tinh", "bbox"}
-    assert a[0]["ma_tinh"] == HA_NOI
+    assert a[0]["ma_tinh"] == DA_NANG
     min_lng, min_lat, max_lng, max_lat = a[0]["bbox"]
     assert min_lng < max_lng and min_lat < max_lat
-    assert 105 < min_lng < 106 and 20 < min_lat < 22  # nằm ở Hà Nội
+    assert 108 < min_lng < 108.3 and 16 < min_lat < 16.2  # nằm ở Đà Nẵng
 
 
 def test_search_tinh_xep_truoc_va_ten_tinh_null(poi_client):
-    r = poi_client.get("/api/search", params={"q": "ha noi"}).json()
-    assert r[0]["ma"] == HA_NOI and r[0]["cap"] == "tinh"
+    r = poi_client.get("/api/search", params={"q": "da nang"}).json()
+    assert r[0]["ma"] == DA_NANG and r[0]["cap"] == "tinh"
     assert r[0]["ten_tinh"] is None
-    assert r[0]["ma_tinh"] == HA_NOI
+    assert r[0]["ma_tinh"] == DA_NANG
 
 
 def test_search_bat_dau_bang_tu_khoa_xep_truoc(poi_client):
@@ -127,25 +127,25 @@ def test_search_limit(poi_client):
 def test_filter_dan_so_va_mat_do(poi_client):
     r = poi_client.get(
         "/api/filter",
-        params={"ma_tinh": HA_NOI, "dan_so_min": 30000, "mat_do_min": 10000},
+        params={"ma_tinh": DA_NANG, "dan_so_min": 30000, "mat_do_min": 5000},
     )
     assert r.status_code == 200
     data = r.json()
     assert data and all(set(x) == {"ma", "ten", "loai", "dan_so", "mat_do"} for x in data)
-    assert all(x["dan_so"] >= 30000 and x["mat_do"] >= 10000 for x in data)
+    assert all(x["dan_so"] >= 30000 and x["mat_do"] >= 5000 for x in data)
     mat_do = [x["mat_do"] for x in data]
     assert mat_do == sorted(mat_do, reverse=True)
 
 
 def test_filter_theo_loai_phuong_tren_30000_dan(poi_client):
     """Tiêu chí demo GĐ3: "phường trên 30.000 dân" chỉ trả phường (BUG-G3-01)."""
-    params = {"ma_tinh": HA_NOI, "dan_so_min": 30000}
+    params = {"ma_tinh": DA_NANG, "dan_so_min": 30000}
     tat_ca = poi_client.get("/api/filter", params=params).json()
     phuong = poi_client.get("/api/filter", params={**params, "loai": "Phường"}).json()
     xa = poi_client.get("/api/filter", params={**params, "loai": "Xã"}).json()
     assert phuong and all(x["loai"] == "Phường" and x["dan_so"] >= 30000 for x in phuong)
     assert xa and all(x["loai"] == "Xã" for x in xa)
-    assert len(phuong) + len(xa) == len(tat_ca)
+    assert len(phuong) + len(xa) == len(tat_ca)  # Hoàng Sa không đạt ngưỡng dân số
 
 
 def test_filter_loai_sai_tra_422(poi_client):
@@ -153,18 +153,18 @@ def test_filter_loai_sai_tra_422(poi_client):
     assert r.status_code == 422
 
 
-def test_filter_khong_dieu_kien_tra_du_126_xa(poi_client):
-    assert len(poi_client.get("/api/filter", params={"ma_tinh": HA_NOI}).json()) == 126
+def test_filter_khong_dieu_kien_tra_du_94_xa(poi_client):
+    assert len(poi_client.get("/api/filter", params={"ma_tinh": DA_NANG}).json()) == 94
     assert poi_client.get("/api/filter", params={"ma_tinh": "99"}).json() == []
 
 
 def test_filter_chua_co_buu_cuc_la_tap_con(poi_client):
     tat_ca = {
         x["ma"]
-        for x in poi_client.get("/api/filter", params={"ma_tinh": HA_NOI}).json()
+        for x in poi_client.get("/api/filter", params={"ma_tinh": DA_NANG}).json()
     }
     r = poi_client.get(
-        "/api/filter", params={"ma_tinh": HA_NOI, "chua_co_buu_cuc": "true"}
+        "/api/filter", params={"ma_tinh": DA_NANG, "chua_co_buu_cuc": "true"}
     )
     chua = {x["ma"] for x in r.json()}
     assert chua <= tat_ca
@@ -187,7 +187,7 @@ def test_pois_toan_bo(poi_client):
     assert fc["type"] == "FeatureCollection" and len(fc["features"]) > 1000
     f = fc["features"][0]
     assert f["geometry"]["type"] == "Point"
-    assert set(f["properties"]) == {"id", "ten", "loai"}
+    assert set(f["properties"]) == {"id", "ten", "loai", "dia_chi", "nguon"}
 
 
 def test_pois_loc_theo_loai_va_bbox(poi_client):
@@ -195,14 +195,14 @@ def test_pois_loc_theo_loai_va_bbox(poi_client):
     assert fc["features"]
     assert {f["properties"]["loai"] for f in fc["features"]} <= {"buu_cuc", "cho"}
 
-    # khung bao quanh trung tâm Hà Nội
-    bbox = "105.8,21.0,105.9,21.06"
+    # khung bao quanh trung tâm Đà Nẵng
+    bbox = "108.2,16.04,108.25,16.08"
     trong = poi_client.get("/api/pois", params={"bbox": bbox}).json()["features"]
     tat_ca = poi_client.get("/api/pois").json()["features"]
     assert 0 < len(trong) < len(tat_ca)
     for f in trong:
         lng, lat = f["geometry"]["coordinates"]
-        assert 105.8 <= lng <= 105.9 and 21.0 <= lat <= 21.06
+        assert 108.2 <= lng <= 108.25 and 16.04 <= lat <= 16.08
 
 
 def test_pois_loai_la_tra_422(poi_client):
@@ -246,17 +246,17 @@ def test_chi_tieu_xa(poi_client):
         rows = conn.execute(
             "SELECT ma_xa, so_diem_ban, khoang_cach_buu_cuc FROM chi_tieu_xa"
         ).fetchall()
-    assert len(rows) == 126
+    assert len(rows) == 94
     assert all(r[1] is not None and r[1] >= 0 for r in rows)
-    # bưu cục gần nhất của xã nào trong Hà Nội cũng dưới 50 km
-    assert all(r[2] is not None and 0 <= r[2] < 50 for r in rows)
+    # bưu cục gần nhất của xã nào trong Đà Nẵng trên đất liền cũng dưới 60 km; Hoàng Sa (20333) ở xa
+    assert all(r[2] is not None and (0 <= r[2] < 60 or r[0] == "20333") for r in rows)
 
 
 # ---------- /api/nganh + POST /api/mpi ----------
 
 
 def mpi(client, nganh, **kw):
-    return client.post("/api/mpi", json={"ma_tinh": HA_NOI, "nganh": nganh, **kw})
+    return client.post("/api/mpi", json={"ma_tinh": DA_NANG, "nganh": nganh, **kw})
 
 
 def test_mpi_my_pham(poi_client):
@@ -266,12 +266,12 @@ def test_mpi_my_pham(poi_client):
     assert set(d) == {"trong_so_da_chuan_hoa", "xep_hang", "geojson"}
     assert set(d["trong_so_da_chuan_hoa"]) == KEYS_NGANH
     assert sum(d["trong_so_da_chuan_hoa"].values()) == pytest.approx(1)
-    assert len(d["xep_hang"]) == 126
+    assert len(d["xep_hang"]) == 93  # trừ đặc khu Hoàng Sa
     dau = d["xep_hang"][0]
     assert set(dau) == {"ma", "ten", "mpi", "hang", "thanh_phan", "thieu_du_lieu"}
     assert dau["hang"] == 1 and 0 <= dau["mpi"] <= 100
     fc = d["geojson"]
-    assert len(fc["features"]) == 126
+    assert len(fc["features"]) == 93
     assert fc["features"][0]["geometry"]["type"] == "MultiPolygon"
     assert set(fc["features"][0]["properties"]) == {
         "ma_xa",

@@ -3,21 +3,29 @@ import {
 } from 'react';
 import wemapgl from 'wemap-gl-js';
 import { useMap } from './useMap';
-import { MapDataCtx, METRICS, PILOT_PROVINCE } from './useMapData';
+import { CITY, MapDataCtx, METRICS } from './useMapData';
 import { api } from '../api/client';
 import {
   IDS, initLayers, setProvinces, setWards, clearWards, setPois, setPoiTypes, setPoiVisible,
   setHover, setMatch, setLayerVisible, applyChoropleth, resetFill, fitToBbox,
 } from './layers';
-import { bboxOf, computeBreaks } from '../utils/geo';
+import {
+  COMPANIES, COMPANY_GROUPS, ROAD_GROUPS, ROADS, setCompanies, setRoadMatch, setRoadsVisible,
+} from './overlays';
+import { bboxOf, computeBreaks, mainBboxOf } from '../utils/geo';
 import { POI_LABEL, POI_MIN_ZOOM, POI_TYPES } from './poi';
 import { escapeHtml, fmtNumber } from '../utils/format';
 import { useLang } from '../i18n/useLang';
 import { term } from '../i18n/terms';
 
 // Trạng thái và thao tác chung của bản đồ, dùng cho mọi màn hình (Bản đồ, Tìm kiếm...).
-// Nhờ vậy lớp, màu, điểm bán và vùng đang chọn giữ nguyên khi chuyển màn hình.
-// Hook useMapData() và hằng số METRICS, PILOT_PROVINCE nằm ở ./useMapData.js.
+// Nhờ vậy lớp, màu, điểm POI và vùng đang chọn giữ nguyên khi chuyển màn hình.
+// Hook useMapData() và hằng số METRICS, CITY nằm ở ./useMapData.js.
+
+// Các lớp điểm và đường nằm trên lớp xã/phường: bấm trúng chúng thì không tính là bấm vào xã
+const ABOVE_AREAS = [IDS.pois.circle, COMPANIES.cluster, COMPANIES.point, ...ROADS.layers];
+const ROAD_KIND = Object.fromEntries(ROAD_GROUPS.map((g) => [g.code, [g.label, g.en]]));
+const COMPANY_KIND = Object.fromEntries(COMPANY_GROUPS.map((g) => [g.code, [g.label, g.en]]));
 
 export function MapDataProvider({ children }) {
   const { map } = useMap();
@@ -28,18 +36,22 @@ export function MapDataProvider({ children }) {
   useLayoutEffect(() => { langRef.current = lang; });
   const [provinceFc, setProvinceFc] = useState(null);
   const [wardFc, setWardFc] = useState(null);
-  const [selectedProvince, setSelectedProvince] = useState(null);
   const [selected, setSelected] = useState(null); // { ma, cap, ten }
   // Thống kê của vùng đang chọn, gắn với mã đã tải: { ma, data }
   const [statsOf, setStatsOf] = useState({ ma: null, data: null });
-  // Danh sách tỉnh cho ô chọn, tải độc lập với bản đồ (BUG-G3-08)
-  const [provinceList, setProvinceList] = useState([]);
   const [error, setError] = useState('');
-  const [wardMsg, setWardMsg] = useState('');
-  const [layers, setLayers] = useState({ provinces: true, wards: true, poi: false });
-  const [metric, setMetric] = useState('none'); // 'none' | 'dan_so' | 'mat_do'
+  const [layers, setLayers] = useState({ provinces: true, wards: true, roads: true, poi: false, companies: false });
+  const [metricChoice, setMetric] = useState('dan_so'); // lớp dân số: 'none' (tắt) | 'dan_so' | 'mat_do'
+  // Bản đồ đang hiện điểm MPI thì tạm ẩn lớp dân số, tránh hai lớp tô màu chồng lên nhau
+  const [fillHeld, holdFill] = useState(false);
+  const metric = fillHeld ? 'none' : metricChoice;
   const [poiTypes, setPoiTypesState] = useState(POI_TYPES.map((t) => t.code));
   const [poiInfo, setPoiInfo] = useState({ count: 0, hint: '' });
+  const [roadGroups, setRoadGroups] = useState(ROAD_GROUPS.map((g) => g.code));
+  const [companyGroups, setCompanyGroups] = useState(COMPANY_GROUPS.map((g) => g.code));
+  const [companyFc, setCompanyFc] = useState(null);
+  const [companyMsg, setCompanyMsg] = useState('');
+  const [cityStats, setCityStats] = useState({}); // { so_poi, so_cong_ty, km_duong } của cả thành phố
 
   const provinceRef = useRef(null);
   const wardRef = useRef(null);
@@ -47,17 +59,18 @@ export function MapDataProvider({ children }) {
   const layersRef = useRef(layers);
   const metricRef = useRef(metric);
   const poiTypesRef = useRef(poiTypes);
+  const roadGroupsRef = useRef(roadGroups);
+  const companyGroupsRef = useRef(companyGroups);
+  const companyFcRef = useRef(companyFc);
+  const roadMatchRef = useRef(null);
   const poiFcRef = useRef(null);
   const popupRef = useRef(null);
   const pendingProvinceRef = useRef(null); // mã tỉnh chọn lúc bản đồ chưa sẵn sàng
 
-  // Điểm chia bậc màu cho từng cấp
-  const breaks = useMemo(() => {
-    const calc = (fc) => (metric === 'none' || !fc
-      ? null
-      : computeBreaks(fc.features.map((f) => f.properties[metric]), 5));
-    return { provinces: calc(provinceFc), wards: calc(wardFc) };
-  }, [metric, provinceFc, wardFc]);
+  // Điểm chia bậc màu của lớp dân số theo xã/phường
+  const breaks = useMemo(() => (metric === 'none' || !wardFc
+    ? null
+    : computeBreaks(wardFc.features.map((f) => f.properties[metric]), 5)), [metric, wardFc]);
   const breaksRef = useRef(breaks);
 
   // Đồng bộ ref sau mỗi lần render (handler của bản đồ đọc giá trị mới nhất qua ref).
@@ -68,27 +81,21 @@ export function MapDataProvider({ children }) {
     layersRef.current = layers;
     metricRef.current = metric;
     poiTypesRef.current = poiTypes;
+    roadGroupsRef.current = roadGroups;
+    companyGroupsRef.current = companyGroups;
+    companyFcRef.current = companyFc;
     breaksRef.current = breaks;
   });
 
   const legend = useMemo(() => {
     if (metric === 'none') return null;
-    const level = layers.wards && wardFc ? 'wards' : 'provinces';
-    const b = breaks[level];
-    if (!b) return null;
-    return { metric, level, breaks: b, title: METRICS[metric].label, unit: METRICS[metric].unit };
-  }, [metric, layers.wards, wardFc, breaks]);
+    if (!breaks) return null;
+    return { metric, breaks, title: METRICS[metric].label, unit: METRICS[metric].unit };
+  }, [metric, breaks]);
 
-  // Ô chọn tỉnh: ưu tiên ranh giới đã nạp lên bản đồ; chưa có bản đồ (thiếu token, WeMap lỗi)
-  // thì dùng danh sách /api/provinces để Tìm kiếm & Lọc vẫn hiện đúng tên tỉnh.
-  const provinceOptions = useMemo(() => {
-    const rows = provinceFc
-      ? provinceFc.features.map((f) => f.properties)
-      : provinceList;
-    return rows
-      .map((p) => ({ value: p.ma_tinh, label: p.ten }))
-      .sort((a, b) => a.label.localeCompare(b.label, 'vi'));
-  }, [provinceFc, provinceList]);
+  const wardOptions = useMemo(() => (wardFc?.features ?? [])
+    .map((f) => ({ value: f.properties.ma_xa, label: `${f.properties.ten} (${f.properties.loai})`, ten: f.properties.ten }))
+    .sort((x, y) => x.ten.localeCompare(y.ten, 'vi')), [wardFc]);
 
   const stats = selected && statsOf.ma === selected.ma ? statsOf.data : null;
   const statsLoading = !!selected && statsOf.ma !== selected.ma;
@@ -99,11 +106,9 @@ export function MapDataProvider({ children }) {
   }, []);
 
   const applyFillStyle = useCallback((m) => {
-    ['provinces', 'wards'].forEach((which) => {
-      const b = breaksRef.current[which];
-      if (metricRef.current === 'none' || !b) resetFill(m, which);
-      else applyChoropleth(m, which, metricRef.current, b);
-    });
+    const b = breaksRef.current;
+    if (metricRef.current === 'none' || !b) resetFill(m, 'wards');
+    else applyChoropleth(m, 'wards', metricRef.current, b);
   }, []);
 
   // Nạp lớp xã/phường của một tỉnh (dùng lại nếu đã nạp)
@@ -117,7 +122,6 @@ export function MapDataProvider({ children }) {
         wardsOfRef.current = maTinh;
         setWards(map, fc);
         setWardFc(fc);
-        setWardMsg([`${n} xã/phường`, `${n} communes/wards`]);
         return fc;
       }
     } catch (e) {
@@ -126,14 +130,12 @@ export function MapDataProvider({ children }) {
     wardsOfRef.current = null;
     clearWards(map);
     setWardFc(null);
-    setWardMsg(['Chưa có dữ liệu cấp xã cho tỉnh này', 'No commune-level data for this province yet']);
     return null;
   }, [map]);
 
   // Chọn tỉnh: zoom theo khung bao, hiện thông tin, nạp xã/phường
   const selectProvince = useCallback(async (maTinh) => {
     const f = provinceRef.current?.features.find((x) => x.properties.ma_tinh === maTinh);
-    setSelectedProvince(maTinh);
     setSelected({ ma: maTinh, cap: 'tinh', ten: f?.properties.ten });
     if (!map || !f) {
       // Bản đồ/ranh giới chưa sẵn sàng (WeMap đang tải): nhớ lại, áp dụng khi sẵn sàng (BUG-G3-10)
@@ -141,7 +143,7 @@ export function MapDataProvider({ children }) {
       return null;
     }
     pendingProvinceRef.current = null;
-    const bb = bboxOf(f.geometry);
+    const bb = mainBboxOf(f.geometry);
     if (bb) fitToBbox(map, bb);
     return ensureWards(maTinh);
   }, [map, ensureWards]);
@@ -152,7 +154,7 @@ export function MapDataProvider({ children }) {
     if (!maTinh || !map || !provinceFc) return;
     pendingProvinceRef.current = null;
     const f = provinceFc.features.find((x) => x.properties.ma_tinh === maTinh);
-    const bb = f ? bboxOf(f.geometry) : null;
+    const bb = f ? mainBboxOf(f.geometry) : null;
     if (bb) fitToBbox(map, bb);
     ensureWards(maTinh);
   }, [map, provinceFc, ensureWards]);
@@ -160,9 +162,8 @@ export function MapDataProvider({ children }) {
   // Bay tới một xã/phường (từ kết quả lọc) và viền cam
   const focusWard = useCallback(async (maXa, maTinh) => {
     if (!map) return;
-    const fc = await ensureWards(maTinh ?? PILOT_PROVINCE);
+    const fc = await ensureWards(maTinh ?? CITY);
     const f = fc?.features.find((x) => x.properties.ma_xa === maXa);
-    if (maTinh) setSelectedProvince(maTinh);
     setSelected({ ma: maXa, cap: 'xa', ten: f?.properties.ten });
     if (f) {
       const bb = bboxOf(f.geometry);
@@ -180,8 +181,7 @@ export function MapDataProvider({ children }) {
     }
     if (item.bbox) fitToBbox(map, item.bbox, { maxZoom: 14 });
     setSelected({ ma: item.ma, cap: 'xa', ten: item.ten });
-    // /api/search chưa trả mã tỉnh: tạm dùng tỉnh thí điểm để vẽ viền
-    const fc = await ensureWards(item.ma_tinh ?? PILOT_PROVINCE);
+    const fc = await ensureWards(item.ma_tinh ?? CITY);
     if (fc?.features.some((x) => x.properties.ma_xa === item.ma)) setMatch(map, [item.ma]);
   }, [map, selectProvince, ensureWards]);
 
@@ -190,27 +190,50 @@ export function MapDataProvider({ children }) {
     if (!map) return;
     if (maTinh && codes.length) {
       const f = provinceRef.current?.features.find((x) => x.properties.ma_tinh === maTinh);
-      const bb = f ? bboxOf(f.geometry) : null;
+      const bb = f ? mainBboxOf(f.geometry) : null;
       if (bb) fitToBbox(map, bb);
       await ensureWards(maTinh);
     }
     setMatch(map, codes);
   }, [map, ensureWards]);
 
-  const clearSelection = useCallback(() => {
-    pendingProvinceRef.current = null;
-    setSelectedProvince(null);
-    setSelected(null);
-    setWardMsg('');
-    wardsOfRef.current = null;
-    setWardFc(null);
-    if (map) clearWards(map);
+  const showPopup = useCallback((lngLat, html) => {
+    if (!map || !wemapgl.Popup) return;
     closePopup();
+    popupRef.current = new wemapgl.Popup({ closeButton: true, maxWidth: '300px' }).setLngLat(lngLat).setHTML(html).addTo(map);
   }, [map, closePopup]);
 
+  // Bỏ chọn: quay về toàn thành phố
+  const clearSelection = useCallback(() => {
+    if (map) {
+      setMatch(map, []);
+      setRoadMatch(map, null);
+    }
+    roadMatchRef.current = null;
+    closePopup();
+    selectProvince(CITY);
+  }, [map, closePopup, selectProvince]);
+
+  // Bay tới một kết quả của /api/search/places (đường, POI, công ty)
+  const focusPlace = useCallback((item) => {
+    if (!map) return;
+    const en = langRef.current === 'en';
+    fitToBbox(map, item.bbox, { maxZoom: 16 });
+    const isRoad = item.cap === 'duong';
+    roadMatchRef.current = isRoad ? item.ten : null;
+    setRoadMatch(map, roadMatchRef.current);
+    closePopup();
+    if (isRoad) {
+      setLayers((s) => ({ ...s, roads: true }));
+      return;
+    }
+    const dong = [item.dia_chi, item.ten_xa && `${en ? 'In' : 'Thuộc'}: ${item.ten_xa}`].filter(Boolean);
+    showPopup([item.bbox[0], item.bbox[1]], [`<strong>${escapeHtml(item.ten)}</strong>`, ...dong.map(escapeHtml)].join('<br/>'));
+  }, [map, closePopup, showPopup]);
+
   const setLayer = useCallback((key, value) => {
-    // Bật lại lớp điểm bán: xóa số liệu cũ, chờ lần tải mới
-    if (key === 'poi') setPoiInfo({ count: 0, hint: value ? ['Đang tải điểm bán...', 'Loading retail points...'] : '' });
+    // Bật lại lớp điểm POI: xóa số liệu cũ, chờ lần tải mới
+    if (key === 'poi') setPoiInfo({ count: 0, hint: value ? ['Đang tải điểm POI...', 'Loading POIs...'] : '' });
     setLayers((s) => ({ ...s, [key]: value }));
   }, []);
 
@@ -224,11 +247,6 @@ export function MapDataProvider({ children }) {
       return present.length > 0 && map.queryRenderedFeatures(e.point, { layers: present }).length > 0;
     };
 
-    const showPopup = (lngLat, html) => {
-      if (!wemapgl.Popup) return;
-      closePopup();
-      popupRef.current = new wemapgl.Popup({ closeButton: true }).setLngLat(lngLat).setHTML(html).addTo(map);
-    };
     const areaHtml = (p, code) => {
       const en = langRef.current === 'en';
       return `<strong>${escapeHtml(p.ten)}</strong><br/>`
@@ -238,36 +256,66 @@ export function MapDataProvider({ children }) {
     };
 
     const onProvinceClick = (e) => {
-      if (under(e, [IDS.wards.fill, IDS.pois.circle])) return;
+      if (under(e, [IDS.wards.fill, ...ABOVE_AREAS])) return;
       const f = e.features?.[0];
       if (!f) return;
       showPopup(e.lngLat, areaHtml(f.properties, f.properties.ma_tinh));
       selectProvince(f.properties.ma_tinh);
     };
     const onWardClick = (e) => {
-      if (under(e, [IDS.pois.circle])) return;
+      if (under(e, ABOVE_AREAS)) return;
       const f = e.features?.[0];
       if (!f) return;
       showPopup(e.lngLat, areaHtml(f.properties, f.properties.ma_xa));
       setSelected({ ma: f.properties.ma_xa, cap: 'xa', ten: f.properties.ten });
     };
+    // Dòng phụ trong popup: địa chỉ, nguồn (nguồn chữ xám)
+    const extraHtml = (p, en) => [
+      p.dia_chi && `${en ? 'Address' : 'Địa chỉ'}: ${escapeHtml(p.dia_chi)}`,
+      p.tin_cay != null && `${en ? 'Source confidence' : 'Độ tin cậy của nguồn'}: ${escapeHtml(fmtNumber(p.tin_cay * 100))}%`,
+      p.nguon && `<span style="color:#64748b;font-size:12px">${en ? 'Source' : 'Nguồn'}: ${escapeHtml(p.nguon)}</span>`,
+    ].filter(Boolean).map((x) => `<br/>${x}`).join('');
+    const onCompanyClick = (e) => {
+      const p = e.features?.[0]?.properties;
+      if (!p) return;
+      const en = langRef.current === 'en';
+      const kind = COMPANY_KIND[p.nhom] ?? ['', ''];
+      showPopup(e.lngLat, `<strong>${escapeHtml(p.ten)}</strong><br/>${en ? 'Sector' : 'Nhóm ngành'}: ${kind[en ? 1 : 0]}${extraHtml(p, en)}`);
+    };
+    const onClusterClick = (e) => {
+      const f = e.features?.[0];
+      if (!f) return;
+      map.getSource(COMPANIES.source).getClusterExpansionZoom(f.properties.cluster_id, (err, zoom) => {
+        if (!err) map.easeTo({ center: f.geometry.coordinates, zoom });
+      });
+    };
+    const onRoadClick = (e) => {
+      if (under(e, [IDS.pois.circle, COMPANIES.cluster, COMPANIES.point])) return;
+      const p = e.features?.[0]?.properties;
+      if (!p) return;
+      const en = langRef.current === 'en';
+      const kind = ROAD_KIND[p.nhom] ?? ['', ''];
+      showPopup(e.lngLat, `<strong>${escapeHtml(p.ten || (en ? 'Unnamed road' : 'Đường chưa có tên'))}</strong><br/>${kind[en ? 1 : 0]}`
+        + extraHtml({ nguon: `OpenStreetMap (highway=${p.loai})` }, en));
+    };
     const onPoiClick = (e) => {
+      if (under(e, [COMPANIES.cluster, COMPANIES.point])) return;
       const f = e.features?.[0];
       if (!f) return;
       const loai = f.properties.loai;
       const en = langRef.current === 'en';
       showPopup(e.lngLat, `<strong>${escapeHtml(f.properties.ten || (en ? 'Unnamed' : 'Chưa có tên'))}</strong><br/>`
-        + `${en ? 'Type' : 'Loại'}: ${escapeHtml(term(langRef.current, 'poi', loai, POI_LABEL[loai] ?? loai ?? ''))}`);
+        + `${en ? 'Type' : 'Loại'}: ${escapeHtml(term(langRef.current, 'poi', loai, POI_LABEL[loai] ?? loai ?? ''))}${extraHtml(f.properties, en)}`);
     };
 
     const onProvinceMove = (e) => {
-      if (under(e, [IDS.wards.fill, IDS.pois.circle])) { setHover(map, 'provinces', null); return; }
+      if (under(e, [IDS.wards.fill, ...ABOVE_AREAS])) { setHover(map, 'provinces', null); return; }
       map.getCanvas().style.cursor = 'pointer';
       const p = e.features?.[0]?.properties;
       if (p) setHover(map, 'provinces', p.ma_tinh);
     };
     const onWardMove = (e) => {
-      if (under(e, [IDS.pois.circle])) { setHover(map, 'wards', null); return; }
+      if (under(e, ABOVE_AREAS)) { setHover(map, 'wards', null); return; }
       map.getCanvas().style.cursor = 'pointer';
       const p = e.features?.[0]?.properties;
       if (p) setHover(map, 'wards', p.ma_xa);
@@ -285,10 +333,14 @@ export function MapDataProvider({ children }) {
       if (poiFcRef.current) setPois(map, poiFcRef.current);
       setPoiTypes(map, poiTypesRef.current);
       setLayerVisible(map, 'provinces', layersRef.current.provinces);
-      setLayerVisible(map, 'wards', layersRef.current.wards);
+      setLayerVisible(map, 'wards', layersRef.current.wards, layersRef.current.wards || metricRef.current !== 'none');
       setPoiVisible(map, layersRef.current.poi);
+      setRoadsVisible(map, layersRef.current.roads, roadGroupsRef.current);
+      setRoadMatch(map, roadMatchRef.current);
+      setCompanies(map, companyFcRef.current, layersRef.current.companies, companyGroupsRef.current);
       applyFillStyle(map);
     };
+    const pointer = [COMPANIES.cluster, COMPANIES.point, ...ROADS.layers];
 
     map.on('click', IDS.provinces.fill, onProvinceClick);
     map.on('click', IDS.wards.fill, onWardClick);
@@ -299,6 +351,10 @@ export function MapDataProvider({ children }) {
     map.on('mouseleave', IDS.provinces.fill, onProvinceLeave);
     map.on('mouseleave', IDS.wards.fill, onWardLeave);
     map.on('mouseleave', IDS.pois.circle, onPoiLeave);
+    map.on('click', COMPANIES.point, onCompanyClick);
+    map.on('click', COMPANIES.cluster, onClusterClick);
+    ROADS.layers.forEach((id) => map.on('click', id, onRoadClick));
+    pointer.forEach((id) => { map.on('mousemove', id, onPoiMove); map.on('mouseleave', id, onPoiLeave); });
     map.on('style.load', restore);
 
     return () => {
@@ -311,11 +367,15 @@ export function MapDataProvider({ children }) {
       map.off('mouseleave', IDS.provinces.fill, onProvinceLeave);
       map.off('mouseleave', IDS.wards.fill, onWardLeave);
       map.off('mouseleave', IDS.pois.circle, onPoiLeave);
+      map.off('click', COMPANIES.point, onCompanyClick);
+      map.off('click', COMPANIES.cluster, onClusterClick);
+      ROADS.layers.forEach((id) => map.off('click', id, onRoadClick));
+      pointer.forEach((id) => { map.off('mousemove', id, onPoiMove); map.off('mouseleave', id, onPoiLeave); });
       map.off('style.load', restore);
       map.getCanvas().style.cursor = '';
       closePopup();
     };
-  }, [map, selectProvince, closePopup, applyFillStyle]);
+  }, [map, selectProvince, closePopup, showPopup, applyFillStyle]);
 
   // Tải ranh giới tỉnh từ API (một lần khi có bản đồ)
   useEffect(() => {
@@ -338,11 +398,19 @@ export function MapDataProvider({ children }) {
     return () => { cancelled = true; };
   }, [map]);
 
-  // Danh sách tỉnh cho ô chọn (không phụ thuộc bản đồ)
+  // Mở ứng dụng: chọn sẵn Đà Nẵng ngay khi có ranh giới
+  const openedRef = useRef(false);
+  useEffect(() => {
+    if (!map || !provinceFc || openedRef.current) return;
+    openedRef.current = true;
+    selectProvince(CITY);
+  }, [map, provinceFc, selectProvince]);
+
+  // Số lượng từng lớp của cả thành phố, hiện ở bảng lớp
   useEffect(() => {
     let cancelled = false;
-    api.provinces()
-      .then((rows) => { if (!cancelled) setProvinceList(Array.isArray(rows) ? rows : []); })
+    api.statistics(CITY)
+      .then((d) => { if (!cancelled) setCityStats(Object.fromEntries(d.chi_tieu.map((c) => [c.ma_chi_tieu, c.gia_tri]))); })
       .catch((e) => console.warn(e.message));
     return () => { cancelled = true; };
   }, []);
@@ -365,21 +433,41 @@ export function MapDataProvider({ children }) {
   useEffect(() => {
     if (!map) return;
     setLayerVisible(map, 'provinces', layers.provinces);
-    setLayerVisible(map, 'wards', layers.wards);
+    setLayerVisible(map, 'wards', layers.wards, layers.wards || metric !== 'none');
     setPoiVisible(map, layers.poi);
-  }, [map, layers]);
+  }, [map, layers, metric]);
+
+  useEffect(() => {
+    if (map) setRoadsVisible(map, layers.roads, roadGroups);
+  }, [map, layers.roads, roadGroups]);
+
+  useEffect(() => {
+    if (map) setCompanies(map, companyFc, layers.companies, companyGroups);
+  }, [map, companyFc, layers.companies, companyGroups]);
+
+  // Công ty: tải một lần khi bật lớp lần đầu (~1 MB, nén còn ~0,2 MB)
+  useEffect(() => {
+    if (!layers.companies || companyFc) return undefined;
+    let cancelled = false;
+    api.companies()
+      .then((fc) => { if (!cancelled) { setCompanyFc(fc); setCompanyMsg(''); } })
+      .catch((e) => {
+        if (!cancelled) setCompanyMsg([`Không tải được công ty (${e.message})`, `Could not load companies (${e.message})`]);
+      });
+    return () => { cancelled = true; };
+  }, [layers.companies, companyFc]);
 
   // Tô màu theo chỉ tiêu
   useEffect(() => {
     if (map) applyFillStyle(map);
   }, [map, breaks, applyFillStyle]);
 
-  // Lọc điểm bán theo loại
+  // Lọc điểm POI theo loại
   useEffect(() => {
     if (map) setPoiTypes(map, poiTypes);
   }, [map, poiTypes]);
 
-  // Tải điểm bán theo khung nhìn khi bật lớp (sau mỗi lần kéo/zoom)
+  // Tải điểm POI theo khung nhìn khi bật lớp (sau mỗi lần kéo/zoom)
   useEffect(() => {
     if (!map) return undefined;
     if (!layers.poi) {
@@ -393,7 +481,7 @@ export function MapDataProvider({ children }) {
         seq += 1;
         setPois(map, null);
         poiFcRef.current = null;
-        setPoiInfo({ count: 0, hint: [`Phóng to (mức zoom từ ${POI_MIN_ZOOM}) để xem điểm bán`, `Zoom in (level ${POI_MIN_ZOOM}+) to see retail points`] });
+        setPoiInfo({ count: 0, hint: [`Phóng to (mức zoom từ ${POI_MIN_ZOOM}) để xem điểm POI`, `Zoom in (level ${POI_MIN_ZOOM}+) to see POIs`] });
         return;
       }
       seq += 1;
@@ -407,7 +495,7 @@ export function MapDataProvider({ children }) {
         setPoiInfo({ count: fc.features.length, hint: '' });
       } catch (e) {
         if (mine !== seq) return;
-        setPoiInfo({ count: 0, hint: [`Không tải được điểm bán (${e.message})`, `Could not load retail points (${e.message})`] });
+        setPoiInfo({ count: 0, hint: [`Không tải được điểm POI (${e.message})`, `Could not load POIs (${e.message})`] });
       }
     };
     load();
@@ -419,9 +507,10 @@ export function MapDataProvider({ children }) {
   }, [map, layers.poi]);
 
   const value = {
-    map, provinceFc, wardFc, provinceOptions, selectedProvince, selected, stats, statsLoading,
-    error, wardMsg, layers, setLayer, metric, setMetric, poiTypes, setPoiTypes: setPoiTypesState,
-    poiInfo, legend, selectProvince, focusArea, focusWard, highlightWards, clearSelection,
+    map, wardFc, wardOptions, selected, stats, statsLoading,
+    error, layers, setLayer, metric, setMetric, poiTypes, setPoiTypes: setPoiTypesState,
+    poiInfo, legend, cityStats, roadGroups, setRoadGroups, companyGroups, setCompanyGroups, companyMsg,
+    holdFill, focusArea, focusPlace, focusWard, highlightWards, clearSelection,
   };
   return <MapDataCtx.Provider value={value}>{children}</MapDataCtx.Provider>;
 }

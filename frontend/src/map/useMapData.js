@@ -8,5 +8,4 @@ export const METRICS = {
   dan_so: { label: 'Dân số', unit: 'người' },
   mat_do: { label: 'Mật độ dân số', unit: 'người/km²' },
 };
-// Hiện chỉ Hà Nội có dữ liệu cấp xã (tỉnh thí điểm)
-export const PILOT_PROVINCE = '01';
+export { CITY } from '../api/client';

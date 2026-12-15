@@ -26,8 +26,8 @@ export default function MapView() {
         accessToken: TOKEN,
         container: ref.current,
         style: 'wemap://osm-bright/style.json',
-        center: [106.0, 16.0], // [kinh độ, vĩ độ]
-        zoom: 4.8,
+        center: [107.95, 15.75], // Đà Nẵng, [kinh độ, vĩ độ]
+        zoom: 8.2,
       });
     } catch (err) {
       // Báo lỗi ở lượt render sau (không gọi setState đồng bộ trong effect)

@@ -6,7 +6,7 @@ from app.routers.provinces import tinh_ton_tai
 router = APIRouter(tags=["Bản đồ (GeoJSON)"])
 
 # Sai số đơn giản hóa (độ): ~500 m cho tỉnh, ~10 m cho xã/phường.
-# Đo trên dữ liệu thật: tỉnh ~200 kB, 126 xã Hà Nội ~420 kB.
+# Đo trên dữ liệu thật: tỉnh ~200 kB, 94 xã Đà Nẵng ~480 kB.
 SAI_SO_TINH = 0.005
 SAI_SO_XA = 0.0001
 
@@ -20,7 +20,8 @@ SELECT json_build_object('type', 'FeatureCollection', 'features',
       'dien_tich_km2', dien_tich_km2, 'dan_so', dan_so,
       'mat_do', ROUND(dan_so / NULLIF(dien_tich_km2, 0), 1))
   ) ORDER BY ma_tinh), '[]'::json))::text AS fc
-FROM tinh"""
+FROM tinh
+WHERE %(ma_tinh)s::text IS NULL OR ma_tinh = %(ma_tinh)s"""
 
 SQL_XA = """
 SELECT json_build_object('type', 'FeatureCollection', 'features',
@@ -43,18 +44,27 @@ def geojson_response(text: str) -> Response:
 
 
 @router.get("/geo/provinces")
-def geo_provinces():
-    """GeoJSON ranh giới 34 tỉnh, properties như /api/provinces."""
+def geo_provinces(
+    ma_tinh: str | None = Query(None, pattern=r"^\d{2}$", description="Chỉ lấy một tỉnh, ví dụ 48 (Đà Nẵng)"),
+):
+    """GeoJSON ranh giới 34 tỉnh, properties như /api/provinces.
+
+    Lấy một tỉnh thì giữ chi tiết như lớp xã/phường để hai viền trùng nhau.
+    """
     with get_conn() as conn:
-        fc = conn.execute(SQL_TINH, {"sai_so": SAI_SO_TINH}).fetchone()["fc"]
+        if ma_tinh and not tinh_ton_tai(conn, ma_tinh):
+            raise HTTPException(404, f"Không có tỉnh mã {ma_tinh}")
+        fc = conn.execute(
+            SQL_TINH, {"sai_so": SAI_SO_XA if ma_tinh else SAI_SO_TINH, "ma_tinh": ma_tinh}
+        ).fetchone()["fc"]
     return geojson_response(fc)
 
 
 @router.get("/geo/wards")
 def geo_wards(
-    ma_tinh: str = Query(pattern=r"^\d{2}$", description="Mã tỉnh, ví dụ 01"),
+    ma_tinh: str = Query(pattern=r"^\d{2}$", description="Mã tỉnh, ví dụ 48"),
 ):
-    """GeoJSON ranh giới xã/phường của một tỉnh (thí điểm: Hà Nội, 01)."""
+    """GeoJSON ranh giới xã/phường của một tỉnh (hiện có: Đà Nẵng, 48)."""
     with get_conn() as conn:
         if not tinh_ton_tai(conn, ma_tinh):
             raise HTTPException(404, f"Không có tỉnh mã {ma_tinh}")

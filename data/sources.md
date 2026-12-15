@@ -1,5 +1,22 @@
 # Nguồn dữ liệu – MarLens
 
+> Mục **Đà Nẵng** là dữ liệu hệ thống đang dùng. Từ mục 1 trở xuống là hồ sơ bản Hà Nội trước đây; riêng ranh giới và dân số 34 tỉnh (1.1, 2.1) vẫn được dùng. Các file `wards_hanoi`, `population_hanoi` và script `prepare_pois.py` đã bỏ, còn trong lịch sử git.
+
+## Đà Nẵng (mã 48)
+
+Tải bằng `scripts/fetch_danang.py`, chuẩn hóa bằng `scripts/prepare_danang.py`, nạp bằng `scripts/load_data.py`. Dữ liệu lấy tháng 12/2026.
+
+| Lớp | File | Nguồn | Giấy phép |
+| :--- | :--- | :--- | :--- |
+| Địa giới, 94 xã/phường | `wards_danang.geojson` | [Vietnamese Provinces Database](https://github.com/thanglequoc/vietnamese-provinces-database) (gốc: `sapnhap.bando.com.vn`) | MIT |
+| Dân số, diện tích toàn thành phố | `population_tinh.csv` | Nghị quyết 202/2025/QH15 | Văn bản nhà nước |
+| Dân số theo xã/phường | `population_danang.csv` | Wikipedia tiếng Việt, bài Đà Nẵng | CC BY-SA |
+| Đường phố, ngõ/kiệt | `roads_danang.geojson.gz` | OpenStreetMap qua Overpass | ODbL |
+| POI | `pois.geojson` | OpenStreetMap qua Overpass | ODbL |
+| Công ty | `companies_danang.geojson` | OpenStreetMap (186 điểm); [Overture Maps](https://overturemaps.org) Places 2026-11-18.0 (còn lại) | ODbL; theo từng nguồn của Overture |
+
+Bản đồ nền là WeMap. Không dùng dữ liệu Google Maps.
+
 ## 1. Ranh giới hành chính (Giai đoạn 1)
 
 ### 1.1. Ranh giới 34 tỉnh/thành phố và 126 xã/phường Hà Nội

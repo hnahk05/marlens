@@ -5,7 +5,7 @@ import { api } from '../../api/client';
 import { classColors, NO_DATA } from '../../map/colors';
 import { flyToArea } from '../../map/layers';
 import { useMap } from '../../map/useMap';
-import { PILOT_PROVINCE } from '../../map/useMapData';
+import { CITY, useMapData } from '../../map/useMapData';
 import { bboxOf } from '../../utils/geo';
 import { diemManhYeu, ketLuanXepHang } from '../../utils/nhanXet';
 import PageHeader from '../../components/PageHeader';
@@ -96,6 +96,7 @@ function KetLuan({ data, tenNganh, onCompare }) {
 
 export default function PhanTich() {
   const { map } = useMap();
+  const { holdFill } = useMapData();
   const { lang, tr, tx } = useLang();
   const [catalog, setCatalog] = useState(null);
   const [catalogAttempt, setCatalogAttempt] = useState(0);
@@ -143,6 +144,7 @@ export default function PhanTich() {
         if (bbox) flyToArea(map, bbox);
       }
     };
+    holdFill(true);
     map.on('style.load', draw);
     if (map.isStyleLoaded()) draw();
     else map.on('idle', draw);
@@ -150,8 +152,9 @@ export default function PhanTich() {
       map.off('idle', draw);
       map.off('style.load', draw);
       clearMpiLayer(map);
+      holdFill(false);
     };
-  }, [map, geojson]);
+  }, [map, geojson, holdFill]);
 
   function selectIndustry(code) {
     const choice = catalog.find((item) => item.ma_nganh === code);
@@ -171,7 +174,7 @@ export default function PhanTich() {
     dispatch({ type: 'start', id });
     try {
       const response = await api.mpi({
-        ma_tinh: PILOT_PROVINCE,
+        ma_tinh: CITY,
         nganh: industry,
         trong_so: Object.fromEntries(INDICATORS.map(([key], i) => [key, weights[i]])),
       });
@@ -220,8 +223,8 @@ export default function PhanTich() {
         id="mpi-title"
         title={tr('Phân tích & So sánh', 'Analysis & Compare')}
         sub={tr(
-          'Chấm điểm tiềm năng thị trường (MPI, 0–100) cho 126 xã/phường Hà Nội theo ngành bạn chọn, rồi so sánh các khu vực đứng đầu để quyết định nơi nên khảo sát mở điểm bán.',
-          'Scores market potential (MPI, 0–100) for 126 Hà Nội communes/wards in the industry you pick, then compares the top areas so you can decide where to survey for a new store.',
+          'Chấm điểm tiềm năng thị trường (MPI, 0–100) cho 93 xã/phường Đà Nẵng (trừ đặc khu Hoàng Sa) theo ngành bạn chọn, rồi so sánh các khu vực đứng đầu để quyết định nơi nên khảo sát mở điểm bán.',
+          'Scores market potential (MPI, 0–100) for 93 Đà Nẵng communes/wards (Hoàng Sa excluded) in the industry you pick, then compares the top areas so you can decide where to survey for a new store.',
         )}
       />
       {catalogError && (

@@ -41,7 +41,8 @@ export default function AppLayout() {
       <div
         style={{
           position: 'absolute', top: 0, right: 0,
-          bottom: isDesktop ? 0 : TAB_H,
+          // Điện thoại: dừng ở mép khung dưới (40%) để nút bản đồ không đè lên công tắc lớp
+          bottom: isDesktop ? 0 : `calc(40% + ${TAB_H - 14}px)`,
           left: isDesktop ? NAV_W + panelW : 0,
         }}
       >
@@ -57,7 +58,7 @@ export default function AppLayout() {
               <Logo />
               <div>
                 <div className="ml-brand-name">MarLens</div>
-                <div className="ml-brand-sub">{tr('Bản đồ tiềm năng thị trường Việt Nam', 'Vietnam market potential map')}</div>
+                <div className="ml-brand-sub">{tr('Bản đồ dữ liệu Đà Nẵng', 'Đà Nẵng data map')}</div>
               </div>
             </div>
             <div className="ml-lang">

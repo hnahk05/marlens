@@ -56,7 +56,8 @@ if !TRIES! geq 40 (
 ping -n 4 127.0.0.1 >nul
 goto wait_db
 :db_ok
-rem VIEW poi_dem, chi_tieu_xa (CREATE OR REPLACE, chay lai khong mat du lieu)
+rem Bang, cot moi va VIEW: chay lai khong mat du lieu, nang cap duoc CSDL ban Ha Noi cu
+docker compose exec -T db psql -q -U marlens -d marlens -f /docker-entrypoint-initdb.d/schema.sql >nul 2>&1
 docker compose exec -T db psql -q -U marlens -d marlens -f /docker-entrypoint-initdb.d/views.sql >nul
 
 echo [3/6] Chuan bi backend (Python .venv)...
@@ -67,16 +68,16 @@ if not exist "backend\.venv\Scripts\python.exe" (
 )
 
 echo [4/6] Kiem tra du lieu trong CSDL...
-set "N_TINH=0"
-set "N_POI=0"
-for /f %%N in ('docker compose exec -T db psql -tA -U marlens -d marlens -c "SELECT count(*) FROM tinh"') do set "N_TINH=%%N"
-for /f %%N in ('docker compose exec -T db psql -tA -U marlens -d marlens -c "SELECT count(*) FROM poi"') do set "N_POI=%%N"
-if "%N_TINH%"=="0" goto load_data
-if "%N_POI%"=="0" goto load_data
-echo       Da co du lieu: %N_TINH% tinh, %N_POI% POI - bo qua nap lai.
+set "N_XA=0"
+set "N_DUONG=0"
+for /f %%N in ('docker compose exec -T db psql -tA -U marlens -d marlens -c "SELECT count(*) FROM xa_phuong WHERE ma_tinh = '48'"') do set "N_XA=%%N"
+for /f %%N in ('docker compose exec -T db psql -tA -U marlens -d marlens -c "SELECT count(*) FROM duong"') do set "N_DUONG=%%N"
+if "%N_XA%"=="0" goto load_data
+if "%N_DUONG%"=="0" goto load_data
+echo       Da co du lieu: %N_XA% xa/phuong Da Nang, %N_DUONG% doan duong - bo qua nap lai.
 goto data_ok
 :load_data
-echo       CSDL trong, dang nap du lieu (scripts\load_data.py)...
+echo       Chua co du lieu Da Nang, dang nap du lieu (scripts\load_data.py)...
 set "PYTHONIOENCODING=utf-8"
 backend\.venv\Scripts\python scripts\load_data.py || (echo [LOI] Nap du lieu that bai & goto fail)
 :data_ok

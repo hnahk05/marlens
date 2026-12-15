@@ -30,7 +30,7 @@ const makeColumns = (lang, tr) => [
           <span style={{ color: '#595959' }}>{tr('Nguồn', 'Source')}: </span>
           {orNoData(r.nguon) ?? <span style={muted}>{noData()}</span>}
         </span>
-        {orNoData(r.ghi_chu) && <span style={muted}>{term(lang, 'ghiChu', r.ghi_chu, r.ghi_chu)}</span>}
+        {orNoData(r.ghi_chu) && <span style={muted}>{term(lang, 'ghiChu', r.lop, r.ghi_chu)}</span>}
       </div>
     ),
   },

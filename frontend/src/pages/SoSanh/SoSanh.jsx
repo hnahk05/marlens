@@ -6,7 +6,7 @@ import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 
 import { api } from '../../api/client';
 import { fitToBbox } from '../../map/layers';
 import { useMap } from '../../map/useMap';
-import { PILOT_PROVINCE } from '../../map/useMapData';
+import { CITY } from '../../map/useMapData';
 import { bboxOf } from '../../utils/geo';
 import { ketLuanSoSanh } from '../../utils/nhanXet';
 import { fmtNumber, noData } from '../../utils/format';
@@ -47,10 +47,10 @@ function normalize(it) {
   return o;
 }
 
-let wardCache; // ranh giới xã/phường tỉnh thí điểm, chỉ dùng khi chọn khu vực mà chưa biết khung bao
+let wardCache; // ranh giới xã/phường Đà Nẵng, chỉ dùng khi chọn khu vực mà chưa biết khung bao
 async function wardBbox(ma) {
   try {
-    wardCache ??= await api.geoWards(PILOT_PROVINCE);
+    wardCache ??= await api.geoWards(CITY);
   } catch {
     return null;
   }

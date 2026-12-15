@@ -5,6 +5,12 @@ const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api';
 // Bật VITE_USE_MOCK=true trong .env để đọc file giả ở public/mock/ khi backend chưa chạy.
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 
+// Phạm vi của hệ thống: TP Đà Nẵng
+export const CITY = '48';
+
+// Ô vector tile của lớp đường (bản đồ cần URL tuyệt đối)
+export const roadTileUrl = `${new URL(BASE, window.location.href).href}/tiles/duong/{z}/{x}/{y}`;
+
 async function request(path, options) {
   const res = await fetch(`${BASE}${path}`, options);
   if (!res.ok) throw new Error(`API ${res.status}: ${path}`);
@@ -17,7 +23,7 @@ async function mockJson(file) {
   return res.json();
 }
 
-const mockWardFc = () => mockJson('wards_hanoi.geojson').catch(() => ({ features: [] }));
+const mockWardFc = () => mockJson('wards_danang.geojson').catch(() => ({ features: [] }));
 
 async function mockWards(maTinh) {
   const fc = await mockWardFc();
@@ -64,7 +70,7 @@ async function mockSearch(q, limit) {
       ma: f.properties.ma_xa, cap: 'xa', ten: f.properties.ten, ma_tinh: f.properties.ma_tinh,
       ten_tinh: tenTinh.get(f.properties.ma_tinh) ?? '', bbox: bboxOf(f.geometry),
     })),
-  ].filter((x) => normalizeText(x.ten).includes(nq));
+  ].filter((x) => x.ma_tinh === CITY && normalizeText(x.ten).includes(nq));
   const starts = (x) => (normalizeText(x.ten).startsWith(nq) ? 0 : 1);
   items.sort((a, b) => starts(a) - starts(b) || a.ten.localeCompare(b.ten, 'vi'));
   return items.slice(0, limit);
@@ -95,12 +101,6 @@ async function mockPois(bbox) {
   };
 }
 
-// Danh sách tỉnh (không kèm hình học) dựng từ GeoJSON giả
-async function mockProvinces() {
-  const fc = await mockJson('provinces.geojson');
-  return fc.features.map((f) => ({ ...f.properties }));
-}
-
 // So sánh 2-3 khu vực: dùng /compare, chưa có (hoặc đang dùng dữ liệu giả) thì ghép từ /statistics.
 // nganh (tùy chọn): kèm MPI, hạng và số đối thủ của ngành đó.
 async function compareAreas(codes, nganh) {
@@ -116,13 +116,20 @@ async function compareAreas(codes, nganh) {
 }
 
 export const api = {
-  provinces: () => (USE_MOCK ? mockProvinces() : request('/provinces')),
-  geoProvinces: () => (USE_MOCK ? mockJson('provinces.geojson') : request('/geo/provinces')),
+  // Ranh giới thành phố (một vùng)
+  geoProvinces: () => (USE_MOCK
+    ? mockJson('provinces.geojson').then((fc) => ({ ...fc, features: fc.features.filter((f) => f.properties.ma_tinh === CITY) }))
+    : request(`/geo/provinces?ma_tinh=${CITY}`)),
   geoWards: (maTinh) => (USE_MOCK ? mockWards(maTinh) : request(`/geo/wards?ma_tinh=${maTinh}`)),
   statistics: (ma) => (USE_MOCK ? mockStatistics(ma) : request(`/statistics/${ma}`)),
   search: (q, limit = 10) => (USE_MOCK
     ? mockSearch(q, limit)
-    : request(`/search?q=${encodeURIComponent(q)}&limit=${limit}`)),
+    : request(`/search?q=${encodeURIComponent(q)}&limit=${limit}&ma_tinh=${CITY}`)),
+  // Đường, POI, công ty theo tên: [{ cap: 'duong' | 'poi' | 'cong_ty', ten, dia_chi, ten_xa, ma_xa, bbox }]
+  searchPlaces: (q, limit = 5) => (USE_MOCK
+    ? Promise.resolve([])
+    : request(`/search/places?q=${encodeURIComponent(q)}&limit=${limit}`)),
+  companies: () => (USE_MOCK ? mockJson('companies_danang.geojson') : request('/companies')),
   // p = { ma_tinh, loai ('Phường' | 'Xã'), dan_so_min, mat_do_min, chua_co_buu_cuc }: chỉ gửi tham số có giá trị
   filter: (p) => {
     if (USE_MOCK) return mockFilter(p);

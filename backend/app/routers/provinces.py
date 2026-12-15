@@ -4,7 +4,7 @@ from app.db import get_conn
 
 router = APIRouter(tags=["Tỉnh, xã/phường"])
 
-MA_TINH = Path(pattern=r"^\d{2}$", description="Mã tỉnh 2 ký tự, ví dụ 01")
+MA_TINH = Path(pattern=r"^\d{2}$", description="Mã tỉnh 2 ký tự, ví dụ 48")
 
 SQL_TINH = """
 SELECT ma_tinh, ten, loai, dien_tich_km2, dan_so,
