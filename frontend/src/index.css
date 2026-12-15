@@ -1,1 +1,127 @@
 html, body, #root { margin: 0; height: 100%; }
+body {
+  font-family: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+  color: #1b2733;
+  background: #f4f6fa;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Khung ứng dụng ---------- */
+.ml-nav {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #0d2440 0%, #10305a 100%);
+  color: #fff;
+}
+.ml-brand { display: flex; align-items: center; gap: 10px; padding: 20px 16px 18px; }
+.ml-brand-name { font-size: 20px; font-weight: 700; letter-spacing: .2px; line-height: 1.1; }
+.ml-brand-sub { font-size: 11px; color: rgba(255,255,255,.62); margin-top: 3px; line-height: 1.3; }
+.ml-nav .ant-menu { padding: 0 8px; }
+.ml-lang {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 16px 12px;
+  padding: 6px 8px 6px 10px;
+  border-radius: 8px;
+  background: rgba(255,255,255,.08);
+  font-size: 12px;
+  color: rgba(255,255,255,.75);
+}
+.ml-lang .ant-segmented { background: rgba(0,0,0,.25); }
+.ml-lang .ant-segmented-item { color: rgba(255,255,255,.75); }
+.ml-lang .ant-segmented-item-selected { color: #0d2440; }
+.ml-lang-float { position: absolute; top: 12px; right: 12px; z-index: 6; box-shadow: 0 2px 8px rgba(13,36,64,.2); }
+.ml-nav-foot {
+  margin-top: auto;
+  padding: 14px 16px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: rgba(255,255,255,.55);
+  border-top: 1px solid rgba(255,255,255,.1);
+}
+.ml-panel {
+  background: #f4f6fa;
+  border-right: 1px solid #e4e8ef;
+  box-shadow: 2px 0 12px rgba(13,36,64,.06);
+}
+.ml-panel::-webkit-scrollbar { width: 8px; }
+.ml-panel::-webkit-scrollbar-thumb { background: #cfd6e2; border-radius: 8px; }
+.ml-panel::-webkit-scrollbar-thumb:hover { background: #aab4c4; }
+
+/* ---------- Đầu trang của từng màn hình ---------- */
+.ml-page-head { margin-bottom: 4px; }
+.ml-page-head h4.ant-typography { margin: 0 0 4px; font-weight: 700; }
+.ml-page-sub { margin: 0; font-size: 13px; line-height: 1.55; color: #64748b; }
+.ml-page-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* ---------- Thẻ (Card) ---------- */
+.ml-panel .ant-card {
+  border-color: #e4e8ef;
+  box-shadow: 0 1px 2px rgba(13,36,64,.04), 0 2px 8px rgba(13,36,64,.04);
+}
+.ml-panel .ant-card-head { min-height: 42px; }
+.ml-panel .ant-card-head-title { font-weight: 600; }
+
+/* Bảng trong khung: nền trắng, bo góc */
+.ml-panel .ant-table-wrapper .ant-table { border-radius: 10px; }
+.ml-panel .ant-table-wrapper .ant-table-container { border: 1px solid #e4e8ef; border-radius: 10px; overflow: hidden; }
+.ml-panel .ant-table-wrapper .ant-table-bordered .ant-table-container { border: none; }
+
+/* Nút chọn kết quả trong danh sách (Tìm kiếm, Lọc) */
+.ml-pick {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  background: #fff;
+  border: 1px solid #e4e8ef;
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  transition: border-color .15s, background .15s, box-shadow .15s;
+}
+.ml-pick:hover { border-color: #9dbbf0; background: #f7faff; }
+.ml-pick:focus-visible { outline: 2px solid #1456c6; outline-offset: 1px; }
+.ml-pick.is-active { border-color: #1456c6; background: #eef4ff; box-shadow: inset 3px 0 0 #1456c6; }
+.ml-pick-meta { font-size: 12px; color: #64748b; margin-top: 2px; }
+
+/* Ghi chú nhỏ cuối các thẻ kết luận */
+.ml-note { font-size: 12px; color: #8592a6; }
+
+/* Chú giải bản đồ */
+.ml-legend {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+  max-width: 240px;
+  padding: 10px 12px;
+  background: rgba(255,255,255,.96);
+  border: 1px solid #e4e8ef;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(13,36,64,.12);
+}
+
+/* Thẻ khuyến nghị và đường tới bưu cục (So sánh) */
+.ml-reco {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid #bfe5c8;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #effaf2 0%, #fff 80%);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.ml-reco-label { font-size: 12px; font-weight: 600; color: #2f9e44; }
+.ml-reco-title { font-size: 15px; font-weight: 700; margin: 2px 0 4px; color: #1b2733; }
+.ml-reco-warn { margin-top: 6px; padding: 4px 8px; border-radius: 6px; background: #fff7e6; color: #8a5300; }
+.ml-route {
+  font-size: 13px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid #e4e8ef;
+  border-radius: 10px;
+}

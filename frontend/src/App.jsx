@@ -5,7 +5,6 @@ import AppLayout from './layout/AppLayout';
 import BanDo from './pages/BanDo/BanDo';
 import TimKiem from './pages/TimKiem/TimKiem';
 import PhanTich from './pages/PhanTich/PhanTich';
-import SoSanh from './pages/SoSanh/SoSanh';
 import NguonDuLieu from './pages/NguonDuLieu/NguonDuLieu';
 
 export default function App() {
@@ -18,7 +17,8 @@ export default function App() {
             <Route path="/ban-do" element={<BanDo />} />
             <Route path="/tim-kiem" element={<TimKiem />} />
             <Route path="/phan-tich" element={<PhanTich />} />
-            <Route path="/so-sanh" element={<SoSanh />} />
+            {/* So sánh đã gộp vào Phân tích & So sánh; giữ đường dẫn cũ cho link đã lưu */}
+            <Route path="/so-sanh" element={<Navigate to="/phan-tich" replace />} />
             <Route path="/nguon-du-lieu" element={<NguonDuLieu />} />
           </Route>
         </Routes>

@@ -12,6 +12,8 @@ import {
 import { bboxOf, computeBreaks } from '../utils/geo';
 import { POI_LABEL, POI_MIN_ZOOM, POI_TYPES } from './poi';
 import { escapeHtml, fmtNumber } from '../utils/format';
+import { useLang } from '../i18n/useLang';
+import { term } from '../i18n/terms';
 
 // Trạng thái và thao tác chung của bản đồ, dùng cho mọi màn hình (Bản đồ, Tìm kiếm...).
 // Nhờ vậy lớp, màu, điểm bán và vùng đang chọn giữ nguyên khi chuyển màn hình.
@@ -19,6 +21,11 @@ import { escapeHtml, fmtNumber } from '../utils/format';
 
 export function MapDataProvider({ children }) {
   const { map } = useMap();
+  // Thông báo lưu cả hai bản [vi, en]; màn hình hiện theo ngôn ngữ đang chọn (tx).
+  // Popup trên bản đồ là HTML dựng lúc bấm nên đọc ngôn ngữ qua ref.
+  const { lang } = useLang();
+  const langRef = useRef(lang);
+  useLayoutEffect(() => { langRef.current = lang; });
   const [provinceFc, setProvinceFc] = useState(null);
   const [wardFc, setWardFc] = useState(null);
   const [selectedProvince, setSelectedProvince] = useState(null);
@@ -110,7 +117,7 @@ export function MapDataProvider({ children }) {
         wardsOfRef.current = maTinh;
         setWards(map, fc);
         setWardFc(fc);
-        setWardMsg(`${n} xã/phường`);
+        setWardMsg([`${n} xã/phường`, `${n} communes/wards`]);
         return fc;
       }
     } catch (e) {
@@ -119,7 +126,7 @@ export function MapDataProvider({ children }) {
     wardsOfRef.current = null;
     clearWards(map);
     setWardFc(null);
-    setWardMsg('Chưa có dữ liệu cấp xã cho tỉnh này');
+    setWardMsg(['Chưa có dữ liệu cấp xã cho tỉnh này', 'No commune-level data for this province yet']);
     return null;
   }, [map]);
 
@@ -203,7 +210,7 @@ export function MapDataProvider({ children }) {
 
   const setLayer = useCallback((key, value) => {
     // Bật lại lớp điểm bán: xóa số liệu cũ, chờ lần tải mới
-    if (key === 'poi') setPoiInfo({ count: 0, hint: value ? 'Đang tải điểm bán...' : '' });
+    if (key === 'poi') setPoiInfo({ count: 0, hint: value ? ['Đang tải điểm bán...', 'Loading retail points...'] : '' });
     setLayers((s) => ({ ...s, [key]: value }));
   }, []);
 
@@ -222,10 +229,13 @@ export function MapDataProvider({ children }) {
       closePopup();
       popupRef.current = new wemapgl.Popup({ closeButton: true }).setLngLat(lngLat).setHTML(html).addTo(map);
     };
-    const areaHtml = (p, code) => `<strong>${escapeHtml(p.ten)}</strong><br/>`
-      + `Mã: ${escapeHtml(code)}<br/>`
-      + `Dân số: ${escapeHtml(fmtNumber(p.dan_so))}<br/>`
-      + `Mật độ: ${escapeHtml(fmtNumber(p.mat_do, 1))}${p.mat_do != null ? ' người/km²' : ''}`;
+    const areaHtml = (p, code) => {
+      const en = langRef.current === 'en';
+      return `<strong>${escapeHtml(p.ten)}</strong><br/>`
+        + `${en ? 'Code' : 'Mã'}: ${escapeHtml(code)}<br/>`
+        + `${en ? 'Population' : 'Dân số'}: ${escapeHtml(fmtNumber(p.dan_so))}<br/>`
+        + `${en ? 'Density' : 'Mật độ'}: ${escapeHtml(fmtNumber(p.mat_do, 1))}${p.mat_do != null ? (en ? ' people/km²' : ' người/km²') : ''}`;
+    };
 
     const onProvinceClick = (e) => {
       if (under(e, [IDS.wards.fill, IDS.pois.circle])) return;
@@ -245,8 +255,9 @@ export function MapDataProvider({ children }) {
       const f = e.features?.[0];
       if (!f) return;
       const loai = f.properties.loai;
-      showPopup(e.lngLat, `<strong>${escapeHtml(f.properties.ten || 'Chưa có tên')}</strong><br/>`
-        + `Loại: ${escapeHtml(POI_LABEL[loai] ?? loai ?? '')}`);
+      const en = langRef.current === 'en';
+      showPopup(e.lngLat, `<strong>${escapeHtml(f.properties.ten || (en ? 'Unnamed' : 'Chưa có tên'))}</strong><br/>`
+        + `${en ? 'Type' : 'Loại'}: ${escapeHtml(term(langRef.current, 'poi', loai, POI_LABEL[loai] ?? loai ?? ''))}`);
     };
 
     const onProvinceMove = (e) => {
@@ -319,7 +330,10 @@ export function MapDataProvider({ children }) {
       })
       .catch((e) => {
         if (cancelled) return;
-        setError(`Không tải được ranh giới tỉnh (${e.message}). Kiểm tra backend đang chạy ở cổng 8000, hoặc đặt VITE_USE_MOCK=true trong frontend/.env để dùng dữ liệu giả.`);
+        setError([
+          `Không tải được ranh giới tỉnh (${e.message}). Kiểm tra backend đang chạy ở cổng 8000, hoặc đặt VITE_USE_MOCK=true trong frontend/.env để dùng dữ liệu giả.`,
+          `Could not load province boundaries (${e.message}). Check that the backend is running on port 8000, or set VITE_USE_MOCK=true in frontend/.env to use mock data.`,
+        ]);
       });
     return () => { cancelled = true; };
   }, [map]);
@@ -379,7 +393,7 @@ export function MapDataProvider({ children }) {
         seq += 1;
         setPois(map, null);
         poiFcRef.current = null;
-        setPoiInfo({ count: 0, hint: `Phóng to (mức zoom từ ${POI_MIN_ZOOM}) để xem điểm bán` });
+        setPoiInfo({ count: 0, hint: [`Phóng to (mức zoom từ ${POI_MIN_ZOOM}) để xem điểm bán`, `Zoom in (level ${POI_MIN_ZOOM}+) to see retail points`] });
         return;
       }
       seq += 1;
@@ -393,7 +407,7 @@ export function MapDataProvider({ children }) {
         setPoiInfo({ count: fc.features.length, hint: '' });
       } catch (e) {
         if (mine !== seq) return;
-        setPoiInfo({ count: 0, hint: `Không tải được điểm bán (${e.message})` });
+        setPoiInfo({ count: 0, hint: [`Không tải được điểm bán (${e.message})`, `Could not load retail points (${e.message})`] });
       }
     };
     load();
