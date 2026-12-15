@@ -100,6 +100,20 @@ echo [6/6] Mo backend va frontend trong 2 cua so rieng...
 start "MarLens - backend" cmd /k "cd /d "%ROOT%backend" && set "DATABASE_URL=%DATABASE_URL%" && set "CORS_ORIGINS=http://localhost:5173,http://localhost:4173" && .venv\Scripts\python -m uvicorn app.main:app --reload --port 8000"
 start "MarLens - frontend" cmd /k "cd /d "%ROOT%frontend" && npm run dev -- --port 5173 --strictPort"
 
+rem Doi backend tra loi truoc: trang web chi tai ranh gioi tinh 1 lan, mo som se bao "Failed to fetch"
+echo       Dang cho backend san sang...
+set /a TRIES=0
+:wait_api
+curl -s -f -m 2 -o nul http://127.0.0.1:8000/api/health && goto api_ok
+set /a TRIES+=1
+if !TRIES! geq 60 (
+  echo   [CANH BAO] Backend chua tra loi. Xem loi o cua so "MarLens - backend", sua xong thi tai lai trang web.
+  goto api_ok
+)
+ping -n 2 127.0.0.1 >nul
+goto wait_api
+:api_ok
+
 rem Doi frontend san sang roi mo trinh duyet
 set /a TRIES=0
 :wait_web
