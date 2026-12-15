@@ -18,3 +18,93 @@
 .mpi-panel .ant-table.ant-table-small .ant-table-cell { padding-inline: 6px; }
 .mpi-contributions { margin: 0; }
 .mpi-contributions dd { flex-shrink: 0; margin: 0; }
+/* Tiêu đề từng bước 1 → 4 */
+.mpi-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1b2733;
+}
+.mpi-step span {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #1456c6;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  flex: none;
+}
+.mpi-card .ant-card-body { padding: 14px 14px 6px; }
+
+/* Thẻ kết luận */
+.mpi-ket-luan {
+  margin: 0 0 8px;
+  padding: 14px;
+  border: 1px solid #d6e2f7;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #f3f7ff 0%, #fff 70%);
+  box-shadow: 0 2px 10px rgba(20,86,198,.08);
+}
+.mpi-ket-luan-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #fff4e0;
+  color: #b45f00;
+  font-size: 12px;
+  font-weight: 600;
+}
+.mpi-ket-luan-title { display: block; font-size: 15px; line-height: 1.45; margin-bottom: 10px; }
+.mpi-top { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.mpi-top li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid #e4e8ef;
+  border-radius: 10px;
+}
+.mpi-rank {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 13px;
+  color: #fff;
+  flex: none;
+}
+.mpi-rank-1 { background: linear-gradient(135deg, #f7b500, #e08a00); }
+.mpi-rank-2 { background: linear-gradient(135deg, #a9b4c2, #7d8a9b); }
+.mpi-rank-3 { background: linear-gradient(135deg, #d08a4f, #a8622b); }
+.mpi-top-body { flex: 1; min-width: 0; }
+.mpi-top-name { font-weight: 600; }
+.mpi-top-tags { margin-top: 3px; display: flex; flex-wrap: wrap; gap: 4px 0; }
+.mpi-top-tags .ant-tag { font-size: 11px; margin-inline-end: 4px; }
+.mpi-bar { height: 5px; margin-top: 6px; border-radius: 4px; background: #edf1f7; overflow: hidden; }
+.mpi-bar span { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #feb24c, #e31a1c); }
+.mpi-top-score { text-align: right; line-height: 1.1; flex: none; }
+.mpi-top-score b { display: block; font-size: 20px; color: #1456c6; }
+.mpi-top-score small { font-size: 11px; color: #64748b; }
+.mpi-ket-luan .ant-typography.mpi-ket-luan-good,
+.mpi-ket-luan .ant-typography.mpi-ket-luan-warn {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.mpi-ket-luan .ant-typography.mpi-ket-luan-good { background: #ebf9ee; color: #1f6f35; }
+.mpi-ket-luan .ant-typography.mpi-ket-luan-warn { background: #fff7e6; color: #8a5300; }
+.mpi-ket-luan .mpi-ket-luan-note { margin: 8px 0 0; }
+.mpi-compare { margin-top: 8px; scroll-margin-top: 8px; }
