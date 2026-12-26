@@ -1,4 +1,7 @@
-import { Card, Checkbox, Radio, Switch } from 'antd';
+import { useEffect, useState } from 'react';
+import { Button, Card, Checkbox, Radio, Switch } from 'antd';
+import { ZoomInOutlined } from '@ant-design/icons';
+import { useMap } from '../map/useMap';
 import { useMapData } from '../map/useMapData';
 import { COMPANY_GROUPS, ROAD_GROUPS } from '../map/overlays';
 import { POI_TYPES } from '../map/poi';
@@ -15,6 +18,48 @@ function LayerRow({ title, count, checked, onChange, children }) {
         <Switch size="small" checked={checked} onChange={onChange} aria-label={title} />
       </div>
       {checked && children && <div className="ml-layer-body">{children}</div>}
+    </div>
+  );
+}
+
+// Mức zoom hiện tại của lớp đường: nói rõ đang thấy nhóm nào, kèm nút phóng tới mức xem ngõ
+const ZOOM_PHO = ROAD_GROUPS.find((g) => g.code === 'duong_pho').minzoom;
+const ZOOM_NGO = ROAD_GROUPS.find((g) => g.code === 'ngo_hem').minzoom;
+
+function RoadZoomHint() {
+  const { map } = useMap();
+  const { tr } = useLang();
+  const [zoom, setZoom] = useState(() => map?.getZoom() ?? 0);
+  useEffect(() => {
+    if (!map) return undefined;
+    const update = () => setZoom(map.getZoom());
+    map.on('zoomend', update);
+    map.once('idle', update);
+    return () => map.off('zoomend', update);
+  }, [map]);
+  const z = Math.floor(zoom);
+  let text;
+  if (z >= ZOOM_NGO) {
+    text = tr(`Mức zoom ${z}: đang hiện đủ ba nhóm. Nét đứt là đường mòn, lối đi bộ.`, `Zoom ${z}: all three groups shown. Dashed lines are tracks and footpaths.`);
+  } else if (z >= ZOOM_PHO) {
+    text = tr(`Mức zoom ${z}: có trục chính và đường phố. Ngõ, kiệt hiện từ mức ${ZOOM_NGO}.`, `Zoom ${z}: main roads and streets. Alleys appear from zoom ${ZOOM_NGO}.`);
+  } else {
+    text = tr(`Mức zoom ${z}: chỉ có trục chính. Đường phố hiện từ mức ${ZOOM_PHO}, ngõ từ mức ${ZOOM_NGO}.`, `Zoom ${z}: main roads only. Streets appear from zoom ${ZOOM_PHO}, alleys from ${ZOOM_NGO}.`);
+  }
+  return (
+    <div className="ml-layer-hint">
+      {text}
+      {map && z < ZOOM_NGO + 2 && (
+        <Button
+          size="small"
+          type="link"
+          icon={<ZoomInOutlined />}
+          style={{ padding: 0, height: 'auto' }}
+          onClick={() => map.easeTo({ zoom: ZOOM_NGO + 2, duration: 600 })}
+        >
+          {tr('Phóng to để xem ngõ, kiệt', 'Zoom in to see alleys')}
+        </Button>
+      )}
     </div>
   );
 }
@@ -65,7 +110,7 @@ export default function LayerPanel() {
         onChange={(v) => setLayer('roads', v)}
       >
         <GroupPicker items={named(ROAD_GROUPS)} value={roadGroups} onChange={setRoadGroups} line />
-        <div className="ml-layer-hint">{tr('Phóng to để hiện đường phố, rồi ngõ và kiệt.', 'Zoom in to reveal streets, then alleys.')}</div>
+        <RoadZoomHint />
       </LayerRow>
       <LayerRow title={tr('Điểm POI', 'Points of interest')} count={so(cityStats.so_poi)} checked={layers.poi} onChange={(v) => setLayer('poi', v)}>
         <div className={poiInfo.hint ? 'ml-layer-hint is-warn' : 'ml-layer-hint'}>

@@ -3,11 +3,51 @@ import { MATCH_LINE } from './colors';
 import { roadTileUrl } from '../api/client';
 
 // Mã nhóm khớp cột duong.nhom. minzoom khớp nhom_theo_zoom() ở backend/app/routers/tiles.py.
+// Ba màu khác hẳn nhau và khác màu nền (vàng, xanh lá) của các kiểu bản đồ WeMap; mỗi đường có
+// viền trắng bên dưới nên vẫn đọc được trên lớp tô màu dân số.
 export const ROAD_GROUPS = [
-  { code: 'truc_chinh', label: 'Trục chính, quốc lộ', en: 'Main roads, highways', color: '#0d2440', minzoom: 5, width: [8, 1, 12, 2.2, 16, 6] },
-  { code: 'duong_pho', label: 'Đường phố', en: 'Streets', color: '#5f3dc4', minzoom: 11, width: [11, 0.5, 14, 1.6, 17, 4.5] },
-  { code: 'ngo_hem', label: 'Ngõ, kiệt, đường nhỏ', en: 'Alleys, minor ways', color: '#0b7285', minzoom: 13, width: [13, 0.6, 15, 1.3, 18, 3] },
+  { code: 'truc_chinh', label: 'Trục chính, quốc lộ', en: 'Main roads, highways', color: '#0d2440', minzoom: 5, width: [8, 1.2, 12, 2.6, 16, 7] },
+  { code: 'duong_pho', label: 'Đường phố', en: 'Streets', color: '#5f3dc4', minzoom: 11, width: [11, 0.8, 14, 2.2, 17, 5.5] },
+  { code: 'ngo_hem', label: 'Ngõ, kiệt, đường nhỏ', en: 'Alleys, minor ways', color: '#c2255c', minzoom: 13, width: [13, 1, 15, 2, 18, 4] },
 ];
+
+// Loại đường OSM (highway=...) vẽ nét đứt: đường mòn, đường đất, lối đi bộ
+const MON = ['track', 'path', 'footway', 'steps', 'cycleway', 'bridleway', 'pedestrian'];
+
+// Tên dễ hiểu của loại đường OSM, dùng trong popup
+export const ROAD_TYPE = {
+  motorway: ['Đường cao tốc', 'Motorway'],
+  trunk: ['Quốc lộ', 'Trunk road'],
+  primary: ['Đường chính', 'Primary road'],
+  secondary: ['Đường cấp 2', 'Secondary road'],
+  tertiary: ['Đường cấp 3', 'Tertiary road'],
+  unclassified: ['Đường chưa phân cấp', 'Unclassified road'],
+  residential: ['Đường trong khu dân cư', 'Residential street'],
+  living_street: ['Ngõ, kiệt trong khu dân cư', 'Living street'],
+  service: ['Đường nội bộ, lối vào', 'Service road'],
+  track: ['Đường mòn, đường đất', 'Track, dirt road'],
+  path: ['Lối mòn', 'Path'],
+  footway: ['Lối đi bộ', 'Footway'],
+  pedestrian: ['Phố đi bộ', 'Pedestrian street'],
+  steps: ['Bậc thang', 'Steps'],
+  cycleway: ['Đường xe đạp', 'Cycleway'],
+  bridleway: ['Lối mòn', 'Bridleway'],
+};
+export const roadTypeName = (loai, en) => {
+  const base = String(loai ?? '').replace(/_link$/, '');
+  const name = ROAD_TYPE[base];
+  return name ? name[en ? 1 : 0] : loai ?? '';
+};
+
+// Lớp vẽ: ngõ tách hai lớp (nét liền và nét đứt), cùng thuộc nhóm ngo_hem.
+// Thứ tự trong mảng là thứ tự vẽ: lớp sau nằm trên, nên trục chính ở trên cùng.
+const ROAD_LAYERS = [
+  { id: 'duong-ngo_hem-mon', group: 'ngo_hem', filter: ['match', ['get', 'loai'], MON, true, false], dash: [2, 1.5] },
+  { id: 'duong-ngo_hem', group: 'ngo_hem', filter: ['match', ['get', 'loai'], MON, false, true] },
+  { id: 'duong-duong_pho', group: 'duong_pho' },
+  { id: 'duong-truc_chinh', group: 'truc_chinh' },
+];
+const GROUP = Object.fromEntries(ROAD_GROUPS.map((g) => [g.code, g]));
 
 // Mã nhóm khớp cột cong_ty.nhom (scripts/prepare_danang.py)
 export const COMPANY_GROUPS = [
@@ -22,7 +62,8 @@ export const COMPANY_GROUPS = [
 
 export const ROADS = {
   source: 'duong',
-  layers: ROAD_GROUPS.map((g) => `duong-${g.code}`),
+  layers: ROAD_LAYERS.map((l) => l.id),
+  casings: ROAD_LAYERS.map((l) => `${l.id}-vien`),
   match: 'duong-match',
 };
 export const COMPANIES = { source: 'cong-ty', cluster: 'cong-ty-cum', count: 'cong-ty-so', point: 'cong-ty-diem' };
@@ -46,14 +87,35 @@ export function initRoads(map, before) {
       type: 'vector', tiles: [roadTileUrl], minzoom: 5, maxzoom: 14, attribution: '© OpenStreetMap',
     });
   }
-  ROAD_GROUPS.forEach((g, i) => {
-    const id = ROADS.layers[i];
+  // Viền trắng của mọi lớp vẽ trước, rồi mới tới nét màu, để chỗ giao nhau không bị viền cắt ngang.
+  ROAD_LAYERS.forEach((l) => {
+    const g = GROUP[l.group];
+    const id = `${l.id}-vien`;
     if (map.getLayer(id)) return;
     map.addLayer({
       id, type: 'line', source: ROADS.source, 'source-layer': 'duong', minzoom: g.minzoom,
-      filter: ['==', ['get', 'nhom'], g.code],
+      filter: ['all', ['==', ['get', 'nhom'], g.code], ...(l.filter ? [l.filter] : [])],
       layout: { 'line-cap': 'round', 'line-join': 'round', visibility: 'none' },
-      paint: { 'line-color': g.color, 'line-opacity': 0.8, 'line-width': widthExpr(g.width) },
+      paint: {
+        'line-color': '#ffffff',
+        'line-opacity': l.dash ? 0.6 : 0.85,
+        'line-width': widthExpr(g.width.map((v, j) => (j % 2 ? v + 2 : v))),
+      },
+    }, before);
+  });
+  ROAD_LAYERS.forEach((l) => {
+    const g = GROUP[l.group];
+    if (map.getLayer(l.id)) return;
+    map.addLayer({
+      id: l.id, type: 'line', source: ROADS.source, 'source-layer': 'duong', minzoom: g.minzoom,
+      filter: ['all', ['==', ['get', 'nhom'], g.code], ...(l.filter ? [l.filter] : [])],
+      layout: { 'line-cap': l.dash ? 'butt' : 'round', 'line-join': 'round', visibility: 'none' },
+      paint: {
+        'line-color': g.color,
+        'line-opacity': 0.95,
+        'line-width': widthExpr(g.width),
+        ...(l.dash ? { 'line-dasharray': l.dash } : {}),
+      },
     }, before);
   });
   if (!map.getLayer(ROADS.match)) {
@@ -67,9 +129,11 @@ export function initRoads(map, before) {
 }
 
 export function setRoadsVisible(map, visible, groups) {
-  ROAD_GROUPS.forEach((g, i) => {
-    if (!map.getLayer(ROADS.layers[i])) return;
-    map.setLayoutProperty(ROADS.layers[i], 'visibility', visible && groups.includes(g.code) ? 'visible' : 'none');
+  ROAD_LAYERS.forEach((l) => {
+    const v = visible && groups.includes(l.group) ? 'visible' : 'none';
+    [l.id, `${l.id}-vien`].forEach((id) => {
+      if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', v);
+    });
   });
 }
 

@@ -10,7 +10,7 @@ import {
   setHover, setMatch, setLayerVisible, applyChoropleth, resetFill, fitToBbox,
 } from './layers';
 import {
-  COMPANIES, COMPANY_GROUPS, ROAD_GROUPS, ROADS, setCompanies, setRoadMatch, setRoadsVisible,
+  COMPANIES, COMPANY_GROUPS, ROAD_GROUPS, ROADS, roadTypeName, setCompanies, setRoadMatch, setRoadsVisible,
 } from './overlays';
 import { bboxOf, computeBreaks, mainBboxOf } from '../utils/geo';
 import { POI_LABEL, POI_MIN_ZOOM, POI_TYPES } from './poi';
@@ -295,7 +295,8 @@ export function MapDataProvider({ children }) {
       if (!p) return;
       const en = langRef.current === 'en';
       const kind = ROAD_KIND[p.nhom] ?? ['', ''];
-      showPopup(e.lngLat, `<strong>${escapeHtml(p.ten || (en ? 'Unnamed road' : 'Đường chưa có tên'))}</strong><br/>${kind[en ? 1 : 0]}`
+      showPopup(e.lngLat, `<strong>${escapeHtml(p.ten || (en ? 'Unnamed road' : 'Đường chưa có tên'))}</strong><br/>`
+        + `${escapeHtml(roadTypeName(p.loai, en))} · ${kind[en ? 1 : 0]}`
         + extraHtml({ nguon: `OpenStreetMap (highway=${p.loai})` }, en));
     };
     const onPoiClick = (e) => {
