@@ -14,6 +14,7 @@ from app.routers import (  # thêm router mới vào đây
     search,
     sources,
     statistics,
+    thi_truong,
     tiles,
 )
 
@@ -42,3 +43,4 @@ app.include_router(tiles.router, prefix="/api")
 app.include_router(sources.router, prefix="/api")
 app.include_router(mpi.router, prefix="/api")
 app.include_router(compare.router, prefix="/api")
+app.include_router(thi_truong.router, prefix="/api")

@@ -29,8 +29,16 @@ Người giữ: TV2. Đổi hợp đồng phải báo TV3, TV4 và sửa file n�
 | GET | `/api/search/places` | `q` (≥ 2 ký tự) | Đường, POI, công ty: `[{cap: "duong"\|"poi"\|"cong_ty", ten, dia_chi, ten_xa, ma_xa, bbox}]` | Đà Nẵng |
 | GET | `/api/companies` | – | GeoJSON điểm, properties `id, ten, nhom, dia_chi, nguon, tin_cay, ma_xa` (`tin_cay` là `null` với điểm OpenStreetMap) | Đà Nẵng |
 | GET | `/api/tiles/duong/{z}/{x}/{y}` | số ô bản đồ | Vector tile MVT, layer `duong`, thuộc tính `ten, loai, nhom`. Trục chính mọi mức zoom, đường phố từ z11, ngõ/kiệt từ z13 | Đà Nẵng |
+| GET | `/api/thi-truong/tong-quan` | `ma_tinh` = 48 | Quy mô (`so_xa, dan_so, so_poi, so_cong_ty, km_duong`), `poi_theo_loai`, `cong_ty_theo_nhom`, `nhu_cau: [{nhom, tong_diem, tren_10k_dan, it_du_lieu}]`, `top_xa_poi` | Thị trường |
+| GET | `/api/thi-truong/phan-cum` | `ma_tinh` = 48, `k` = 5 (2–8) | Phân cụm K-means: `cum: [{id, kieu, so_xa, dan_so, trung_vi, z}]`, `xa: [{ma_xa, ten, cum, ...đặc trưng}]`, `silhouette`, `danh_gia: [{k, inertia, silhouette}]` | Thị trường |
+| GET | `/api/thi-truong/thieu-cung` | `nhom` (`mua_sam, an_uong, y_te, giao_duc, tai_chinh, thoi_trang, dien_tu, my_pham, nha_cua`), `ma_tinh`, `k` | `tong_diem, tren_10k_dan, it_du_lieu, muc_pho_bien, dem_muc`, `xa: [{ma_xa, ten, dan_so, cum, so_diem, ky_vong, tren_10k_dan, ty_le, khoang_trong, p, muc}]`, xếp theo `khoang_trong` giảm dần | Thị trường |
 
-Trọng số gửi lên `/api/mpi` phải ≥ 0 và tổng > 0, nếu không trả 422. Mã không tồn tại trả 404.
+Trọng số gửi lên `/api/mpi` phải ≥ 0
+
+**Thị trường & nhu cầu** (`app/thi_truong/`). Bỏ đặc khu Hoàng Sa (không có dân thường trú), nên có 93 xã/phường.
+- `kieu` của cụm: `loi_do_thi`, `du_lich`, `san_xuat`, `thua_dan`, `dan_cu`, đặt theo tâm cụm (điểm z ≥ 0,5). Đặc trưng: mật độ dân, POI/km², công ty/km² (lấy log), tỉ lệ POI du lịch (`luu_tru, du_lich, giai_tri`), tỉ lệ công ty sản xuất. Hai tỉ lệ được làm trơn về mức chung của thành phố (thêm 20 POI / 10 công ty ảo), rồi chuẩn hóa z-score. K-means chạy 30 lần khởi tạo k-means++ với hạt giống cố định, nên cùng dữ liệu luôn cho cùng kết quả.
+- Thiếu cung: `ky_vong` = dân số × trung vị (điểm trên dân) của các xã cùng cụm. `muc` = `thieu` khi thực tế < 80% kỳ vọng và kiểm định Poisson p ≤ 0,05; `du` khi > 125% và p ≤ 0,05; `it_du_lieu` khi kỳ vọng < 2; còn lại `can_bang`. Không so với cả thành phố vì OpenStreetMap ở vùng núi thiếu nhiều điểm (trung vị cả thành phố gần như bằng 0).
+- Kết quả được giữ trong bộ nhớ theo tỉnh; nạp lại dữ liệu thì khởi động lại backend. Tỉnh chưa có xã/phường trả 409. và tổng > 0, nếu không trả 422. Mã không tồn tại trả 404.
 
 ## Trạng thái (cập nhật 15/12)
 

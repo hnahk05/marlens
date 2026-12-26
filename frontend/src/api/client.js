@@ -148,6 +148,10 @@ export const api = {
   sources: () => request('/sources'),
   nganh: () => request('/nganh'),
   compare: (codes, nganh) => compareAreas(codes, nganh),
+  // Thị trường & nhu cầu (backend/app/routers/thi_truong.py)
+  thiTruongTongQuan: () => request(`/thi-truong/tong-quan?ma_tinh=${CITY}`),
+  thiTruongPhanCum: (k = 5) => request(`/thi-truong/phan-cum?ma_tinh=${CITY}&k=${k}`),
+  thiTruongThieuCung: (nhom, k = 5) => request(`/thi-truong/thieu-cung?ma_tinh=${CITY}&nhom=${nhom}&k=${k}`),
   mpi: (body) => request('/mpi', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

@@ -1,0 +1,52 @@
+/* Màn Thị trường & Nhu cầu */
+.tt-center { display: grid; place-items: center; padding: 32px 0; }
+.tt-lead { font-size: 13px; color: #475569; margin: 0 0 10px; }
+.tt-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+.tt-foot { margin-top: 18px; }
+
+.tt-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.tt-kpi { background: #fff; border: 1px solid #e4e8ef; border-radius: 10px; padding: 10px 12px; }
+.tt-kpi-value { font-size: 20px; font-weight: 700; color: #0d2440; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.tt-kpi-label { font-size: 12px; color: #64748b; }
+
+.tt-insight {
+  display: flex; gap: 10px; margin: 12px 0 4px; padding: 10px 12px;
+  background: #fff8ec; border: 1px solid #ffe2b3; border-radius: 10px; font-size: 13px; color: #5c3d00;
+}
+.tt-insight > .anticon { color: #f08c00; margin-top: 3px; }
+.tt-insight p { margin: 0 0 4px; }
+.tt-insight p:last-child { margin: 0; }
+
+.tt-section { background: #fff; border: 1px solid #e4e8ef; border-radius: 12px; padding: 12px; margin-top: 12px; }
+.tt-section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.tt-section-head h5 { margin: 0; font-size: 14px; font-weight: 600; color: #1b2733; }
+
+.tt-list { display: flex; flex-direction: column; gap: 6px; }
+.tt-pick-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tt-pick-head strong { flex: 1 1 auto; }
+.tt-gap { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.tt-gap-thieu { background: #fdeaea; color: #a51d1e; }
+.tt-gap-du { background: #e6f0fc; color: #164f94; }
+
+.tt-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 12px; font-size: 12px; color: #475569; }
+.tt-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.tt-legend i { width: 14px; height: 10px; border-radius: 2px; border: 1px solid rgba(0, 0, 0, .15); }
+
+.tt-swatch { width: 14px; height: 14px; border-radius: 4px; flex: none; border: 1px solid rgba(0, 0, 0, .15); }
+.tt-cum strong { flex: 0 1 auto; }
+.tt-cum .tt-pick-head .ml-pick-meta { margin: 0 0 0 auto; }
+.tt-profile { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; margin: 8px 0 6px; font-size: 12px; }
+.tt-profile div { display: flex; justify-content: space-between; gap: 6px; border-bottom: 1px dashed #edf0f4; }
+.tt-profile dt { color: #64748b; }
+.tt-profile dd { margin: 0; font-weight: 600; color: #1b2733; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tt-needs { display: flex; gap: 6px; font-size: 12px; color: #3f4a5a; background: #f6f8fb; border-radius: 8px; padding: 6px 8px; }
+.tt-needs .anticon { color: #f08c00; margin-top: 2px; }
+.tt-members { margin-top: 6px; }
+
+.tt-method { margin-top: 12px; font-size: 12px; color: #475569; }
+.tt-method summary { cursor: pointer; font-weight: 600; color: #1456c6; }
+.tt-method p { margin: 6px 0; }
+.tt-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.tt-table th, .tt-table td { text-align: right; padding: 3px 8px; border-bottom: 1px solid #edf0f4; }
+.tt-table th:first-child, .tt-table td:first-child { text-align: center; }
+.tt-table tr.is-current td { background: #eef4ff; font-weight: 600; }
