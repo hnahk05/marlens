@@ -18,7 +18,7 @@ Người giữ: TV2. Đổi hợp đồng phải báo TV3, TV4 và sửa file n�
 | GET | `/api/provinces/{ma_tinh}/wards` | – | Danh sách xã: `ma_xa, ten, loai, ma_tinh, dien_tich_km2, dan_so, mat_do` | GĐ2 |
 | GET | `/api/geo/provinces` | `ma_tinh` (tùy chọn) | GeoJSON FeatureCollection, properties như `/api/provinces` | GĐ2 |
 | GET | `/api/geo/wards` | `ma_tinh` (bắt buộc) | GeoJSON xã/phường của tỉnh | GĐ2 |
-| GET | `/api/statistics/{ma}` | mã tỉnh hoặc mã xã | `ma, cap ("tinh"\|"xa"), ten, chi_tieu: [{ma_chi_tieu, ten, gia_tri, don_vi, ky, nguon, loai_du_lieu}]` | GĐ2 |
+| GET | `/api/statistics/{ma}` | mã tỉnh hoặc mã xã | `ma, cap ("tinh"\|"xa"), ten, chi_tieu: [{ma_chi_tieu, ten, gia_tri, don_vi, ky, nguon, loai_du_lieu}]`, `so_sanh` (cấp xã: `{ma_chi_tieu: {trung_vi, ty_le, hang, tong}}` so với các xã cùng tỉnh, trừ đặc khu; null với tỉnh) | GĐ2, `so_sanh` thêm sau |
 | GET | `/api/search` | `q` (≥ 2 ký tự), `limit` = 10, `ma_tinh` (tùy chọn) | `[{ma, cap, ten, ma_tinh, ten_tinh, bbox: [minLng, minLat, maxLng, maxLat]}]` | GĐ3 |
 | GET | `/api/filter` | `ma_tinh, loai, dan_so_min, mat_do_min, chua_co_buu_cuc` | `[{ma, ten, loai, dan_so, mat_do}]` | GĐ3 |
 | GET | `/api/pois` | `bbox`, `loai` (`cho, buu_cuc, my_pham, an_uong, ...`) | GeoJSON điểm, properties `id, ten, loai` | GĐ3 |

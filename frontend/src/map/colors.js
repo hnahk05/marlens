@@ -1,11 +1,13 @@
-export const SCALE = ['#ffeda0', '#feb24c', '#fd8d3c', '#e31a1c', '#800026'];
+// Thang độ lớn một màu (xanh nhạt -> xanh đậm). Không dùng cam/đỏ để đỏ chỉ mang nghĩa
+// cảnh báo (ví dụ "thiếu cung" ở màn Thị trường).
+export const SCALE = ['#d6e8fd', '#9dc8f7', '#519ced', '#1b64be', '#0e3d7e'];
 export const NO_DATA = '#d0d3d4';
 
 // Màu các lớp ranh giới
-export const PROVINCE_FILL = '#feb24c';
-export const PROVINCE_LINE = '#800026';
-export const WARD_FILL = '#4dabf7';
-export const WARD_LINE = '#1864ab';
+export const PROVINCE_FILL = '#8592a6';
+export const PROVINCE_LINE = '#0d2440';
+export const WARD_FILL = '#9dc8f7';
+export const WARD_LINE = '#4a5a70';
 export const HOVER_LINE = '#111111';
 export const MATCH_LINE = '#ff6d00';
 

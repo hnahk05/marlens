@@ -66,7 +66,7 @@ export default function AppLayout() {
               <span>{tr('Ngôn ngữ', 'Language')}</span>
               <LangSwitch />
             </div>
-            <Menu theme="dark" mode="inline" selectedKeys={selectedKeys} items={items} onClick={(e) => navigate(e.key)} style={{ border: 'none', background: 'transparent' }} />
+            <Menu mode="inline" selectedKeys={selectedKeys} items={items} onClick={(e) => navigate(e.key)} style={{ border: 'none', background: 'transparent' }} />
             <div className="ml-nav-foot">
               {tr('Nhóm 5 · Thương mại điện tử', 'Team 5 · E-commerce course')}
               <br />
@@ -82,8 +82,8 @@ export default function AppLayout() {
           <div className="ml-panel" style={{ position: 'absolute', left: 0, right: 0, bottom: TAB_H, height: '40%', overflow: 'auto', padding: 12, borderRadius: '14px 14px 0 0', boxShadow: '0 -4px 14px rgba(13,36,64,.15)' }}>
             <Outlet />
           </div>
-          <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: TAB_H, background: BRAND.navy }}>
-            <Menu theme="dark" mode="horizontal" selectedKeys={selectedKeys} items={items.map((i) => ({ ...i, label: undefined }))} onClick={(e) => navigate(e.key)} style={{ justifyContent: 'space-around', border: 'none', background: 'transparent', lineHeight: `${TAB_H}px` }} />
+          <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: TAB_H, background: '#fff', borderTop: `1px solid ${BRAND.border}` }}>
+            <Menu mode="horizontal" selectedKeys={selectedKeys} items={items.map((i) => ({ ...i, label: undefined }))} onClick={(e) => navigate(e.key)} style={{ justifyContent: 'space-around', border: 'none', background: 'transparent', lineHeight: `${TAB_H}px` }} />
           </div>
         </>
       )}

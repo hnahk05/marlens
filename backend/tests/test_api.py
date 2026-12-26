@@ -108,6 +108,33 @@ def test_statistics_tinh(db_client):
     assert ct["dan_so"]["don_vi"] == "người"
 
 
+def test_statistics_so_sanh(db_client):
+    """Cấp xã có so sánh với các xã cùng tỉnh; cấp tỉnh thì không."""
+    assert db_client.get(f"/api/statistics/{DA_NANG}").json()["so_sanh"] is None
+    s = db_client.get(f"/api/statistics/{HAI_CHAU}").json()
+    ss = s["so_sanh"]
+    assert set(ss) == {"dan_so", "dien_tich_km2", "mat_do", "so_poi", "so_cong_ty", "km_duong"}
+    ct = {c["ma_chi_tieu"]: c["gia_tri"] for c in s["chi_tieu"]}
+    md = ss["mat_do"]
+    assert md["tong"] == 93 and 1 <= md["hang"] <= 3  # Hải Châu là một trong những phường đông đúc nhất
+    assert md["ty_le"] == pytest.approx(ct["mat_do"] / md["trung_vi"], rel=0.01)
+    assert ss["so_poi"]["ty_le"] > 1
+
+
+def test_so_sanh_xa_trung_vi_va_hang():
+    from app.routers.statistics import so_sanh_xa
+
+    rows = [
+        {"ma_xa": m, "dan_so": v, "dien_tich_km2": 1.0, "mat_do": v, "so_poi": 0.0, "so_cong_ty": 0.0, "km_duong": None}
+        for m, v in (("1", 10.0), ("2", 20.0), ("3", 30.0), ("4", 40.0))
+    ]
+    kq = so_sanh_xa(rows, "3")
+    assert kq["dan_so"] == {"trung_vi": 25.0, "ty_le": 1.2, "hang": 2, "tong": 4}
+    assert kq["so_poi"]["ty_le"] is None  # trung vị 0: không chia
+    assert kq["km_duong"] is None
+    assert so_sanh_xa(rows, "9") is None
+
+
 def test_statistics_xa(db_client):
     s = db_client.get(f"/api/statistics/{HAI_CHAU}").json()
     assert s["cap"] == "xa" and s["ten"] == "Hải Châu"
