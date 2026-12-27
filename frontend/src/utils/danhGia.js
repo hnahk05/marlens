@@ -9,6 +9,8 @@ export const NGANH_NHOM = {
   bach_hoa: 'mua_sam',
   dien_tu: 'dien_tu',
   an_uong: 'an_uong',
+  // Lưu trú phục vụ du khách, không so được với dân số xã nên không có chỉ số thiếu cung
+  du_lich_luu_tru: null,
 };
 
 const TOP = 10; // hạng 1–10: tiềm năng cao

@@ -10,6 +10,8 @@ const EN = {
     so_diem_ban: 'Retail points',
     khoang_cach_buu_cuc: 'Distance to post office',
     so_doi_thu: 'Same-industry competitors',
+    suc_mua: 'Estimated spending power',
+    so_diem_tham_quan: 'Attractions',
     so_poi: 'POIs',
     so_cong_ty: 'Companies',
     km_duong: 'Road length',
@@ -30,6 +32,7 @@ const EN = {
     bach_hoa: 'Grocery – food',
     dien_tu: 'Phones – electronics',
     an_uong: 'Food & beverage',
+    du_lich_luu_tru: 'Tourism – lodging',
   },
   poi: {
     cho: 'Market',

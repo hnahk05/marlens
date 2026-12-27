@@ -15,17 +15,20 @@ import './BangBieuDo.css';
 // Dữ liệu: kết quả POST /api/mpi (điểm, thành phần, số liệu gốc), dân số/mật độ của lớp
 // xã/phường và kiểu khu vực (phân khúc K-means).
 
-const INDICATORS = ['dan_so', 'mat_do', 'so_diem_ban', 'khoang_cach_buu_cuc', 'so_doi_thu'];
+const INDICATORS = ['dan_so', 'mat_do', 'so_diem_ban', 'khoang_cach_buu_cuc', 'so_doi_thu', 'suc_mua', 'so_diem_tham_quan'];
 const VI = {
   dan_so: 'Dân số', mat_do: 'Mật độ dân số', so_diem_ban: 'Điểm bán lẻ',
   khoang_cach_buu_cuc: 'Gần bưu cục', so_doi_thu: 'Ít đối thủ',
+  suc_mua: 'Sức mua ước lượng', so_diem_tham_quan: 'Điểm tham quan',
 };
 const EN = {
   dan_so: 'Population', mat_do: 'Density', so_diem_ban: 'Retail points',
   khoang_cach_buu_cuc: 'Near post office', so_doi_thu: 'Few competitors',
+  suc_mua: 'Spending power', so_diem_tham_quan: 'Attractions',
 };
-// Thứ tự màu cố định (đã kiểm tra phân biệt được với người mù màu khi đứng cạnh nhau)
-const SERIES = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac'];
+// Thứ tự màu cố định (đã kiểm tra phân biệt được với người mù màu khi đứng cạnh nhau);
+// hai màu cuối cho sức mua và điểm tham quan (GĐ6)
+const SERIES = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#7048e8', '#0b7285'];
 const PRIMARY = '#1456c6';
 const MUTED = '#b8c2cf';
 const AXIS = { fontSize: 11, fill: '#5b6878' };

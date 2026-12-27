@@ -4,6 +4,8 @@ export const INDICATORS = [
   ['so_diem_ban', 'Điểm bán lẻ'],
   ['khoang_cach_buu_cuc', 'Khoảng cách tới bưu cục'],
   ['so_doi_thu', 'Đối thủ cùng ngành'],
+  ['suc_mua', 'Sức mua ước lượng'],
+  ['so_diem_tham_quan', 'Điểm tham quan'],
 ];
 
 export function sliderWeights(defaults) {
