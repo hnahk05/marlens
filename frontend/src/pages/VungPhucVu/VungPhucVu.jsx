@@ -134,7 +134,7 @@ export default function VungPhucVu() {
               style={{ width: '100%', marginTop: 4 }}
               loading={!catalog}
               value={industry}
-              onChange={setIndustry}
+              onChange={(v) => { setIndustry(v); setGiaDinh((g) => ({ ...g, phiKenh: null })); }}
               options={(catalog ?? []).map((n) => ({ value: n.ma_nganh, label: term(lang, 'nganh', n.ma_nganh, n.ten) }))}
               aria-label={tr('Ngành', 'Industry')}
             />
@@ -216,7 +216,7 @@ export default function VungPhucVu() {
 
       {/* Khách của ngành Du lịch là du khách, không tính được từ số dân trong vùng */}
       {data && industry !== 'du_lich_luu_tru' && (
-        <GiaoHang danSo={data.dan_so_uoc_tinh} phut={data.phut} giaDinh={giaDinh} onChange={setGiaDinh} />
+        <GiaoHang danSo={data.dan_so_uoc_tinh} phut={data.phut} nganh={industry} giaDinh={giaDinh} onChange={setGiaDinh} />
       )}
     </div>
   );
