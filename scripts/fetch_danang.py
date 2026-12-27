@@ -2,12 +2,14 @@
 
 Cài thêm duckdb để đọc Overture:  pip install duckdb
 Chạy từ thư mục gốc repo:         python scripts/fetch_danang.py [osm_poi] [osm_duong] [overture] [ranh_gioi] [dan_so]
+(dan_so cần ranh_gioi tải trước, vì ghép theo mã gisServerId của từng xã)
 Không ghi tên phần nào thì tải tất cả. File đã tải xong được giữ lại; xóa file nếu muốn tải mới.
 """
 
 import gzip
 import http.client
 import json
+import re
 import sys
 import time
 import urllib.error
@@ -35,8 +37,10 @@ QL_DUONG = [
 ]
 QL_DUONG[-1] = QL_DUONG[-1].replace("[highway!~", "[highway][highway!~")
 
-WIKI = "https://vi.wikipedia.org/w/index.php?title=%C4%90%C3%A0_N%E1%BA%B5ng&action=raw"
 REPO = "https://raw.githubusercontent.com/thanglequoc/vietnamese-provinces-database/master"
+# Bản lưu thuộc tính từng xã của cổng sapnhap.bando.com.vn (Bộ Nông nghiệp và Môi trường): tên, diện tích, dân số
+SAPNHAP = "dataset-generation-scripts/resources/gis/sapnhapbando_geojson"
+SAPNHAP_DN = range(1873, 1967)  # Đà Nẵng nằm ở xa1873..xa1966; không đủ 94 thì quét cả thư mục
 
 
 def tai(url: str, data: bytes | None = None, timeout: int = 660) -> bytes:
@@ -94,15 +98,37 @@ def overture() -> None:
     print(f"{out}: bản {ban}")
 
 
-def ranh_gioi() -> None:
+def cay_repo() -> list[str]:
     cay = json.loads(tai("https://api.github.com/repos/thanglequoc/vietnamese-provinces-database/git/trees/master?recursive=1"))
-    ten = [x["path"] for x in cay["tree"] if x["path"].startswith("json/geojson/48_") and "/wards/" in x["path"]]
+    return [x["path"] for x in cay["tree"]]
+
+
+def ranh_gioi() -> None:
+    ten = [p for p in cay_repo() if p.startswith("json/geojson/48_") and "/wards/" in p]
     feats = [json.loads(tai(f"{REPO}/{urllib.parse.quote(p)}"))["features"][0] for p in ten]
     ghi("ranh_gioi_xa.json", feats)
 
 
 def dan_so() -> None:
-    (RAW / "wikipedia_da_nang.txt").write_bytes(tai(WIKI))
+    """Thuộc tính 94 xã của cổng sapnhap.bando.com.vn (a07_dt diện tích km², a08_ds dân số), ghép theo gisServerId."""
+    can = {f["properties"]["gisServerId"] for f in json.loads((RAW / "ranh_gioi_xa.json").read_text(encoding="utf-8"))}
+    co = {}
+
+    def lay(ten: str) -> None:
+        for f in json.loads(tai(f"{REPO}/{SAPNHAP}/{ten}"))["features"]:
+            if f["properties"].get("a02_xa") in can:
+                co[f["properties"]["a02_xa"]] = f["properties"]
+
+    for i in SAPNHAP_DN:
+        lay(f"xa{i}.geojson")
+    if len(co) < len(can):
+        print(f"Mới thấy {len(co)}/{len(can)} xã, quét cả thư mục (khoảng 3.300 file)")
+        for p in cay_repo():
+            if p.startswith(f"{SAPNHAP}/xa") and len(co) < len(can):
+                lay(p.rsplit("/", 1)[1])
+    if len(co) < len(can):
+        raise SystemExit(f"Chỉ tìm được {len(co)}/{len(can)} xã trên bản lưu cổng sắp xếp")
+    ghi("sapnhap_xa.json", sorted(co.values(), key=lambda p: p["a02_xa"]))
 
 
 PHAN = {
@@ -110,7 +136,7 @@ PHAN = {
     "osm_duong": (osm_duong, "osm_duong.json"),
     "overture": (overture, "overture.json"),
     "ranh_gioi": (ranh_gioi, "ranh_gioi_xa.json"),
-    "dan_so": (dan_so, "wikipedia_da_nang.txt"),
+    "dan_so": (dan_so, "sapnhap_xa.json"),
 }
 
 if __name__ == "__main__":

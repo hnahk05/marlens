@@ -66,37 +66,48 @@ def xa_phuong() -> list[dict]:
     return features
 
 
-def dan_so(wards: list[dict]) -> None:
-    """Đọc bảng đơn vị hành chính trong mã nguồn trang Wikipedia 'Đà Nẵng', ghép theo loại + tên."""
-    text = (RAW / "wikipedia_da_nang.txt").read_text(encoding="utf-8")
-    text = text[text.index("Danh sách các đơn vị hành chính trực thuộc thành phố Đà Nẵng"):]
-    so = lambda s: s.strip("| ").replace(".", "").replace(",", ".")  # noqa: E731
-    loai, bang = None, {}
-    for dong in text.split("\n|-"):
-        if m := re.search(r"'''(Phường|Xã|Đặc khu) \(\d+\)'''", dong):
-            loai = m[1]
-        o = [x.strip() for x in dong.strip().split("\n")]
-        if len(o) >= 3 and (m := re.match(r'\| align="left" \|\s*\[\[(?:[^\]|]*\|)?([^\]]*)\]\]', o[0])):
-            if re.fullmatch(r"\|\s*[\d.,]+", o[1]) and re.fullmatch(r"\|\s*[\d.]+", o[2]):
-                bang.setdefault((loai, khong_dau(m[1])), (so(o[1]), int(so(o[2]))))
-        if len(bang) == len(wards):
-            break
+# Cổng sapnhap.bando.com.vn lưu dân số kiểu số thập phân với dấu chấm ngăn nghìn ("201.240" thành 201,24), nên số
+# có 0 ở cuối bị mất 0 (Thanh Khê hiện 20124). 14 xã dưới đây sửa bằng cách thêm lại số 0; mỗi số đã đối chiếu
+# với số công bố trên báo và Wikipedia (khớp đúng sau khi thêm 0). Script kiểm tra số trên cổng chưa đổi.
+SUA_SO_0 = {
+    "20209": (20124, 201240), "20263": (8689, 86890), "20314": (8558, 85580), "20335": (368, 36800),
+    "20401": (4237, 42370), "20467": (887, 8870), "20506": (2252, 22520), "20551": (4127, 41270),
+    "20557": (3078, 30780), "20662": (333, 33300), "20704": (293, 2930), "20716": (306, 3060),
+    "20848": (4228, 42280), "20977": (924, 9240),
+}
+NGUON_DS = "Cổng sắp xếp ĐVHC sapnhap.bando.com.vn (Bộ NN&MT)"  # trùng tên nguồn ở bảng nguon_du_lieu
+KY_DS = "2025 (đề án sắp xếp ĐVHC cấp xã)"
 
-    # Diện tích lấy theo bộ ranh giới (cổng sapnhap.bando.com.vn). Riêng Hoàng Sa bộ này ghi 350 km²,
-    # lệch với con số 305 km² thường dùng, nên lấy theo Wikipedia.
-    goc = {str(f["properties"]["code"]).zfill(5): f["properties"]["areaKm2"] for f in doc("ranh_gioi_xa.json")}
-    rows = []
+
+def dan_so(wards: list[dict]) -> None:
+    """Dân số và diện tích từng xã theo cổng sapnhap.bando.com.vn, ghép với ranh giới theo gisServerId."""
+    cong = {p["a02_xa"]: p for p in doc("sapnhap_xa.json")}
+    ma_cong = {str(f["properties"]["code"]).zfill(5): f["properties"]["gisServerId"] for f in doc("ranh_gioi_xa.json")}
+    rows, da_sua = [], 0
     for f in wards:
         p = f["properties"]
-        dt, ds = bang[(p["loai"], khong_dau(p["ten"]))]
-        dt = float(dt) if p["loai"] == "Đặc khu" else goc[p["ma_xa"]]
-        rows.append([p["ma_xa"], p["ten"], f"{dt:.2f}", ds,
-                     "Wikipedia (dân số), sapnhap.bando.com.vn (diện tích)", "2025"])
+        c = cong[ma_cong[p["ma_xa"]]]
+        dt = float(c["a07_dt"])
+        ghi_chu = ""
+        if c["a08_ds"] is None:
+            # Đặc khu Hoàng Sa: cổng không ghi dân số, không có dân thường trú nên ghi 0 (không xếp hạng MPI)
+            ds, ghi_chu = 0, "Cổng không ghi dân số; không có dân thường trú"
+        else:
+            ds = int(c["a08_ds"])
+            if p["ma_xa"] in SUA_SO_0:
+                cu, moi = SUA_SO_0[p["ma_xa"]]
+                if ds != cu:
+                    raise SystemExit(f"{p['ma_xa']} {p['ten']}: cổng ghi {ds}, khác {cu} đã kiểm; xem lại SUA_SO_0")
+                ds, ghi_chu, da_sua = moi, f"Cổng ghi {cu}, thêm số 0 cuối bị mất", da_sua + 1
+        rows.append([p["ma_xa"], p["ten"], f"{dt:.2f}", ds, NGUON_DS, KY_DS, ghi_chu])
+    if da_sua != len(SUA_SO_0):
+        raise SystemExit(f"Chỉ sửa {da_sua}/{len(SUA_SO_0)} xã trong SUA_SO_0")
     with open(OUT / "population_danang.csv", "w", encoding="utf-8-sig", newline="") as fh:
         w = csv.writer(fh, lineterminator="\n")
-        w.writerow(["ma_xa", "ten", "dien_tich_km2", "dan_so", "nguon", "ky"])
+        w.writerow(["ma_xa", "ten", "dien_tich_km2", "dan_so", "nguon", "ky", "ghi_chu"])
         w.writerows(rows)
-    print(f"Dân số: {len(rows)} đơn vị, tổng {sum(r[3] for r in rows):,} người, {sum(float(r[2]) for r in rows):,.2f} km²")
+    print(f"Dân số: {len(rows)} đơn vị (sửa số 0 cuối {da_sua}), tổng {sum(r[3] for r in rows):,} người, "
+          f"{sum(float(r[2]) for r in rows):,.2f} km²")
 
 
 # ---------- POI ----------
