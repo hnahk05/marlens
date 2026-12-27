@@ -20,19 +20,21 @@ export default function Legend() {
     return tr(`${f(breaks[i - 1])} đến dưới ${f(breaks[i])}`, `${f(breaks[i - 1])} to under ${f(breaks[i])}`);
   };
 
-  const row = { display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, lineHeight: '18px' };
-  const box = (color) => ({ width: 16, height: 12, background: color, border: '1px solid rgba(0,0,0,.2)', flex: 'none' });
-
   return (
     <div className="ml-legend">
-      <div style={{ fontWeight: 600, fontSize: 12, marginBottom: 4 }}>
+      <div className="ml-legend-title">
         {term(lang, 'chiTieu', metric, title)} ({term(lang, 'donVi', unit, unit)})
-        <div style={{ fontWeight: 400, color: '#8c8c8c' }}>{tr('Theo xã/phường', 'By commune/ward')}</div>
       </div>
-      {colors.map((c, i) => (
-        <div key={c} style={row}><span style={box(c)} />{label(i)}</div>
-      ))}
-      <div style={row}><span style={box(NO_DATA)} />{tr('Chưa có dữ liệu', 'No data')}</div>
+      <div className="ml-legend-sub">{tr('Theo xã/phường', 'By commune/ward')}</div>
+      <div className="ml-legend-bar" aria-hidden="true">
+        {colors.map((c) => <span key={c} style={{ background: c }} />)}
+      </div>
+      <div className="ml-legend-rows">
+        {colors.map((c, i) => (
+          <div key={c} className="ml-legend-row"><i style={{ background: c }} />{label(i)}</div>
+        ))}
+        <div className="ml-legend-row"><i className="is-nodata" style={{ background: NO_DATA }} />{tr('Chưa có dữ liệu', 'No data')}</div>
+      </div>
     </div>
   );
 }
