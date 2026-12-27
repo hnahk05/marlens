@@ -50,9 +50,9 @@ Các ví dụ 1–4 phía dưới chụp từ bản Hà Nội, vẫn đúng về
 
 Ghi chú cho GĐ6:
 
-- **MPI có 7 chỉ tiêu.** Thêm `suc_mua` (sức mua ước lượng, càng cao càng tốt) và `so_diem_tham_quan` (số POI loại `du_lich`, càng cao càng tốt), đọc từ VIEW `chi_tieu_xa`. `trong_so_da_chuan_hoa` của `POST /api/mpi` và `/api/compare` luôn có đủ 7 khóa; `trong_so` gửi lên vẫn được bỏ bớt khóa (khóa thiếu là 0). Công thức và trọng số mặc định: [mpi.md](mpi.md).
+- **MPI có 7 chỉ tiêu.** Thêm `suc_mua` (sức mua ước lượng, càng cao càng tốt) và `so_diem_tham_quan` (số nơi tham quan: POI loại `du_lich`, các điểm nối nhau dưới 50 m tính là một; càng cao càng tốt), đọc từ VIEW `chi_tieu_xa`. `trong_so_da_chuan_hoa` của `POST /api/mpi` và `/api/compare` luôn có đủ 7 khóa; `trong_so` gửi lên vẫn được bỏ bớt khóa (khóa thiếu là 0). Công thức và trọng số mặc định: [mpi.md](mpi.md).
 - **Ngành thứ 7** `du_lich_luu_tru` (Du lịch – lưu trú): đối thủ là POI `luu_tru` (khách sạn, nhà nghỉ, homestay, căn hộ du lịch...).
-- `/api/compare`: xã/phường có thêm `suc_mua` (điểm) và `so_diem_tham_quan` (điểm) sau `khoang_cach_buu_cuc`; `so_doi_thu` vẫn ở cuối khi có `nganh`.
+- `/api/compare`: xã/phường có thêm `suc_mua` (điểm) và `so_diem_tham_quan` (nơi, trường đơn vị vẫn ghi `điểm`) sau `khoang_cach_buu_cuc`; `so_doi_thu` vẫn ở cuối khi có `nganh`.
 - CSDL cũ cần chạy lại `backend/sql/schema.sql` (thêm cột `poi.sao`) rồi `backend/sql/views.sql` (hàm `la_ks_cao_cap`, cột mới của `chi_tieu_xa`). `run.bat` tự làm việc này mỗi lần khởi động. Chưa chạy thì `suc_mua`, `so_diem_tham_quan` là `null` và nằm trong `thieu_du_lieu`, không lỗi 500.
 - `/api/vung-phuc-vu`:
   - Đồ thị dựng từ bảng `duong` (bỏ bậc thang), giữ trong bộ nhớ sau lần gọi đầu (~0,5 s); nạp lại đường thì khởi động lại backend. Tìm đường bằng Dijkstra có ngưỡng thời gian, tốc độ trung bình theo loại đường (`gia_dinh.toc_do_kmh`: cao tốc 70, quốc lộ 50, đường chính 40, cấp 2 35, cấp 3 30, chưa phân cấp 25, khu dân cư 20, nội bộ và ngõ 15, đường mòn 10–12 km/h). Không xét đường một chiều, đèn tín hiệu, giờ cao điểm.

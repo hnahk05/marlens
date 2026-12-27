@@ -61,7 +61,7 @@ function KetLuan({ data, tenNganh, onCompare }) {
       <ol className="mpi-top" aria-label={k.danhSach}>
         {k.top.map((r, i) => {
           const full = data.xep_hang.find((x) => x.ma === r.ma);
-          const { manh } = diemManhYeu(full?.thanh_phan, trongSo, lang);
+          const { manh } = diemManhYeu(full?.thanh_phan, trongSo, lang, full?.gia_tri?.so_doi_thu);
           return (
             <li key={r.ma}>
               <span className={`mpi-rank mpi-rank-${i + 1}`}>{i + 1}</span>
@@ -84,6 +84,7 @@ function KetLuan({ data, tenNganh, onCompare }) {
       </ol>
       {k.diemChung && <Paragraph className="mpi-ket-luan-good">{k.diemChung}</Paragraph>}
       {k.luuY && <Paragraph className="mpi-ket-luan-warn">{k.luuY}</Paragraph>}
+      {k.chuaRo && <Paragraph className="mpi-ket-luan-warn">{k.chuaRo}</Paragraph>}
       {k.top.length >= 2 && (
         <Button type="primary" icon={<SwapOutlined />} onClick={toCompare} block>
           {tr(`So sánh ${k.top.length} khu vực này`, `Compare these ${k.top.length} areas`)}

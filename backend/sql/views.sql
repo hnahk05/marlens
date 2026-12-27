@@ -41,7 +41,9 @@ $$;
 -- GĐ6 thêm các cột ở cuối (CREATE OR REPLACE VIEW chỉ cho thêm cột vào cuối):
 --   so_ngan_hang, so_ks_cao_cap, so_tttm: ba thành phần của sức mua;
 --   suc_mua = so_ngan_hang + 3 × so_ks_cao_cap + 5 × so_tttm (điểm sức mua ước lượng, docs/mpi.md);
---   so_diem_tham_quan: điểm tham quan, di tích, bảo tàng... (POI loại du_lich).
+--   so_diem_tham_quan: số nơi tham quan, di tích, bảo tàng... (POI loại du_lich). Các điểm nối nhau dưới
+--     50 m tính là một nơi: OpenStreetMap vẽ từng ngôi tháp Mỹ Sơn (A1, A2, B1...) thành điểm riêng, nếu
+--     đếm thẳng thì xã Thu Bồn có 91 "điểm tham quan", nhiều nhất thành phố. Lý do chọn 50 m: docs/mpi.md.
 CREATE OR REPLACE VIEW chi_tieu_xa AS
 SELECT x.ma_xa,
        CASE WHEN co_poi.co THEN dem.so_diem_ban END AS so_diem_ban,
@@ -50,19 +52,27 @@ SELECT x.ma_xa,
        CASE WHEN co_poi.co THEN dem.so_ks_cao_cap END AS so_ks_cao_cap,
        CASE WHEN co_poi.co THEN dem.so_tttm END AS so_tttm,
        CASE WHEN co_poi.co THEN dem.so_ngan_hang + 3 * dem.so_ks_cao_cap + 5 * dem.so_tttm END AS suc_mua,
-       CASE WHEN co_poi.co THEN dem.so_diem_tham_quan END AS so_diem_tham_quan
+       CASE WHEN co_poi.co THEN COALESCE(tq.so_noi, 0) END AS so_diem_tham_quan
 FROM xa_phuong x
 CROSS JOIN (SELECT EXISTS (SELECT 1 FROM poi) AS co) co_poi
 LEFT JOIN LATERAL (
   SELECT COUNT(*) FILTER (WHERE p.loai IN ('cho', 'sieu_thi', 'tttm', 'tien_loi'))::int AS so_diem_ban,
          COUNT(*) FILTER (WHERE p.loai = 'ngan_hang')::int AS so_ngan_hang,
          COUNT(*) FILTER (WHERE la_ks_cao_cap(p.loai, p.ten, p.sao))::int AS so_ks_cao_cap,
-         COUNT(*) FILTER (WHERE p.loai = 'tttm')::int AS so_tttm,
-         COUNT(*) FILTER (WHERE p.loai = 'du_lich')::int AS so_diem_tham_quan
+         COUNT(*) FILTER (WHERE p.loai = 'tttm')::int AS so_tttm
   FROM poi p
   WHERE p.ma_xa = x.ma_xa
-    AND p.loai IN ('cho', 'sieu_thi', 'tttm', 'tien_loi', 'ngan_hang', 'luu_tru', 'du_lich')
+    AND p.loai IN ('cho', 'sieu_thi', 'tttm', 'tien_loi', 'ngan_hang', 'luu_tru')
 ) dem ON TRUE
+LEFT JOIN (
+  SELECT ma_xa, COUNT(DISTINCT cum)::int AS so_noi
+  FROM (
+    SELECT ma_xa, ST_ClusterDBSCAN(ST_Transform(geom, 32649), eps := 50, minpoints := 1)
+                  OVER (PARTITION BY ma_xa) AS cum
+    FROM poi WHERE loai = 'du_lich' AND ma_xa IS NOT NULL
+  ) c
+  GROUP BY ma_xa
+) tq ON tq.ma_xa = x.ma_xa
 LEFT JOIN LATERAL (
   SELECT (ST_Distance(ST_PointOnSurface(x.geom)::geography, b.geom::geography) / 1000)::float8 AS km
   FROM poi b
