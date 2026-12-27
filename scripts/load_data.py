@@ -184,15 +184,30 @@ def load_roads(cur: psycopg.Cursor) -> int:
     return len(features)
 
 
+NGUON_XA = "Cổng sắp xếp ĐVHC sapnhap.bando.com.vn (Bộ NN&MT)"
+# Số doanh nghiệp đang hoạt động của TP Đà Nẵng (sau hợp nhất), dùng để nói độ phủ của lớp công ty
+DN_DANG_HOAT_DONG = 61_000
+NGUON_DN = "Sở Tài chính Đà Nẵng, báo Tuổi Trẻ 17/4/2026"
+
+
+def phan_tram_dn(cur: psycopg.Cursor) -> str:
+    cur.execute("SELECT count(*) FROM cong_ty")
+    return f"{100 * cur.fetchone()[0] / DN_DANG_HOAT_DONG:.1f}".replace(".", ",")
+
+
 def load_sources(cur: psycopg.Cursor) -> None:
     """Điền bảng nguon_du_lieu cho mọi lớp. Số liệu trong ghi chú đếm trực tiếp từ CSDL."""
     def dem(sql: str) -> str:
         cur.execute(sql)
         return f"{cur.fetchone()[0]:,}".replace(",", ".")
 
-    cur.execute("SELECT nguon, ky FROM xa_phuong WHERE ma_tinh = %s LIMIT 1", (MA_TINH,))
-    nguon_xa, ky_xa = cur.fetchone()
+    cur.execute("SELECT ky FROM xa_phuong WHERE ma_tinh = %s LIMIT 1", (MA_TINH,))
+    ky_xa = cur.fetchone()[0]
     tong = dem("SELECT sum(dan_so) FROM xa_phuong")
+    ghi_chu_xa = pd.read_csv(DATA_DIR / "population_danang.csv", encoding="utf-8-sig")["ghi_chu"].fillna("")
+    so_xa_sua = int(ghi_chu_xa.str.contains("số 0").sum())
+    so_khac = dem("SELECT count(*) FROM cong_ty WHERE nhom = 'khac'")
+    so_dn = f"{DN_DANG_HOAT_DONG:,}".replace(",", ".")
     cur.execute("SELECT nguon FROM cong_ty WHERE nguon LIKE 'Overture%' LIMIT 1")
     ban = cur.fetchone()[0].split(" (")[0]
     rows = [
@@ -216,10 +231,11 @@ def load_sources(cur: psycopg.Cursor) -> None:
         ),
         (
             "Dân số và diện tích theo xã/phường",
-            nguon_xa,
+            NGUON_XA,
             ky_xa,
-            f"Nguồn cộng đồng, chưa đối chiếu được với văn bản gốc. Cộng 94 đơn vị được {tong} người, "
-            "cao hơn số của Nghị quyết 202 khoảng 1,8%.",
+            f"Số liệu đề án sắp xếp cấp xã năm 2025, đăng trên cổng của Bộ Nông nghiệp và Môi trường. "
+            f"Cộng 94 đơn vị được {tong} người, cao hơn số của Nghị quyết 202/2025/QH15 khoảng 1,9%. "
+            f"{so_xa_sua} xã sửa lỗi mất số 0 cuối trên cổng.",
         ),
         (
             "Đường phố, ngõ/kiệt",
@@ -241,7 +257,10 @@ def load_sources(cur: psycopg.Cursor) -> None:
             "12/2026",
             f"{dem('SELECT count(*) FROM cong_ty')} điểm, trong đó "
             f"{dem('SELECT count(*) FROM cong_ty WHERE tin_cay IS NULL')} từ OpenStreetMap. Nguồn ghi ở từng điểm. "
-            "Nhóm ngành suy từ tên. Không phải danh sách đăng ký kinh doanh.",
+            f"Chỉ là phần có tọa độ trên bản đồ mở, khoảng {phan_tram_dn(cur)}% trong hơn "
+            f"{so_dn} doanh nghiệp đang hoạt động ({NGUON_DN}). "
+            f"Nhóm ngành suy từ tên và phân loại của nguồn; {so_khac} "
+            "điểm chưa rõ ngành. Không phải danh sách đăng ký kinh doanh.",
         ),
     ]
     cur.execute("TRUNCATE TABLE nguon_du_lieu")

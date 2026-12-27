@@ -77,3 +77,23 @@ def test_hoang_sa_co_tren_ban_do_nhung_khong_xep_hang_mpi(poi_client):
 def test_search_chi_trong_da_nang(poi_client):
     r = poi_client.get("/api/search", params={"q": "ha", "ma_tinh": DA_NANG, "limit": 50}).json()
     assert r and {x["ma_tinh"] for x in r} == {DA_NANG}
+
+
+def test_dan_so_xa_theo_cong_sap_xep(conn):
+    """Dân số 94 xã lấy từ cổng sapnhap.bando.com.vn; 14 xã sửa lỗi mất số 0 cuối (Thanh Khê 20124 -> 201240)."""
+    tong, so_nguon = conn.execute(
+        "SELECT sum(dan_so), count(*) FILTER (WHERE nguon LIKE 'Cổng sắp xếp%%') FROM xa_phuong WHERE ma_tinh = '48'"
+    ).fetchone()
+    assert (tong, so_nguon) == (3_122_915, 94)
+    ghi_chu = conn.execute("SELECT ghi_chu FROM nguon_du_lieu WHERE lop LIKE 'Dân số và diện tích theo xã%%'").fetchone()[0]
+    assert "14 xã sửa lỗi mất số 0" in ghi_chu
+    assert conn.execute("SELECT dan_so FROM xa_phuong WHERE ma_xa = '20209'").fetchone()[0] == 201_240
+
+
+def test_cong_ty_co_nhom_dich_vu_va_it_diem_chua_ro_nganh(poi_client, conn):
+    nhom = dict(conn.execute("SELECT nhom, count(*) FROM cong_ty GROUP BY nhom").fetchall())
+    assert set(nhom) == {"xay_dung_bds", "san_xuat", "thuong_mai", "cong_nghe", "du_lich_van_tai",
+                         "tai_chinh_phap_ly", "dich_vu_dn", "khac"}
+    assert nhom["khac"] / sum(nhom.values()) < 0.15
+    ghi_chu = conn.execute("SELECT ghi_chu FROM nguon_du_lieu WHERE lop = 'Công ty'").fetchone()[0]
+    assert "61.000 doanh nghiệp" in ghi_chu and "chưa rõ ngành" in ghi_chu
