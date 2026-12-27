@@ -21,6 +21,7 @@ Nguồn và hạn chế của từng lớp: [data/sources.md](data/sources.md), 
 - **Vùng phục vụ:** bấm một điểm trên bản đồ để xem vùng đi xe tới được trong 5, 10 hoặc 15 phút, số dân ước tính và đối thủ cùng ngành bên trong.
 - **Doanh nghiệp:** lọc công ty theo nhóm ngành, xem cụm tập trung (DBSCAN), bản đồ nhiệt và xã/phường có nhiều công ty nhất.
 - Lớp điểm POI xem được dạng chấm hoặc **bản đồ nhiệt** để thấy khu dày đặc.
+- **Bản đồ nền:** nút Bản đồ / Vệ tinh ở góc dưới trái. Nền vệ tinh dùng ảnh Esri World Imagery (WeMap chưa có kiểu vệ tinh), bản đồ vẫn chạy trên WeMap SDK; có thể giữ tên đường, địa danh của WeMap trên ảnh.
 - Mỗi lớp dữ liệu ghi rõ nguồn và kỳ số liệu.
 - Kịch bản demo: shop mỹ phẩm online chọn nơi mở điểm giao nhận, sau đó đổi sang ngành Ăn uống để so sánh.
 
