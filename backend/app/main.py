@@ -7,6 +7,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from app.routers import (  # thêm router mới vào đây
     companies,
     compare,
+    doanh_nghiep,
     geo,
     mpi,
     pois,
@@ -16,6 +17,7 @@ from app.routers import (  # thêm router mới vào đây
     statistics,
     thi_truong,
     tiles,
+    vung_phuc_vu,
 )
 
 app = FastAPI(title="MarLens API")
@@ -44,3 +46,5 @@ app.include_router(sources.router, prefix="/api")
 app.include_router(mpi.router, prefix="/api")
 app.include_router(compare.router, prefix="/api")
 app.include_router(thi_truong.router, prefix="/api")
+app.include_router(vung_phuc_vu.router, prefix="/api")
+app.include_router(doanh_nghiep.router, prefix="/api")

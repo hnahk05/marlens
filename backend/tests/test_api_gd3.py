@@ -20,18 +20,20 @@ def bo_dau(s: str) -> str:
 
 
 HAI_CHAU = "20242"
-KEYS_NGANH = {"dan_so", "mat_do", "so_diem_ban", "khoang_cach_buu_cuc", "so_doi_thu"}
+KEYS_NGANH = {
+    "dan_so", "mat_do", "so_diem_ban", "khoang_cach_buu_cuc", "so_doi_thu", "suc_mua", "so_diem_tham_quan",
+}  # fmt: skip
 
 
 # ---------- không cần CSDL ----------
 
 
-def test_nganh_du_6_nganh(client):
+def test_nganh_du_7_nganh(client):
     r = client.get("/api/nganh")
     assert r.status_code == 200
     data = r.json()
     assert [n["ma_nganh"] for n in data] == [
-        "my_pham", "nha_cua", "thoi_trang", "bach_hoa", "dien_tu", "an_uong",
+        "my_pham", "nha_cua", "thoi_trang", "bach_hoa", "dien_tu", "an_uong", "du_lich_luu_tru",
     ]  # fmt: skip
     for n in data:
         assert set(n) == {"ma_nganh", "ten", "trong_so_mac_dinh"}

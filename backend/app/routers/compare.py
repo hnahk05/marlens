@@ -21,7 +21,7 @@ SQL_XA = """
 SELECT x.ma_xa AS ma, x.ten, x.loai, x.ma_tinh, t.ten AS ten_tinh,
        x.dien_tich_km2, x.dan_so, x.ky, x.nguon,
        round(ST_X(c.tam)::numeric, 6)::float8 AS tam_lng, round(ST_Y(c.tam)::numeric, 6)::float8 AS tam_lat,
-       ct.so_diem_ban,
+       ct.so_diem_ban, ct.suc_mua, ct.so_diem_tham_quan,
        b.ten AS bc_ten, ST_X(b.geom) AS bc_lng, ST_Y(b.geom) AS bc_lat,
        (ST_Distance(c.tam::geography, b.geom::geography) / 1000)::float8 AS bc_km
 FROM xa_phuong x
@@ -169,6 +169,16 @@ def compare(
                     km,
                     "km",
                     *poi,
+                ),
+                chi_tieu(
+                    "suc_mua",
+                    "Sức mua ước lượng (ngân hàng, khách sạn 4–5 sao, TTTM)",
+                    r["suc_mua"],
+                    "điểm",
+                    *poi,
+                ),
+                chi_tieu(
+                    "so_diem_tham_quan", "Số điểm tham quan", r["so_diem_tham_quan"], "điểm", *poi
                 ),
             ]
             if r["bc_lng"] is not None:

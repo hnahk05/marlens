@@ -10,6 +10,8 @@ from app.mpi import mpi
 CHI_TIEU = ("dan_so", "mat_do", "so_diem_ban", "khoang_cach_buu_cuc", "so_doi_thu")
 CHIEU = dict(zip(CHI_TIEU, (1, 1, 1, -1, -1)))
 TRONG_SO_MY_PHAM = dict(zip(CHI_TIEU, (0.25, 0.25, 0.15, 0.20, 0.15)))
+# Bộ trọng số mặc định trong nganh.json có thêm 2 chỉ tiêu GĐ6
+CHI_TIEU_NGANH = (*CHI_TIEU, "suc_mua", "so_diem_tham_quan")
 
 
 def test_danh_muc_nganh_dung_cau_hinh_nhom():
@@ -19,30 +21,36 @@ def test_danh_muc_nganh_dung_cau_hinh_nhom():
     expected = {
         "my_pham": (
             "Làm đẹp – mỹ phẩm", ["my_pham"],
-            ["shop=cosmetics", "shop=perfumery"], [0.25, 0.25, 0.15, 0.20, 0.15],
+            ["shop=cosmetics", "shop=perfumery"], [0.20, 0.20, 0.15, 0.20, 0.10, 0.15, 0],
         ),
         "nha_cua": (
             "Nhà cửa – Đời sống", ["nha_cua"],
             ["shop=houseware", "shop=furniture", "shop=interior_decoration"],
-            [0.30, 0.20, 0.15, 0.20, 0.15],
+            [0.25, 0.15, 0.15, 0.20, 0.15, 0.10, 0],
         ),
         "thoi_trang": (
             "Thời trang", ["thoi_trang"],
-            ["shop=clothes", "shop=shoes", "shop=bag"], [0.25, 0.25, 0.20, 0.15, 0.15],
+            ["shop=clothes", "shop=shoes", "shop=bag"], [0.20, 0.20, 0.15, 0.15, 0.15, 0.15, 0],
         ),
         "bach_hoa": (
             "Bách hóa – Thực phẩm", ["tien_loi", "sieu_thi"],
-            ["shop=convenience", "shop=supermarket"], [0.35, 0.30, 0, 0.05, 0.30],
+            ["shop=convenience", "shop=supermarket"], [0.35, 0.30, 0, 0.05, 0.25, 0.05, 0],
         ),
         "dien_tu": (
             "Điện thoại – Điện tử", ["dien_tu"],
             ["shop=mobile_phone", "shop=electronics", "shop=computer"],
-            [0.25, 0.20, 0.25, 0.15, 0.15],
+            [0.20, 0.15, 0.20, 0.15, 0.15, 0.15, 0],
         ),
         "an_uong": (
             "Ăn uống", ["an_uong"],
             ["amenity=restaurant", "amenity=cafe", "amenity=fast_food"],
-            [0.20, 0.30, 0.25, 0, 0.25],
+            [0.15, 0.25, 0.20, 0, 0.20, 0.10, 0.10],
+        ),
+        "du_lich_luu_tru": (
+            "Du lịch – lưu trú", ["luu_tru"],
+            ["tourism=hotel", "tourism=guest_house", "tourism=hostel", "tourism=motel",
+             "tourism=apartment", "tourism=camp_site", "tourism=chalet"],
+            [0, 0.10, 0.15, 0, 0.30, 0, 0.45],
         ),
     }
     assert len(nganh) == len(expected)
@@ -52,7 +60,7 @@ def test_danh_muc_nganh_dung_cau_hinh_nhom():
         assert item["ten"] == ten
         assert item["loai_doi_thu"] == loai
         assert sorted(item["osm"]) == sorted(osm)
-        assert item["trong_so_mac_dinh"] == dict(zip(CHI_TIEU, trong_so))
+        assert item["trong_so_mac_dinh"] == dict(zip(CHI_TIEU_NGANH, trong_so))
         assert sum(item["trong_so_mac_dinh"].values()) == pytest.approx(1)
 
 

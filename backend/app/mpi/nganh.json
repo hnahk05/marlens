@@ -5,11 +5,13 @@
     "loai_doi_thu": ["my_pham"],
     "osm": ["shop=cosmetics", "shop=perfumery"],
     "trong_so_mac_dinh": {
-      "dan_so": 0.25,
-      "mat_do": 0.25,
+      "dan_so": 0.20,
+      "mat_do": 0.20,
       "so_diem_ban": 0.15,
       "khoang_cach_buu_cuc": 0.20,
-      "so_doi_thu": 0.15
+      "so_doi_thu": 0.10,
+      "suc_mua": 0.15,
+      "so_diem_tham_quan": 0
     }
   },
   {
@@ -18,11 +20,13 @@
     "loai_doi_thu": ["nha_cua"],
     "osm": ["shop=houseware", "shop=furniture", "shop=interior_decoration"],
     "trong_so_mac_dinh": {
-      "dan_so": 0.30,
-      "mat_do": 0.20,
+      "dan_so": 0.25,
+      "mat_do": 0.15,
       "so_diem_ban": 0.15,
       "khoang_cach_buu_cuc": 0.20,
-      "so_doi_thu": 0.15
+      "so_doi_thu": 0.15,
+      "suc_mua": 0.10,
+      "so_diem_tham_quan": 0
     }
   },
   {
@@ -31,11 +35,13 @@
     "loai_doi_thu": ["thoi_trang"],
     "osm": ["shop=clothes", "shop=shoes", "shop=bag"],
     "trong_so_mac_dinh": {
-      "dan_so": 0.25,
-      "mat_do": 0.25,
-      "so_diem_ban": 0.20,
+      "dan_so": 0.20,
+      "mat_do": 0.20,
+      "so_diem_ban": 0.15,
       "khoang_cach_buu_cuc": 0.15,
-      "so_doi_thu": 0.15
+      "so_doi_thu": 0.15,
+      "suc_mua": 0.15,
+      "so_diem_tham_quan": 0
     }
   },
   {
@@ -48,7 +54,9 @@
       "mat_do": 0.30,
       "so_diem_ban": 0,
       "khoang_cach_buu_cuc": 0.05,
-      "so_doi_thu": 0.30
+      "so_doi_thu": 0.25,
+      "suc_mua": 0.05,
+      "so_diem_tham_quan": 0
     }
   },
   {
@@ -57,11 +65,13 @@
     "loai_doi_thu": ["dien_tu"],
     "osm": ["shop=mobile_phone", "shop=electronics", "shop=computer"],
     "trong_so_mac_dinh": {
-      "dan_so": 0.25,
-      "mat_do": 0.20,
-      "so_diem_ban": 0.25,
+      "dan_so": 0.20,
+      "mat_do": 0.15,
+      "so_diem_ban": 0.20,
       "khoang_cach_buu_cuc": 0.15,
-      "so_doi_thu": 0.15
+      "so_doi_thu": 0.15,
+      "suc_mua": 0.15,
+      "so_diem_tham_quan": 0
     }
   },
   {
@@ -70,11 +80,28 @@
     "loai_doi_thu": ["an_uong"],
     "osm": ["amenity=restaurant", "amenity=cafe", "amenity=fast_food"],
     "trong_so_mac_dinh": {
-      "dan_so": 0.20,
-      "mat_do": 0.30,
-      "so_diem_ban": 0.25,
+      "dan_so": 0.15,
+      "mat_do": 0.25,
+      "so_diem_ban": 0.20,
       "khoang_cach_buu_cuc": 0,
-      "so_doi_thu": 0.25
+      "so_doi_thu": 0.20,
+      "suc_mua": 0.10,
+      "so_diem_tham_quan": 0.10
+    }
+  },
+  {
+    "ma_nganh": "du_lich_luu_tru",
+    "ten": "Du lịch – lưu trú",
+    "loai_doi_thu": ["luu_tru"],
+    "osm": ["tourism=hotel", "tourism=guest_house", "tourism=hostel", "tourism=motel", "tourism=apartment", "tourism=camp_site", "tourism=chalet"],
+    "trong_so_mac_dinh": {
+      "dan_so": 0,
+      "mat_do": 0.10,
+      "so_diem_ban": 0.15,
+      "khoang_cach_buu_cuc": 0,
+      "so_doi_thu": 0.30,
+      "suc_mua": 0,
+      "so_diem_tham_quan": 0.45
     }
   }
 ]

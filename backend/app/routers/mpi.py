@@ -50,7 +50,8 @@ class MpiRequest(BaseModel):
     nganh: str = Field(description="Mã ngành, lấy từ GET /api/nganh")
     trong_so: dict[str, float] | None = Field(
         None,
-        description="Trọng số theo dan_so, mat_do, so_diem_ban, khoang_cach_buu_cuc, so_doi_thu. "
+        description="Trọng số theo dan_so, mat_do, so_diem_ban, khoang_cach_buu_cuc, so_doi_thu, "
+        "suc_mua, so_diem_tham_quan. "
         "Bỏ trống thì dùng trọng số mặc định của ngành; luôn được chia lại để tổng = 1.",
     )
 

@@ -17,6 +17,12 @@ Tải bằng `scripts/fetch_danang.py`, chuẩn hóa bằng `scripts/prepare_dan
 
 Bản đồ nền là WeMap. Không dùng dữ liệu Google Maps.
 
+**Bổ sung GĐ6 (27/12/2026), không tải thêm dữ liệu mới:**
+- **Hạng sao cơ sở lưu trú:** `prepare_danang.py` ghi thuộc tính `sao` (từ thẻ `stars` của OSM) cho POI `luu_tru` khi chạy lại từ dữ liệu thô; `load_data.py` nạp vào cột `poi.sao`. File `pois.geojson` hiện có chưa có thuộc tính này (chưa chạy lại bước tải), nên khách sạn 4–5 sao được nhận theo tên (resort, thương hiệu cao cấp), xem [docs/mpi.md](../docs/mpi.md#sức-mua-ước-lượng--gđ6). Lớp này dùng cho chỉ tiêu sức mua ước lượng.
+- **Ngành Du lịch – lưu trú:** đối thủ là POI `luu_tru` (1.254 điểm, thẻ OSM `tourism=hotel, guest_house, hostel, motel, apartment, camp_site, chalet`), đã có sẵn trong `pois.geojson`. Điểm tham quan là POI `du_lich` (664 điểm).
+- **Vùng phục vụ** tính từ lớp đường OSM ở trên (tốc độ giả định theo loại đường, xem [docs/api.md](../docs/api.md)); dân số trong vùng chia từ dân số xã/phường theo tỷ lệ diện tích.
+- **Cụm doanh nghiệp** tính từ lớp công ty ở trên bằng DBSCAN (PostGIS).
+
 ## 1. Ranh giới hành chính (Giai đoạn 1)
 
 ### 1.1. Ranh giới 34 tỉnh/thành phố và 126 xã/phường Hà Nội
