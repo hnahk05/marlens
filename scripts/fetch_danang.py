@@ -78,11 +78,20 @@ def osm_duong() -> None:
     ghi("osm_duong.json", [x for ql in QL_DUONG for x in overpass(ql)])
 
 
+def ban_overture() -> str:
+    """Bản phát hành Overture mới nhất: đọc catalog STAC, không được thì liệt kê thẳng trên S3."""
+    try:
+        links = json.loads(tai("https://stac.overturemaps.org/catalog.json"))["links"]
+        return max(x["href"].split("/")[-2] for x in links if x["rel"] == "child")
+    except (urllib.error.URLError, http.client.HTTPException, TimeoutError, ConnectionError):
+        xml = tai("https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/?list-type=2&prefix=release/&delimiter=/")
+        return max(re.findall(r"<Prefix>release/([^/<]+)/</Prefix>", xml.decode()))
+
+
 def overture() -> None:
     import duckdb
 
-    links = json.loads(tai("https://stac.overturemaps.org/catalog.json"))["links"]
-    ban = max(x["href"].split("/")[-2] for x in links if x["rel"] == "child")
+    ban = ban_overture()
     nguon = f"s3://overturemaps-us-west-2/release/{ban}/theme=places/type=place/*"
     x0, y0, x1, y1 = KHUNG
     con = duckdb.connect()
@@ -90,6 +99,7 @@ def overture() -> None:
     out = (RAW / "overture.json").as_posix()
     con.execute(f"""COPY (
         SELECT id, names.primary AS ten, basic_category AS nhom, confidence AS tin_cay,
+               taxonomy.primary AS phan_loai, taxonomy.hierarchy AS phan_loai_cha,
                addresses[1].freeform AS dia_chi, sources[1].dataset AS bo_du_lieu,
                ST_X(geometry) AS lng, ST_Y(geometry) AS lat, '{ban}' AS ban
         FROM read_parquet('{nguon}')

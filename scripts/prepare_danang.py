@@ -222,27 +222,87 @@ TEN_CTY = re.compile(
     r"(?<!\w)(công ty|công ti|cty|tnhh|cổ phần|tập đoàn|doanh nghiệp tư nhân|dntn|company|corporation|corp|jsc|co\W{0,3}ltd|ltd)(?!\w)", re.I)
 OFFICE_BO = {"government", "diplomatic", "ngo", "association", "educational_institution", "religion", "political_party",
              "quango", "charity", "union", "foundation", "coworking"}
-NHOM_OV = {"corporate_or_business_office", "manufacturer"}
 TIN_CAY_TEN, TIN_CAY_NHOM = 0.3, 0.6  # điểm có tên công ty rõ ràng thì chấp nhận độ tin cậy thấp hơn
 
-# Nhóm ngành suy từ tên và phân loại của nguồn; khớp dòng đầu tiên
+# Phân loại của nguồn -> nhóm ngành. Khóa là phân loại Overture (taxonomy.primary, basic_category) hoặc giá trị
+# thẻ office/craft/industrial của OSM. Điểm Overture có phân loại ở đây (độ tin cậy >= TIN_CAY_NHOM) được nhận là
+# doanh nghiệp dù tên không có "công ty"; phân loại bán lẻ, ăn uống, dịch vụ cá nhân không có trong bảng nên
+# chỉ được nhận khi tên có loại hình công ty.
+PHAN_LOAI_DN = {
+    "xay_dung_bds": (
+        "building_or_construction_service contractor architectural_designer engineering_service home_developer "
+        "real_estate_agent real_estate_investment commercial_real_estate property_management masonry_concrete "
+        "interior_design construction_company architect estate_agent"),
+    "cong_nghe": (
+        "information_technology_company software_development computer_hardware_company telecommunications_company "
+        "web_designer b2b_science_and_technology_service it_service_and_computer_repair it telecommunication"),
+    "du_lich_van_tai": (
+        "tour_operator travel_company travel_agent sightseeing_tour_agency freight_and_cargo_service shipping_center "
+        "airline ferry_boat_company car_rental_service truck_rental_service taxi_service logistics moving_company"),
+    "tai_chinh_phap_ly": (
+        "insurance_agency financial_advising accountant bookkeeper attorney_or_law_firm legal_service notary_public "
+        "appraisal_service investing broker lawyer insurance financial tax_advisor notary"),
+    "san_xuat": (
+        "manufacturer industrial_company chemical_plant metal_fabricator machine_shop pharmaceutical_company "
+        "biotechnology_company plastics_company bottled_water_company energy_company clothing_company tobacco_company "
+        "b2b_energy_and_utility_service commercial_industrial agricultural_cooperative auto_manufacturer factory "
+        "brewery winery"),
+    "thuong_mai": (
+        "supplier_or_distributor hotel_supply_service b2b_surgical_appliances_and_supplies wholesale"),
+    "dich_vu_dn": (
+        "advertising_agency marketing_agency b2b_advertising_and_marketing_service internet_marketing_service "
+        "social_media_agency employment_agency business_consulting b2b_business_management_service media_news_company "
+        "broadcasting_media_production b2b_water_treatment_service b2b_environmental_service "
+        "environmental_or_ecological_service janitorial_service sign_making fire_protection_service elevator_service "
+        "consulting advertising_agency"),
+}
+NHOM_PHAN_LOAI = {pl: nhom for nhom, ds in PHAN_LOAI_DN.items() for pl in ds.split()}
+
+
+def nhom_theo_phan_loai(pl: str | None) -> str | None:
+    if not pl:
+        return None
+    if pl in NHOM_PHAN_LOAI:
+        return NHOM_PHAN_LOAI[pl]
+    if pl.endswith("_manufacturer"):
+        return "san_xuat"
+    if pl.endswith(("_supplier", "_distributor", "_wholesaler")):
+        return "thuong_mai"
+    return None
+
+
+# Nhóm ngành suy từ tên (đã bỏ dấu); khớp dòng đầu tiên. Tên nói rõ ngành thì tin tên trước phân loại của nguồn.
 NHOM_CTY = [
-    ("xay_dung_bds", r"xay dung|xay lap|bat dong san|dia oc|kien truc|noi that|construction|real estate|architect|design service|home service|estate agent|\bland\b|bds"),
-    ("cong_nghe", r"cong nghe|phan mem|software|tin hoc|vien thong|\bit\b|technolog|technical service|telecom|digital|dien tu|electronics|may tinh"),
-    ("du_lich_van_tai", r"du lich|travel|lu hanh|tour|van tai|van chuyen|logistic|transport|taxi|hang khong|airline|shipping|o to|automotive|vehicle|khach san|hotel"),
-    ("tai_chinh_phap_ly", r"tai chinh|bao hiem|chung khoan|luat|ke toan|kiem toan|insurance|financ|legal|law|lawyer|account|bank|tax"),
-    ("san_xuat", r"san xuat|che bien|nha may|xi nghiep|co khi|det|may mac|\bmay\b|thep|nhua|go\b|giay|thuy san|manufactur|industr|factory|works|bia|duoc pham"),
-    ("thuong_mai", r"thuong mai|xuat nhap khau|trading|phan phoi|supplier|distributor|store|shop|shopping|retail|vat lieu|thiet bi"),
+    # Tài chính đứng đầu để "Ngân hàng ... Công nghệ số" không bị xếp vào công nghệ. Không dùng "thue":
+    # bỏ dấu thì "thuế" và "thuê" (cho thuê) trùng nhau.
+    ("tai_chinh_phap_ly", r"tai chinh|bao hiem|chung khoan|\bluat\b|ke toan|kiem toan|tham dinh gia|cong chung|insurance|financ|legal|\blaw\b|lawyer|accounting|audit|\bbank\b|ngan hang|\btax\b"),
+    ("xay_dung_bds", r"xay dung|xay lap|bat dong san|dia oc|nha dat|chong tham|co dien|dien lanh|dien nuoc|decor|kien truc|noi that|thiet ke nha|nha thep|construction|real estate|architect|\bland\b|\bbds\b|property|realty|interior"),
+    ("cong_nghe", r"cong nghe|phan mem|software|tin hoc|vien thong|\bit\b|technolog|telecom|digital|dien tu|electronics|may tinh|\btech\b|solutions?\b|\bsoft\b"),
+    ("du_lich_van_tai", r"du lich|travel|lu hanh|\btour|van tai|van chuyen|logistic|transport|taxi|hang khong|airline|shipping|giao nhan|chuyen phat|express|khach san|hotel|resort|dai ly ve"),
+    ("san_xuat", r"(?:cong ty|cty|tnhh)(?: co phan)? may\b|cong nghiep|san xuat|cao su|dieu khac|da my nghe|\btheu|\bin bao|dien luc|nang luong|solar|energy|wood|brewing|che bien|nha may|xi nghiep|xuong|co khi|\bdet\b|may mac|thep|nhua|\bgo\b|giay|thuy san|nong san|thuc pham|duoc pham|bao bi|\bin an\b|\bbia\b|nuoc khoang|gach|xi mang|be tong|manufactur|industr|factory|garment|textile|seafood|food\b"),
+    ("thuong_mai", r"thuong mai|xuat nhap khau|\bxnk\b|trading|phan phoi|\btm\b|supplier|distribut|import|export|vat lieu|vlxd|thiet bi|vat tu|kinh doanh|sieu thi|\bstore\b|\bshop\b|mart\b"),
+    ("dich_vu_dn", r"quang cao|truyen thong|marketing|media|su kien|\bevent|tu van|consult|nhan su|tuyen dung|moi truong|xu ly nuoc|ve sinh|bao ve|an ninh|advertis|agency"),
 ]
+# Không suy được từ tên và phân loại nguồn: xếp theo nhánh lớn của phân loại Overture (taxonomy.hierarchy[0])
+NHOM_NHANH = {"shopping": "thuong_mai", "lodging": "du_lich_van_tai", "travel_and_transportation": "du_lich_van_tai"}
 
 
-def nhom_cty(ten: str, phan_loai: str | None) -> str:
-    s = khong_dau(ten) + " | " + (phan_loai or "").replace("_", " ")
-    return next((ma for ma, mau in NHOM_CTY if re.search(mau, s)), "khac")
+def nhom_cty(ten: str, phan_loai: str | None, nhanh: str | None = None) -> str:
+    s = khong_dau(ten)
+    return (next((ma for ma, mau in NHOM_CTY if re.search(mau, s)), None)
+            or nhom_theo_phan_loai(phan_loai) or NHOM_NHANH.get(nhanh) or "khac")
 
 
-def cong_ty(trong) -> None:
-    ung_vien = []
+def ung_vien_osm() -> list[tuple]:
+    if not (RAW / "osm_poi.json").exists():
+        # Máy không tải được Overpass: giữ nguyên các điểm OSM của bản trước (không có thẻ gốc, xếp ngành theo tên)
+        cu = json.loads((OUT / "companies_danang.geojson").read_text(encoding="utf-8"))["features"]
+        ds = [(*f["geometry"]["coordinates"], f["properties"]["ten"], None, None, f["properties"]["dia_chi"],
+               "OpenStreetMap", f["properties"]["ma_goc"], None)
+              for f in cu if f["properties"]["nguon"] == "OpenStreetMap"]
+        print(f"Chưa có osm_poi.json: dùng lại {len(ds)} công ty OSM của bản trước")
+        return ds
+    ds = []
     for x in doc("osm_poi.json"):
         t = x["tags"]
         ten = t.get("name")
@@ -251,16 +311,31 @@ def cong_ty(trong) -> None:
         van_phong = t.get("office") and t["office"] not in OFFICE_BO
         if van_phong or t.get("man_made") == "works" or t.get("industrial") == "factory" or TEN_CTY.search(ten):
             pl = t.get("office") or t.get("craft") or t.get("shop") or t.get("industrial") or t.get("man_made")
-            ung_vien.append((*toa_do(x), ten, pl, dia_chi(t), "OpenStreetMap", f"{x['type']}/{x['id']}", None))
+            ds.append((*toa_do(x), ten, pl, None, dia_chi(t), "OpenStreetMap", f"{x['type']}/{x['id']}", None))
+    return ds
+
+
+def ung_vien_overture() -> list[tuple]:
+    ds = []
     ov = doc("overture.json")
     ov.sort(key=lambda r: -(r["tin_cay"] or 0))  # trùng thì giữ bản đáng tin hơn
     for r in ov:
         ten, tc = " ".join((r["ten"] or "").split()), r["tin_cay"] or 0
-        if (TEN_CTY.search(ten) and tc >= TIN_CAY_TEN) or (r["nhom"] in NHOM_OV and tc >= TIN_CAY_NHOM):
-            ung_vien.append((r["lng"], r["lat"], ten, r["nhom"], r["dia_chi"], f"Overture Maps {r['ban']} ({r['bo_du_lieu']})", r["id"], round(tc, 2)))
+        if not ten:
+            continue
+        pl = r.get("phan_loai") or r["nhom"]
+        theo_pl = nhom_theo_phan_loai(pl) or nhom_theo_phan_loai(r["nhom"])
+        if (TEN_CTY.search(ten) and tc >= TIN_CAY_TEN) or (theo_pl and tc >= TIN_CAY_NHOM):
+            nhanh = (r.get("phan_loai_cha") or [None])[0]
+            ds.append((r["lng"], r["lat"], ten, pl if nhom_theo_phan_loai(pl) else r["nhom"], nhanh, r["dia_chi"],
+                       f"Overture Maps {r['ban']} ({r['bo_du_lieu']})", r["id"], round(tc, 2)))
+    return ds
 
+
+def cong_ty(trong) -> None:
+    ung_vien = ung_vien_osm() + ung_vien_overture()
     features, dem, theo_ten, trung, ngoai = [], Counter(), defaultdict(list), 0, 0
-    for lng, lat, ten, pl, dc, nguon, ma_goc, tc in ung_vien:
+    for lng, lat, ten, pl, nhanh, dc, nguon, ma_goc, tc in ung_vien:
         if not trong(lng, lat):
             ngoai += 1
             continue
@@ -270,7 +345,7 @@ def cong_ty(trong) -> None:
             trung += 1
             continue
         theo_ten[khoa].append((lng, lat))
-        nhom = nhom_cty(ten, pl)
+        nhom = nhom_cty(ten, pl, nhanh)
         features.append(diem(lng, lat, {
             "id": len(features) + 1, "ten": ten, "nhom": nhom, "dia_chi": dc,
             "nguon": nguon, "ma_goc": ma_goc, "tin_cay": tc,
@@ -278,6 +353,7 @@ def cong_ty(trong) -> None:
         dem[nguon.split(" (")[0], nhom] += 1
     (OUT / "companies_danang.geojson").write_text(fc(features), encoding="utf-8")
     print(f"Công ty: {len(features)} (bỏ trùng {trung}, ngoài ranh giới {ngoai})", sorted(dem.items()))
+    print("Theo nhóm:", Counter(f["properties"]["nhom"] for f in features).most_common())
 
 
 # ---------- Đường ----------
@@ -322,7 +398,10 @@ if __name__ == "__main__":
     wards = xa_phuong()
     dan_so(wards)
     trong = ThuocXa(wards)
-    poi(trong)
+    if (RAW / "osm_poi.json").exists():
+        poi(trong)
+    else:
+        print("Chưa có osm_poi.json, giữ nguyên lớp POI")
     cong_ty(trong)
     if (RAW / "osm_duong.json").exists():
         duong()
