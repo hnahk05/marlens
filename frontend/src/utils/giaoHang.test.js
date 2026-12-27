@@ -68,13 +68,15 @@ test('giao quanh shop: không mất phí sàn, đơn hỏng mất hai chuyến',
   assert.deepEqual(soSanhTuyen('my_pham', { ...g, kieu: 'gan' }), []);
 });
 
-test('đổi kiểu bán giữ nguyên số của shop đang hiện', () => {
-  const hien = soCuaVung(50_000, { ...g, kieu: 'gan' });
-  const xa = doiKieu(50_000, { ...g, kieu: 'gan' }, 'ca_nuoc');
-  assert.deepEqual(soCuaVung(70_000, xa), hien);
+test('đổi sang bán cả nước: giữ số shop đã nhập, không thu nhỏ theo dân quanh điểm', () => {
+  const quanhShop = { ...g, kieu: 'gan' };
+  assert.equal(soCuaVung(1_000, quanhShop).donGui, 10); // vùng thưa dân
+  const xa = doiKieu(quanhShop, 'ca_nuoc');
+  assert.equal(soCuaVung(1_000, xa).donGui, 1000);
   assert.equal(xa.phiGiao, null);
-  assert.deepEqual(soCuaVung(70_000, doiKieu(70_000, xa, 'gan')), hien);
-  assert.equal(soCuaVung(0, doiKieu(0, { ...g, kieu: 'gan' }, 'ca_nuoc')).donGui, 1000); // vùng không có dân
+  assert.equal(soCuaVung(1_000, doiKieu(xa, 'gan')).donGui, 10); // quay lại như cũ
+  // Nhập số khi đang bán cả nước rồi quay lại: giữ đúng số vừa nhập
+  assert.equal(Math.round(soCuaVung(1_000, doiKieu(nhapSo(1_000, xa, 'donGui', 300), 'gan')).donGui), 300);
 });
 
 test('đổi điểm thì bốn số đi theo dân số mới, sửa một số thì ba số kia giữ nguyên', () => {
@@ -107,6 +109,13 @@ test('khách trả phí giao: shop chỉ mất tiền ở đơn giao hỏng', ()
 
 test('kênh riêng không mất phí sàn và 3.000 đồng/đơn', () => {
   assert.equal(uocTinhGiaoHang(100_000, 'my_pham', { ...g, kenh: 'rieng', phiKenh: null }).phiKenh, 0);
+});
+
+test('tiền quảng cáo trừ vào số còn lại và làm tăng số đơn hòa vốn, kể cả bán qua sàn', () => {
+  const [a, b] = [0, 3_000_000].map((quangCao) => uocTinhGiaoHang(100_000, 'my_pham', { ...g, quangCao }));
+  gan(a.conLai - b.conLai, 3_000_000);
+  assert.equal(b.donHoaVon, 260); // 8.000.000 / 30.800
+  assert.equal(uocTinhGiaoHang(100_000, 'my_pham', { ...g, quangCao: null }), null);
 });
 
 test('mỗi đơn đã lỗ thì không có điểm hòa vốn', () => {

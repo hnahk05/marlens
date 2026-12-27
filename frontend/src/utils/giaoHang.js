@@ -75,12 +75,13 @@ export const GIA_DINH_MAC_DINH = {
   tienBan: 23_750_000, // đồng, tiền bán của các đơn bán được
   tienNhap: 14_250_000, // đồng, tiền nhập của số hàng đó
   coDinh: 10_000_000, // đồng/tháng: mặt bằng, nhân viên
+  quangCao: 0, // đồng/tháng, mọi kênh; màn hình nhắc khi còn bằng 0
   donVua: 0, // cứ 10 đơn gửi có mấy đơn vừa, kiểu ca_nuoc; phần còn lại là đơn nhẹ
   donNang: 0, // cứ 10 đơn gửi có mấy đơn nặng
   aiTraShip: 'khach',
   // Số có nguồn, sửa được. null: lấy theo bảng phí
   tyLeMuaOnline: 60, // % dân mua sắm trực tuyến, cả nước 2025 (Thời báo Tài chính Việt Nam)
-  phiKenh: null, // % giá trị đơn
+  phiKenh: null, // % giá trị đơn, chỉ khi bán qua sàn
   phiGiao: null, // đồng/đơn, mức cố định hoặc trung bình của shop; null: giá Grab hoặc GHTK
 };
 
@@ -100,8 +101,8 @@ function chot(danSo, g) {
 }
 /** Người dùng sửa một trong bốn số: ba số kia giữ nguyên. */
 export const nhapSo = (danSo, g, o, v) => ({ ...chot(danSo, g), [o]: v });
-/** Đổi kiểu bán: giữ số của shop, lấy lại phí theo bảng giá của kiểu mới. */
-export const doiKieu = (danSo, g, kieu) => ({ ...chot(danSo, g), kieu, phiKenh: null, phiGiao: null });
+/** Đổi kiểu bán: giữ số shop đã nhập (không thu nhỏ theo dân quanh điểm), lấy lại phí theo bảng giá của kiểu mới. */
+export const doiKieu = (g, kieu) => ({ ...g, kieu, phiKenh: null, phiGiao: null });
 
 /** Giao quanh shop là kênh riêng, không qua sàn. */
 export const kenhDung = (g) => (g.kieu === 'gan' ? 'rieng' : g.kenh);
@@ -119,14 +120,14 @@ function motDon(nganh, g, phiGiao, tuyen = g.tuyen) {
   const duoc = 1 - hong;
   const giaBan = g.tienBan / (g.donGui - g.donTra); // trung bình một đơn bán được
   const giaNhap = g.tienNhap / (g.donGui - g.donTra);
-  const phiKenh = duoc * ((giaBan * (g.phiKenh ?? phiKenhMacDinh(nganh, kenh))) / 100 + (laSan(kenh) ? PHI_XU_LY_DON : 0));
+  const phiKenh = laSan(kenh) ? duoc * ((giaBan * (g.phiKenh ?? phiKenhMacDinh(nganh, kenh))) / 100 + PHI_XU_LY_DON) : 0;
   // Khách trả phí giao thì shop chỉ mất tiền ở đơn giao hỏng: chiều đi và chiều về
   const shipShop = (g.aiTraShip === 'shop' ? phiGiao : hong * phiGiao) + hong * phiTra;
   return { phiGiao, phiKenh, shipShop, conLai: duoc * (giaBan - giaNhap) - phiKenh - shipShop };
 }
 
 function hopLe(g) {
-  return ['donGui', 'donTra', 'tienBan', 'tienNhap', 'coDinh'].every((k) => so(g[k]))
+  return ['donGui', 'donTra', 'tienBan', 'tienNhap', 'coDinh', 'quangCao'].every((k) => so(g[k]))
     && g.donTra < g.donGui
     && so(g.tyLeMuaOnline) && g.tyLeMuaOnline <= 100
     && (g.kieu === 'gan' ? so(g.km) && g.km > 0 : so(g.donVua) && so(g.donNang) && donNhe(g) >= 0)
@@ -142,6 +143,7 @@ export function uocTinhGiaoHang(danSo, nganh, g) {
   if (!so(danSo) || !hopLe(g)) return null;
   const d = motDon(nganh, g, g.phiGiao ?? phiGiaoMacDinh(g));
   const { donGui: don, donTra, tienBan, tienNhap } = soCuaVung(danSo, g);
+  const coDinh = g.coDinh + g.quangCao; // khoản trả mỗi tháng, không theo số đơn
   return {
     don,
     donBan: don - donTra,
@@ -150,9 +152,9 @@ export function uocTinhGiaoHang(danSo, nganh, g) {
     phiKenh: don * d.phiKenh,
     phiGiao: don * d.shipShop,
     conLaiMoiDon: d.conLai,
-    conLai: don * d.conLai - g.coDinh,
+    conLai: don * d.conLai - coDinh,
     // null: mỗi đơn đã lỗ thì bán bao nhiêu cũng không hòa vốn
-    donHoaVon: d.conLai > 0 ? Math.ceil(g.coDinh / d.conLai) : null,
+    donHoaVon: d.conLai > 0 ? Math.ceil(coDinh / d.conLai) : null,
   };
 }
 

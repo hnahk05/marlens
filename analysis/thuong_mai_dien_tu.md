@@ -50,7 +50,7 @@ Lợi thế và "hợp với" là nhận định của nhóm, dựa trên thị 
 | Đặt qua | Web, Facebook của shop | Shopee, TikTok Shop, web riêng |
 | Hợp với | Đồ ăn, tạp hóa, hàng cần gấp | Mỹ phẩm, thời trang, hàng gửi được |
 | Phí giao điền sẵn | GrabExpress, theo quãng đường | GHTK, theo nơi khách ở và cân nặng |
-| Phí sàn | Không có; tự nhập quảng cáo | Theo ngành và sàn |
+| Phí sàn | Không có | Theo ngành và sàn |
 | Vị trí shop trên bản đồ | Số đơn đổi theo dân trong vùng | Không làm đổi kết quả |
 
 Tách hai kiểu vì người bán trên sàn phục vụ khách cả nước, đơn đi qua hãng vận chuyển mất vài ngày; vùng 5–15 phút chỉ có nghĩa khi shop tự giao cho khách ở gần. Cột "Hợp với" là nhận định của nhóm.
@@ -62,7 +62,7 @@ Tách hai kiểu vì người bán trên sàn phục vụ khách cả nước, �
 | Đơn đã gửi, đơn bị trả lại | Số đơn bán được, % giao hỏng |
 | Tổng tiền bán hàng | Giá bán trung bình một đơn |
 | Tổng tiền nhập số hàng đó | % lãi trước các phí |
-| Tiền mặt bằng, nhân viên | Số đơn cần gửi để hòa vốn |
+| Tiền mặt bằng, nhân viên, tiền quảng cáo | Số đơn cần gửi để hòa vốn |
 
 Các đơn có giá khác nhau vẫn dùng được, vì app tính từ tổng cả tháng. Ở kiểu giao quanh shop, khi đổi điểm, bốn số về đơn và tiền hàng được nhân theo số người mua online của vùng mới.
 
@@ -86,7 +86,7 @@ Cả hai sàn thu thêm **6% phí giao dịch** và **3.000 đồng** mỗi đơ
 - **Shopee:** phí cố định từ 23/05/2026, theo bảng tổng hợp của [GHN](https://ghn.vn/blogs/tip-ban-hang/tong-hop-cac-loai-phi-ban-hang-tren-shopee-moi-nhat), đối chiếu với [Nhanh.vn](https://nhanh.vn/ban-hang-tren-shopee-mat-phi-bao-nhieu-cach-kiem-tra-phi-ra-sao-n118579.html). Nhóm không mở được trang gốc của Shopee. Khi nguồn chỉ cho một khoảng, app lấy **mức giữa**; đây là lựa chọn của nhóm.
 - **TikTok Shop:** mức phổ biến nhất của ngành trong biểu phí từ 03/07/2026, theo bản chép của [dinhdai.tech](https://dinhdai.tech/calculator/bieu-phi-tiktok-shop) từ tệp trên [trang chính thức](https://seller-vn.tiktok.com/university/essay?knowledge_id=3396736626312961&lang=vi-VN). Nhóm chưa đối chiếu từng dòng với tệp gốc.
 - Điện thoại nguyên chiếc trên Shopee chỉ 2%. Phí của ứng dụng giao đồ ăn khác hẳn và chưa có trong công cụ.
-- Chưa gồm quảng cáo, voucher và thuế, nên thấp hơn mức 25–32% nêu ở trên.
+- Phí này chưa gồm quảng cáo (shop nhập ở ô riêng), voucher và thuế, nên thấp hơn mức 25–32% nêu ở trên.
 
 ### Phí giao quanh shop
 
@@ -122,20 +122,19 @@ Ví dụ gửi tới phường ở miền Bắc, miền Nam xa, đã gồm phụ
 
 ```text
 đơn bán được      = đơn đã gửi − đơn bị trả lại
-phí kênh          = tiền bán × % phí kênh + đơn bán được × 3.000 đồng (nếu bán qua sàn)
-                    kênh riêng: % phí kênh là tiền quảng cáo
+phí sàn           = tiền bán × % phí sàn + đơn bán được × 3.000 đồng (nếu bán qua sàn)
 phí giao shop chịu
   khách trả phí   = đơn bị trả lại × (phí giao + phí trả hàng)
   shop trả phí    = đơn đã gửi × phí giao + đơn bị trả lại × phí trả hàng
-còn lại mỗi tháng = tiền bán − tiền nhập hàng − phí kênh − phí giao shop chịu − chi phí cố định
-đơn hòa vốn       = chi phí cố định / phần còn lại trung bình của một đơn gửi
+còn lại mỗi tháng = tiền bán − tiền nhập hàng − phí sàn − phí giao shop chịu − mặt bằng, nhân viên − quảng cáo
+đơn hòa vốn       = (mặt bằng, nhân viên + quảng cáo) / phần còn lại trung bình của một đơn gửi
 ```
 
 Đơn giao hỏng không có doanh thu và phí sàn; giả định hàng nhận lại bán tiếp được.
 
-Hai ví dụ dưới dùng chung: gửi 100 đơn, 5 đơn bị trả lại, tiền bán 23.750.000 đồng, tiền nhập 14.250.000 đồng, chi phí cố định 10 triệu đồng mỗi tháng, khách trả phí giao. Trung bình một đơn bán 250.000, nhập 150.000 đồng.
+Hai ví dụ dưới dùng chung: gửi 100 đơn, 5 đơn bị trả lại, tiền bán 23.750.000 đồng, tiền nhập 14.250.000 đồng, chi phí cố định 10 triệu đồng mỗi tháng, chưa chạy quảng cáo, khách trả phí giao. Trung bình một đơn bán 250.000, nhập 150.000 đồng.
 
-**Giao quanh shop**, khách cách 3 km, chưa tính quảng cáo. Mỗi đơn gửi còn lại trung bình:
+**Giao quanh shop**, khách cách 3 km. Mỗi đơn gửi còn lại trung bình:
 
 `0,95 × 100.000 − 5% × (16.691 + 16.691) ≈ 93.331 đồng`, cần **108 đơn** để hòa vốn.
 
@@ -151,7 +150,7 @@ Hai ví dụ dưới dùng chung: gửi 100 đơn, 5 đơn bị trả lại, ti�
 | 60% dân mua online | Mức cả nước 2025, chưa có số riêng cho từng xã/phường |
 | Phí giao | Bảng giá chính thức của GrabExpress (giao gần) và GHTK (cả nước) |
 | Phí sàn | Biểu phí 2026 theo ngành, lấy qua trang tổng hợp |
-| Số đơn, đơn trả lại, tiền bán, tiền nhập hàng, chi phí cố định, quãng đường, nơi khách ở, số đơn nhẹ, vừa, nặng, ai trả phí giao | **Ví dụ**, người dùng thay bằng số của mình |
+| Số đơn, đơn trả lại, tiền bán, tiền nhập hàng, chi phí cố định, quảng cáo, quãng đường, nơi khách ở, số đơn nhẹ, vừa, nặng, ai trả phí giao | **Ví dụ**, người dùng thay bằng số của mình |
 
 ## Vì sao không đưa vào điểm MPI
 
