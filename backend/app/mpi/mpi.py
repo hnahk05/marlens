@@ -106,6 +106,8 @@ def tinh_mpi_theo_nganh(ma_tinh: str, nganh: str, trong_so: dict | None = None) 
             "mpi": number(row["mpi"], float),
             "hang": number(row["hang"], int),
             "thanh_phan": {key: number(row[f"tp_{key}"], float) for key in weights},
+            # Số liệu gốc (chưa chuẩn hóa) của các chỉ tiêu có trọng số, cho biểu đồ phân tích
+            "gia_tri": {key: number(row[key], float) for key in weights if key in row},
             "thieu_du_lieu": row["thieu_du_lieu"],
         })
     return {"trong_so_da_chuan_hoa": {key: weights.get(key, 0.0) for key in CHIEU}, "xep_hang": rows}

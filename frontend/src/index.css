@@ -181,3 +181,23 @@ body {
 .ml-area-more dt { display: flex; align-items: center; gap: 4px; color: var(--ml-muted); }
 .ml-area-more dd { margin: 0; display: flex; gap: 10px; font-weight: 600; color: var(--ml-text); }
 .ml-area-more dd .ml-area-rank { font-weight: 400; }
+
+/* ---------- Đánh giá cho ngành (thẻ khu vực) ---------- */
+.ml-dg { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--ml-line); }
+.ml-dg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--fs-sm); font-weight: 600; }
+.ml-dg-rows { margin: 8px 0 0; font-size: var(--fs-xs); }
+.ml-dg-rows > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 5px 2px; border-bottom: 1px dashed var(--ml-line); }
+.ml-dg-rows dt { color: var(--ml-muted); }
+.ml-dg-rows dd { margin: 0; font-weight: 600; text-align: right; }
+.ml-dg-dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; border: 1px solid rgba(0,0,0,.15); }
+.ml-dg-ket { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; padding: 8px 10px; border-radius: 8px; font-size: 13px; line-height: 1.5; }
+.ml-dg-ket .anticon { margin-top: 3px; }
+.ml-dg-ket.is-nen { background: #effaf2; color: #1f5f2c; }
+.ml-dg-ket.is-can_nhac { background: #fff8ec; color: #6b4300; }
+.ml-dg-ket.is-thap, .ml-dg-ket.is-khong_ro { background: var(--ml-surface); color: var(--ml-muted); }
+
+/* Danh sách cần khảo sát thêm */
+.ml-khao-sat { margin-top: 10px; font-size: var(--fs-xs); color: #3d4a5c; }
+.ml-khao-sat summary { cursor: pointer; font-weight: 600; color: var(--ml-primary); }
+.ml-khao-sat ul { margin: 6px 0 4px; padding-left: 18px; }
+.ml-khao-sat li { margin: 2px 0; line-height: 1.5; }

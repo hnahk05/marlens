@@ -59,7 +59,8 @@ def test_trong_so_tuy_chinh_khong_tron_mac_dinh(monkeypatch, wards):
     })
     assert result["xep_hang"][0] == {
         "ma": "00025", "ten": "C", "mpi": pytest.approx(60), "hang": 1,
-        "thanh_phan": {"dan_so": 0, "so_doi_thu": 1}, "thieu_du_lieu": [],
+        "thanh_phan": {"dan_so": 0, "so_doi_thu": 1},
+        "gia_tri": {"dan_so": 10.0, "so_doi_thu": 0.0}, "thieu_du_lieu": [],
     }
 
 

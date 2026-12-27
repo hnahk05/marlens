@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Alert, Button, Card, Form, Select, Slider, Space, Table, Tag, Typography } from 'antd';
-import { BulbOutlined, SwapOutlined } from '@ant-design/icons';
+import { BarChartOutlined, BulbOutlined, SwapOutlined } from '@ant-design/icons';
 import { api } from '../../api/client';
 import { classColors, NO_DATA } from '../../map/colors';
 import { flyToArea } from '../../map/layers';
@@ -13,6 +13,8 @@ import { useLang } from '../../i18n/useLang';
 import { term } from '../../i18n/terms';
 import { fmtNumber } from '../../utils/format';
 import SoSanh from '../SoSanh/SoSanh';
+import CanKhaoSat from '../../components/CanKhaoSat';
+import BangBieuDo from './BangBieuDo';
 import { clearMpiLayer, MPI_BREAKS, showMpiLayer } from './mpiLayer';
 import {
   INDICATORS, contributions, initialResult, normalizeWeights, resultReducer, sliderWeights,
@@ -90,6 +92,7 @@ function KetLuan({ data, tenNganh, onCompare }) {
       <Paragraph className="ml-note mpi-ket-luan-note">
         {tr('MPI dùng để chọn khu vực ưu tiên khảo sát, không dự báo doanh thu.', 'MPI helps pick areas to survey first; it does not forecast revenue.')}
       </Paragraph>
+      <CanKhaoSat />
     </div>
   );
 }
@@ -110,6 +113,8 @@ export default function PhanTich() {
   const [compare, setCompare] = useState({ key: 0, codes: [] });
   const normalized = normalizeWeights(weights);
   const data = result.data;
+  const [chartsOpen, setChartsOpen] = useState(false);
+  const tenNganh = term(lang, 'nganh', industry, catalog?.find((item) => item.ma_nganh === industry)?.ten);
   const scored = data ? data.xep_hang.filter((row) => row.mpi != null).length : 0;
   const geojson = data?.geojson;
   const boundsByCode = useMemo(() => new Map(geojson?.features.map(
@@ -283,9 +288,13 @@ export default function PhanTich() {
           <Step n={2}>{tr('Kết luận', 'Conclusion')}</Step>
           <KetLuan
             data={data}
-            tenNganh={term(lang, 'nganh', industry, catalog?.find((item) => item.ma_nganh === industry)?.ten)}
+            tenNganh={tenNganh}
             onCompare={openCompare}
           />
+          <Button icon={<BarChartOutlined />} block onClick={() => setChartsOpen(true)} style={{ marginTop: 8 }}>
+            {tr('Mở bảng biểu đồ phân tích', 'Open the analysis dashboard')}
+          </Button>
+          <BangBieuDo open={chartsOpen} onClose={() => setChartsOpen(false)} data={data} tenNganh={tenNganh} />
           <Step n={3}>{tr('Bảng xếp hạng MPI', 'MPI ranking')}</Step>
           <Text type="secondary">{tr(`${scored}/${data.xep_hang.length} địa bàn có điểm. Mở từng dòng để xem đóng góp.`, `${scored}/${data.xep_hang.length} areas scored. Expand a row to see each factor's contribution.`)}</Text>
           {map && <MpiLegend tr={tr} />}

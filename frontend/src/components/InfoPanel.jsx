@@ -9,6 +9,7 @@ import { useLang } from '../i18n/useLang';
 import { loaiDonVi, term } from '../i18n/terms';
 import { KIEU } from '../pages/ThiTruong/nhuCau';
 import { layKieuKhuVuc } from '../pages/ThiTruong/kieuKhuVuc';
+import DanhGiaNganh from './DanhGiaNganh';
 
 // Thẻ khu vực: 4 số chính viết to, mỗi số so với xã/phường điển hình (trung vị) và kèm hạng;
 // nguồn, kỳ số liệu nằm trong biểu tượng ⓘ để không lấn át con số.
@@ -141,6 +142,7 @@ export default function InfoPanel() {
                 )}
               </p>
             )}
+            {isXa && ss && <DanhGiaNganh ma={selected.ma} />}
           </>
         ) : (
           !statsLoading && <div className="ml-note">{tr('Chưa có dữ liệu thống kê cho khu vực này.', 'No statistics for this area yet.')}</div>

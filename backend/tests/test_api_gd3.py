@@ -268,7 +268,8 @@ def test_mpi_my_pham(poi_client):
     assert sum(d["trong_so_da_chuan_hoa"].values()) == pytest.approx(1)
     assert len(d["xep_hang"]) == 93  # trừ đặc khu Hoàng Sa
     dau = d["xep_hang"][0]
-    assert set(dau) == {"ma", "ten", "mpi", "hang", "thanh_phan", "thieu_du_lieu"}
+    assert set(dau) == {"ma", "ten", "mpi", "hang", "thanh_phan", "gia_tri", "thieu_du_lieu"}
+    assert set(dau["gia_tri"]) == set(dau["thanh_phan"])
     assert dau["hang"] == 1 and 0 <= dau["mpi"] <= 100
     fc = d["geojson"]
     assert len(fc["features"]) == 93
