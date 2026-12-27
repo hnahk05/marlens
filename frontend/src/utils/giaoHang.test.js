@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  GIA_DINH_MAC_DINH, nguoiMuaOnline, phanTram, phiGiaoHang, phiKenhMacDinh, soDon, soDonHong, soSanhTuyen, tyLeLai, uocTinhGiaoHang,
+  GIA_DINH_MAC_DINH, doiKieu, nhapSo, phiGiaoHang, phiGiaoNhanh, phiKenhMacDinh, soCuaVung, soSanhTuyen,
+  uocTinhGiaoHang,
 } from './giaoHang.js';
 
 const g = {
   ...GIA_DINH_MAC_DINH,
-  tyLeMuaOnline: 50, tyLeDon: 2, giaTriDon: 200_000, giaVon: 100_000,
-  tyLeHong: 10, coDinh: 5_000_000, phiKenh: 20, phiGiao: 20_000, aiTraShip: 'shop',
+  kieu: 'ca_nuoc', tuyen: 'noi_tinh',
+  tyLeMuaOnline: 50, nguoiGoc: 50_000, donGui: 1000, donTra: 100, tienBan: 180_000_000, tienNhap: 90_000_000,
+  coDinh: 5_000_000, phiKenh: 20, phiGiao: 20_000, aiTraShip: 'shop',
 };
 const gan = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} khác ${b}`);
 
@@ -30,8 +32,8 @@ test('phí kênh theo ngành và sàn, đã cộng 6% phí giao dịch', () => {
 
 test('tính tay: 100.000 dân, shop trả phí giao', () => {
   const r = uocTinhGiaoHang(100_000, 'my_pham', g);
-  gan(r.don, 1000); // 100.000 × 50% × 2%
-  gan(r.doanhThu, 180_000_000); // 900 đơn × 200.000
+  gan(r.donBan, 900);
+  gan(r.doanhThu, 180_000_000);
   gan(r.giaVon, 90_000_000);
   gan(r.phiKenh, 38_700_000); // 900 × (40.000 + 3.000)
   gan(r.phiGiao, 20_500_000); // 1.000 × 20.000 + 100 đơn hỏng × 5.000 trả hàng
@@ -40,17 +42,52 @@ test('tính tay: 100.000 dân, shop trả phí giao', () => {
   assert.equal(r.donHoaVon, 163); // 5.000.000 / 30.800
 });
 
-test('từ số đơn dễ nhập tính ra %, đổi điểm thì số đơn theo dân số mới', () => {
-  gan(tyLeLai(g), 50);
-  const tyLeDon = phanTram(600, nguoiMuaOnline(100_000, g)); // 50.000 người mua online
-  gan(tyLeDon, 1.2);
-  const moi = { ...g, tyLeDon, tyLeHong: phanTram(30, 600) };
-  assert.equal(soDon(100_000, moi), 600);
-  assert.equal(soDonHong(100_000, moi), 30);
-  assert.equal(soDon(50_000, moi), 300);
-  assert.equal(soDonHong(50_000, moi), 15);
-  assert.equal(phanTram(null, 600), null);
-  assert.equal(phanTram(5, 0), null);
+test('phí giao nhanh Grab: 3 km đầu một giá, sau đó tính theo km', () => {
+  assert.equal(phiGiaoNhanh(1), 16_691);
+  assert.equal(phiGiaoNhanh(3), 16_691);
+  assert.equal(phiGiaoNhanh(5), 27_491);
+  assert.equal(phiGiaoNhanh(0), null);
+});
+
+test('bán cả nước: kết quả không đổi theo dân quanh điểm', () => {
+  assert.deepEqual(uocTinhGiaoHang(1_000, 'my_pham', g), uocTinhGiaoHang(500_000, 'my_pham', g));
+  assert.ok(uocTinhGiaoHang(0, 'my_pham', g));
+});
+
+test('giao quanh shop: không mất phí sàn, đơn hỏng mất hai chuyến', () => {
+  const r = uocTinhGiaoHang(100_000, 'my_pham', { ...g, kieu: 'gan', phiKenh: null, aiTraShip: 'khach' });
+  assert.equal(r.phiKenh, 0);
+  gan(r.phiGiao, 4_000_000); // 100 đơn hỏng × 2 × 20.000
+  assert.deepEqual(soSanhTuyen('my_pham', { ...g, kieu: 'gan' }), []);
+});
+
+test('đổi kiểu bán giữ nguyên số của shop đang hiện', () => {
+  const hien = soCuaVung(50_000, { ...g, kieu: 'gan' });
+  const xa = doiKieu(50_000, { ...g, kieu: 'gan' }, 'ca_nuoc');
+  assert.deepEqual(soCuaVung(70_000, xa), hien);
+  assert.equal(xa.phiGiao, null);
+  assert.deepEqual(soCuaVung(70_000, doiKieu(70_000, xa, 'gan')), hien);
+  assert.equal(soCuaVung(0, doiKieu(0, { ...g, kieu: 'gan' }, 'ca_nuoc')).donGui, 1000); // vùng không có dân
+});
+
+test('đổi điểm thì bốn số đi theo dân số mới, sửa một số thì ba số kia giữ nguyên', () => {
+  const gg = { ...g, kieu: 'gan' };
+  const nua = soCuaVung(50_000, gg);
+  assert.deepEqual(nua, { donGui: 500, donTra: 50, tienBan: 90_000_000, tienNhap: 45_000_000 });
+  const moi = nhapSo(50_000, gg, 'donGui', 800);
+  assert.deepEqual(soCuaVung(50_000, moi), { ...nua, donGui: 800 });
+  assert.equal(soCuaVung(100_000, moi).donGui, 1600);
+  // Xóa trống một ô không làm mất các ô khác
+  assert.deepEqual(soCuaVung(50_000, nhapSo(50_000, gg, 'donTra', null)), { ...nua, donTra: null });
+});
+
+test('hai ví dụ trong tài liệu', () => {
+  const gan1 = uocTinhGiaoHang(100_000, 'my_pham', GIA_DINH_MAC_DINH);
+  gan(gan1.conLaiMoiDon, 93_330.9);
+  assert.equal(gan1.donHoaVon, 108);
+  const xa = uocTinhGiaoHang(100_000, 'my_pham', { ...GIA_DINH_MAC_DINH, kieu: 'ca_nuoc' });
+  gan(xa.conLaiMoiDon, 35_005);
+  assert.equal(xa.donHoaVon, 286);
 });
 
 test('phí giao shop tự nhập không làm đổi bảng so sánh theo giá GHTK', () => {
@@ -66,19 +103,19 @@ test('kênh riêng không mất phí sàn và 3.000 đồng/đơn', () => {
 });
 
 test('mỗi đơn đã lỗ thì không có điểm hòa vốn', () => {
-  const r = uocTinhGiaoHang(100_000, 'my_pham', { ...g, giaVon: 190_000 });
+  const r = uocTinhGiaoHang(100_000, 'my_pham', { ...g, tienNhap: 171_000_000 });
   assert.ok(r.conLaiMoiDon < 0);
   assert.equal(r.donHoaVon, null);
 });
 
 test('giao càng xa thì một đơn còn lại càng ít', () => {
-  const ds = soSanhTuyen('my_pham', { ...GIA_DINH_MAC_DINH, canNang: 1, aiTraShip: 'shop' });
+  const ds = soSanhTuyen('my_pham', { ...GIA_DINH_MAC_DINH, kieu: 'ca_nuoc', canNang: 1, aiTraShip: 'shop' });
   assert.deepEqual(ds.map((t) => t.tuyen), ['noi_tinh', 'noi_mien', 'lien_mien_gan', 'lien_mien_xa']);
   for (let i = 1; i < ds.length; i += 1) assert.ok(ds[i].conLai < ds[i - 1].conLai);
 });
 
 test('ô trống hoặc ngoài khoảng thì không tính', () => {
-  for (const sai of [{ giaTriDon: null }, { coDinh: -1 }, { tyLeHong: 101 }, { tyLeHong: null }, { tyLeDon: null }, { canNang: 0 }, { canNang: 20 }]) {
+  for (const sai of [{ tienBan: null }, { tienNhap: null }, { coDinh: -1 }, { donTra: 1000 }, { donTra: null }, { donGui: null }, { donGui: 0 }, { canNang: 0 }, { canNang: 20 }]) {
     assert.equal(uocTinhGiaoHang(100_000, 'my_pham', { ...g, ...sai }), null);
     assert.deepEqual(soSanhTuyen('my_pham', { ...g, ...sai }), []);
   }

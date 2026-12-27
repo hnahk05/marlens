@@ -670,9 +670,11 @@ Số trùng đo thành viên top 10, không đo số địa bàn giữ nguyên h
 
 #### Góc thương mại điện tử
 
-Với người bán online, MarLens hỗ trợ ba việc: chọn khu vực đặt kho hoặc điểm giao nhận (màn hình Phân tích), xem vùng giao được trong 5–15 phút (Vùng phục vụ), và thử tính số đơn hòa vốn theo kênh bán (**Ước tính bán online và giao hàng**). Ở công cụ cuối, người dùng chỉ nhập số họ biết sẵn: giá bán, tiền nhập hàng, số đơn gửi, số đơn bị trả lại và chi phí cố định. App tự tính % lãi, % giao hỏng, phần còn lại và số đơn hòa vốn; khi đổi điểm, số đơn được tính lại theo dân số vùng mới.
+Với người bán online, MarLens hỗ trợ ba việc: chọn khu vực đặt kho hoặc điểm giao nhận (màn hình Phân tích), xem vùng giao được trong 5–15 phút (Vùng phục vụ), và thử tính số đơn hòa vốn theo kênh bán (**Ước tính bán online và giao hàng**). Ở công cụ cuối, người dùng chỉ nhập số họ biết sẵn: số đơn đã gửi, số đơn bị trả lại, tổng tiền bán, tổng tiền nhập hàng và chi phí cố định trong một tháng. App tự tính các khoản phí, phần còn lại và số đơn hòa vốn.
 
-Phí giao lấy từ bảng giá GHTK áp dụng từ 18/12/2026, khác nhau theo tuyến và cân nặng. Phí sàn lấy theo ngành trong biểu phí 2026 của Shopee và TikTok Shop, qua trang tổng hợp. Khoảng 60% dân số cả nước mua sắm trực tuyến năm 2025 (Thời báo Tài chính Việt Nam). Số của shop điền sẵn chỉ là ví dụ. Vì chưa tìm được số liệu công khai theo xã/phường về đơn hàng hay hành vi mua online, các yếu tố này không được đưa vào điểm MPI. So sánh Shopee, TikTok Shop, kênh riêng và điểm bán, kèm đầy đủ nguồn: [MarLens trong thương mại điện tử](../analysis/thuong_mai_dien_tu.md).
+Công cụ có hai kiểu bán. **Giao quanh shop** dành cho khách ở gần, giao trong 5–15 phút; số đơn đổi theo dân trong vùng. **Bán cả nước** dành cho Shopee, TikTok Shop và web riêng; hàng gửi qua hãng vận chuyển nên kết quả không phụ thuộc vị trí trên bản đồ.
+
+Phí giao gần lấy từ bảng giá GrabExpress tại Đà Nẵng (08/07/2026), phí giao cả nước lấy từ bảng giá GHTK (18/12/2026), khác nhau theo tuyến và cân nặng. Phí sàn lấy theo ngành trong biểu phí 2026 của Shopee và TikTok Shop, qua trang tổng hợp. Khoảng 60% dân số cả nước mua sắm trực tuyến năm 2025 (Thời báo Tài chính Việt Nam). Số của shop điền sẵn chỉ là ví dụ. Vì chưa tìm được số liệu công khai theo xã/phường về đơn hàng hay hành vi mua online, các yếu tố này không được đưa vào điểm MPI. So sánh Shopee, TikTok Shop, kênh riêng và điểm bán, kèm đầy đủ nguồn: [MarLens trong thương mại điện tử](../analysis/thuong_mai_dien_tu.md).
 
 Các giả định của mô hình được phân tích thêm trong [câu hỏi phản biện và trả lời](phan-bien-mpi.md).
 
