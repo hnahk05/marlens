@@ -81,8 +81,8 @@ export default function GiaoHang({ danSo, phut, nganh, giaDinh: g, onChange }) {
     >
       <p style={{ marginTop: 0 }}>
         {tr(
-          `Bán cho khách trong ${phut} phút đi xe quanh điểm này thì lời hay lỗ?`,
-          `Would selling to customers within ${phut} minutes of this point make money?`,
+          `Nếu đặt shop ở điểm đã chọn, mỗi tháng lời hay lỗ? Chỉ tính khách ở gần, đi xe từ shop tới trong ${phut} phút.`,
+          `If your shop were at the chosen point, would it make money each month? Only nearby customers count, up to ${phut} minutes by road.`,
         )}
       </p>
       <Text strong>{tr('Kênh bán', 'Sales channel')}</Text>
