@@ -2,7 +2,7 @@ import { Alert, Button, Card, InputNumber, Segmented, Select, Typography } from 
 import { useLang } from '../../i18n/useLang';
 import { fmtNumber } from '../../utils/format';
 import {
-  GIA_DINH_MAC_DINH, PHI_GIAO_DICH, doiKieu, hoaHong, kenhDung, laSan, nguoiMuaOnline, nhapSo, phiGiaoMacDinh,
+  GIA_DINH_MAC_DINH, NHOM_CAN, PHI_GIAO_DICH, doiKieu, donNhe, hoaHong, kenhDung, laSan, nguoiMuaOnline, nhapSo, phiGiaoMacDinh,
   phiKenhMacDinh, soCuaVung, soSanhTuyen, uocTinhGiaoHang,
 } from '../../utils/giaoHang';
 
@@ -168,7 +168,10 @@ export default function GiaoHang({ danSo, phut, nganh, giaDinh: g, onChange }) {
                 aria-label={tr('Khách ở đâu nhiều nhất?', 'Where are most customers?')}
               />
             </label>
-            {o('canNang', tr('Cân nặng một đơn', 'Weight per order'), 'kg', { min: 0.1, max: 19.9, step: 0.5 })}
+            <span>{tr('Cứ 10 đơn gửi đi thì có mấy đơn:', 'Out of 10 orders, how many are:')}</span>
+            {o('donNhe', tr(`Nhẹ, tới ${pt(NHOM_CAN.nhe)} kg`, `Light, up to ${NHOM_CAN.nhe} kg`), tr('đơn', 'orders'), { value: donNhe(g), disabled: true })}
+            {o('donVua', tr(`Vừa, tới ${NHOM_CAN.vua} kg`, `Medium, up to ${NHOM_CAN.vua} kg`), tr('đơn', 'orders'), { precision: 0, max: 10 - (g.donNang ?? 0) })}
+            {o('donNang', tr(`Nặng, tới ${NHOM_CAN.nang} kg`, `Heavy, up to ${NHOM_CAN.nang} kg`), tr('đơn', 'orders'), { precision: 0, max: 10 - (g.donVua ?? 0) })}
           </>
         )}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>

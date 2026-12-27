@@ -105,6 +105,19 @@ Giao càng xa và càng nặng thì phí càng cao. Bảng giá [GHTK](https://g
 
 Trả hàng: 5.000 đồng mỗi đơn trong tỉnh, 50% phí chiều đi nếu khác tỉnh. Gửi từ tỉnh ngoài Hà Nội, TP.HCM có thể thêm 0,5–1 ngày, giao tới xã thêm 1 ngày. Đơn bán qua sàn đi theo đơn vị vận chuyển của sàn nên phí có thể khác.
 
+#### Đơn nặng nhẹ khác nhau
+
+Shop nhập cứ 10 đơn thì có mấy đơn vừa, mấy đơn nặng; phần còn lại là đơn nhẹ. App lấy phí trung bình của 10 đơn, mỗi nhóm tính theo mức nặng nhất nên phí có thể cao hơn thực tế một chút. Đơn trên 5 kg chưa có nhóm riêng, shop tự nhập phí giao trung bình. Các mốc cân nặng do nhóm chọn.
+
+Ví dụ gửi tới phường ở miền Bắc, miền Nam xa, đã gồm phụ phí xăng dầu:
+
+| Nhóm | Số đơn | Phí mỗi đơn |
+|---|---:|---:|
+| Nhẹ, tới 0,5 kg | 6 | 33.600 |
+| Vừa, tới 2 kg | 3 | 49.350 |
+| Nặng, tới 5 kg | 1 | 80.850 |
+| **Trung bình** | 10 | **43.050** |
+
 ### Cách tính
 
 ```text
@@ -126,7 +139,7 @@ Hai ví dụ dưới dùng chung: gửi 100 đơn, 5 đơn bị trả lại, ti�
 
 `0,95 × 100.000 − 5% × (16.691 + 16.691) ≈ 93.331 đồng`, cần **108 đơn** để hòa vốn.
 
-**Bán cả nước**, mỹ phẩm trên Shopee, khách chủ yếu ở miền Bắc, miền Nam xa, đơn 0,5 kg:
+**Bán cả nước**, mỹ phẩm trên Shopee, khách chủ yếu ở miền Bắc, miền Nam xa, tất cả là đơn nhẹ:
 
 `0,95 × (100.000 − 250.000 × 23% − 3.000) − 5% × (33.600 + 16.800) = 35.005 đồng`, cần **286 đơn** để hòa vốn. Nếu shop trả phí giao, mỗi đơn chỉ còn 3.085 đồng và cần 3.242 đơn.
 
@@ -138,7 +151,7 @@ Hai ví dụ dưới dùng chung: gửi 100 đơn, 5 đơn bị trả lại, ti�
 | 60% dân mua online | Mức cả nước 2025, chưa có số riêng cho từng xã/phường |
 | Phí giao | Bảng giá chính thức của GrabExpress (giao gần) và GHTK (cả nước) |
 | Phí sàn | Biểu phí 2026 theo ngành, lấy qua trang tổng hợp |
-| Số đơn, đơn trả lại, tiền bán, tiền nhập hàng, chi phí cố định, quãng đường, nơi khách ở, cân nặng, ai trả phí giao | **Ví dụ**, người dùng thay bằng số của mình |
+| Số đơn, đơn trả lại, tiền bán, tiền nhập hàng, chi phí cố định, quãng đường, nơi khách ở, số đơn nhẹ, vừa, nặng, ai trả phí giao | **Ví dụ**, người dùng thay bằng số của mình |
 
 ## Vì sao không đưa vào điểm MPI
 
