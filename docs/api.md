@@ -32,6 +32,8 @@ Người giữ: TV2. Đổi hợp đồng phải báo TV3, TV4 và sửa file n�
 | GET | `/api/thi-truong/tong-quan` | `ma_tinh` = 48 | Quy mô (`so_xa, dan_so, so_poi, so_cong_ty, km_duong`), `poi_theo_loai`, `cong_ty_theo_nhom`, `nhu_cau: [{nhom, tong_diem, tren_10k_dan, it_du_lieu}]`, `top_xa_poi` | Thị trường |
 | GET | `/api/thi-truong/phan-cum` | `ma_tinh` = 48, `k` = 5 (2–8) | Phân cụm K-means: `cum: [{id, kieu, so_xa, dan_so, trung_vi, z}]`, `xa: [{ma_xa, ten, cum, ...đặc trưng}]`, `silhouette`, `danh_gia: [{k, inertia, silhouette}]` | Thị trường |
 | GET | `/api/thi-truong/thieu-cung` | `nhom` (`mua_sam, an_uong, y_te, giao_duc, tai_chinh, thoi_trang, dien_tu, my_pham, nha_cua`), `ma_tinh`, `k` | `tong_diem, tren_10k_dan, it_du_lieu, muc_pho_bien, dem_muc`, `xa: [{ma_xa, ten, dan_so, cum, so_diem, ky_vong, tren_10k_dan, ty_le, khoang_trong, p, muc}]`, xếp theo `khoang_trong` giảm dần | Thị trường |
+| GET | `/api/vung-phuc-vu` | `lng`, `lat` (bắt buộc), `phut` = 10 (1–30), `nganh` = `my_pham`, `ma_tinh` = 48 | Vùng đi xe tới được trong `phut` phút: `vung` (GeoJSON MultiPolygon), `dien_tich_km2`, `dan_so_uoc_tinh`, `xa_phuong: [{ma, ten, dan_so, ty_le, dan_so_uoc_tinh}]`, `doi_thu: {so_luong, theo_loai}`, `diem_doi_thu` (GeoJSON), `poi_theo_loai`, `diem_xuat_phat`, `cach_duong_m`, `gia_dinh` | GĐ6 |
+| GET | `/api/doanh-nghiep` | `nhom` (mã nhóm công ty, cách nhau dấu phẩy; trống = tất cả), `ban_kinh_m` = 200 (50–2000), `toi_thieu` (3–100; trống = tự chọn), `ma_tinh` = 48 | `tong, theo_nhom, trong_cum, toi_thieu, theo_xa: [{ma, ten, dan_so, dien_tich_km2, so_cong_ty, tren_10k_dan, tren_km2}]`, `cum` (GeoJSON đường bao cụm, properties `hang, so_cong_ty, nhom_chinh, ty_le_nhom_chinh, theo_nhom, ma_xa, ten_xa, tam, dien_tich_km2`) | GĐ6 |
 
 Trọng số gửi lên `/api/mpi` phải ≥ 0
 
@@ -40,11 +42,24 @@ Trọng số gửi lên `/api/mpi` phải ≥ 0
 - Thiếu cung: `ky_vong` = dân số × trung vị (điểm trên dân) của các xã cùng cụm. `muc` = `thieu` khi thực tế < 80% kỳ vọng và kiểm định Poisson p ≤ 0,05; `du` khi > 125% và p ≤ 0,05; `it_du_lieu` khi kỳ vọng < 2; còn lại `can_bang`. Không so với cả thành phố vì OpenStreetMap ở vùng núi thiếu nhiều điểm (trung vị cả thành phố gần như bằng 0).
 - Kết quả được giữ trong bộ nhớ theo tỉnh; nạp lại dữ liệu thì khởi động lại backend. Tỉnh chưa có xã/phường trả 409. và tổng > 0, nếu không trả 422. Mã không tồn tại trả 404.
 
-## Trạng thái (cập nhật 15/12)
+## Trạng thái (cập nhật 27/12)
 
-Đủ 16 endpoint ở bảng trên, chạy với dữ liệu Đà Nẵng (94 xã/phường, 81.148 đoạn đường, 10.175 POI, 3.147 công ty) và có test trong `backend/tests/`. Máy mới tự có dữ liệu nhờ `schema.sql` → `seed.sql.gz` → `views.sql`, xem `backend/README.md`. Nạp lại ranh giới xã thì khởi động lại backend vì hình học xã được giữ trong bộ nhớ.
+Đủ 18 endpoint ở bảng trên, chạy với dữ liệu Đà Nẵng (94 xã/phường, 81.148 đoạn đường, 10.175 POI, 3.147 công ty) và có test trong `backend/tests/`. Máy mới tự có dữ liệu nhờ `schema.sql` → `seed.sql.gz` → `views.sql`, xem `backend/README.md`. Nạp lại ranh giới xã thì khởi động lại backend vì hình học xã được giữ trong bộ nhớ.
 
 Các ví dụ 1–4 phía dưới chụp từ bản Hà Nội, vẫn đúng về **cấu trúc**; số liệu và mã thay bằng Đà Nẵng khi gọi thật.
+
+Ghi chú cho GĐ6:
+
+- **MPI có 7 chỉ tiêu.** Thêm `suc_mua` (sức mua ước lượng, càng cao càng tốt) và `so_diem_tham_quan` (số POI loại `du_lich`, càng cao càng tốt), đọc từ VIEW `chi_tieu_xa`. `trong_so_da_chuan_hoa` của `POST /api/mpi` và `/api/compare` luôn có đủ 7 khóa; `trong_so` gửi lên vẫn được bỏ bớt khóa (khóa thiếu là 0). Công thức và trọng số mặc định: [mpi.md](mpi.md).
+- **Ngành thứ 7** `du_lich_luu_tru` (Du lịch – lưu trú): đối thủ là POI `luu_tru` (khách sạn, nhà nghỉ, homestay, căn hộ du lịch...).
+- `/api/compare`: xã/phường có thêm `suc_mua` (điểm) và `so_diem_tham_quan` (điểm) sau `khoang_cach_buu_cuc`; `so_doi_thu` vẫn ở cuối khi có `nganh`.
+- CSDL cũ cần chạy lại `backend/sql/schema.sql` (thêm cột `poi.sao`) rồi `backend/sql/views.sql` (hàm `la_ks_cao_cap`, cột mới của `chi_tieu_xa`). `run.bat` tự làm việc này mỗi lần khởi động. Chưa chạy thì `suc_mua`, `so_diem_tham_quan` là `null` và nằm trong `thieu_du_lieu`, không lỗi 500.
+- `/api/vung-phuc-vu`:
+  - Đồ thị dựng từ bảng `duong` (bỏ bậc thang), giữ trong bộ nhớ sau lần gọi đầu (~0,5 s); nạp lại đường thì khởi động lại backend. Tìm đường bằng Dijkstra có ngưỡng thời gian, tốc độ trung bình theo loại đường (`gia_dinh.toc_do_kmh`: cao tốc 70, quốc lộ 50, đường chính 40, cấp 2 35, cấp 3 30, chưa phân cấp 25, khu dân cư 20, nội bộ và ngõ 15, đường mòn 10–12 km/h). Không xét đường một chiều, đèn tín hiệu, giờ cao điểm.
+  - Điểm chọn được nối vào đỉnh đường gần nhất; xa đường hơn 500 m trả 422 (có lời giải thích trong `detail`). Ngành lạ trả 422, tỉnh không có 404, chưa nạp đường 409.
+  - `vung` = các đoạn đường tới được, nới thêm 200 m, cắt theo ranh giới thành phố. `dan_so_uoc_tinh` chia dân số mỗi xã theo tỷ lệ diện tích nằm trong vùng (`ty_le`), nên là ước tính. `doi_thu` đếm POI thuộc `loai_doi_thu` của ngành nằm trong `vung`; `poi_theo_loai` đếm mọi loại.
+- `/api/doanh-nghiep`: cụm tìm bằng `ST_ClusterDBSCAN` trên tọa độ mét (UTM 49N): một công ty thuộc cụm khi trong bán kính `ban_kinh_m` có ít nhất `toi_thieu` công ty. Bỏ trống `toi_thieu` thì lấy `max(4, round(tong / 250))`, vì ngưỡng cố định không hợp cả khi lọc tất cả (cụm nối nhau thành cả nội thành) lẫn khi lọc một nhóm vài trăm điểm (không có cụm). Đường bao = bao lồi các công ty của cụm nới 60 m. `cum` xếp theo `so_cong_ty` giảm dần; `theo_xa` chỉ gồm xã có công ty. Nhóm lạ trả 422 kèm danh sách nhóm hợp lệ.
+- `/api/pois` không có `bbox` trả toàn bộ ~10 nghìn điểm (~2 MB, nén còn ~0,4 MB); giao diện dùng cho bản đồ nhiệt POI.
 
 Ghi chú cho GĐ3:
 
