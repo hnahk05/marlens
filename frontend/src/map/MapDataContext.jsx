@@ -66,6 +66,8 @@ export function MapDataProvider({ children }) {
   const poiFcRef = useRef(null);
   const popupRef = useRef(null);
   const pendingProvinceRef = useRef(null); // mã tỉnh chọn lúc bản đồ chưa sẵn sàng
+  // Chế độ chọn điểm (màn Vùng phục vụ): bấm bản đồ chỉ gọi hàm này, không mở popup hay chọn xã
+  const pickerRef = useRef(null);
 
   // Điểm chia bậc màu của lớp dân số theo xã/phường
   const breaks = useMemo(() => (metric === 'none' || !wardFc
@@ -231,6 +233,12 @@ export function MapDataProvider({ children }) {
     showPopup([item.bbox[0], item.bbox[1]], [`<strong>${escapeHtml(item.ten)}</strong>`, ...dong.map(escapeHtml)].join('<br/>'));
   }, [map, closePopup, showPopup]);
 
+  // fn(lngLat) khi bấm bản đồ; null để tắt. Con trỏ chuột đổi thành dấu chữ thập khi đang chọn.
+  const setMapPicker = useCallback((fn) => {
+    pickerRef.current = fn;
+    if (map) map.getCanvas().style.cursor = fn ? 'crosshair' : '';
+  }, [map]);
+
   const setLayer = useCallback((key, value) => {
     // Bật lại lớp điểm POI: xóa số liệu cũ, chờ lần tải mới
     if (key === 'poi') setPoiInfo({ count: 0, hint: value ? ['Đang tải điểm POI...', 'Loading POIs...'] : '' });
@@ -256,6 +264,7 @@ export function MapDataProvider({ children }) {
     };
 
     const onProvinceClick = (e) => {
+      if (pickerRef.current) return;
       if (under(e, [IDS.wards.fill, ...ABOVE_AREAS])) return;
       const f = e.features?.[0];
       if (!f) return;
@@ -263,6 +272,7 @@ export function MapDataProvider({ children }) {
       selectProvince(f.properties.ma_tinh);
     };
     const onWardClick = (e) => {
+      if (pickerRef.current) return;
       if (under(e, ABOVE_AREAS)) return;
       const f = e.features?.[0];
       if (!f) return;
@@ -276,6 +286,7 @@ export function MapDataProvider({ children }) {
       p.nguon && `<span style="color:#64748b;font-size:12px">${en ? 'Source' : 'Nguồn'}: ${escapeHtml(p.nguon)}</span>`,
     ].filter(Boolean).map((x) => `<br/>${x}`).join('');
     const onCompanyClick = (e) => {
+      if (pickerRef.current) return;
       const p = e.features?.[0]?.properties;
       if (!p) return;
       const en = langRef.current === 'en';
@@ -283,6 +294,7 @@ export function MapDataProvider({ children }) {
       showPopup(e.lngLat, `<strong>${escapeHtml(p.ten)}</strong><br/>${en ? 'Sector' : 'Nhóm ngành'}: ${kind[en ? 1 : 0]}${extraHtml(p, en)}`);
     };
     const onClusterClick = (e) => {
+      if (pickerRef.current) return;
       const f = e.features?.[0];
       if (!f) return;
       map.getSource(COMPANIES.source).getClusterExpansionZoom(f.properties.cluster_id, (err, zoom) => {
@@ -290,6 +302,7 @@ export function MapDataProvider({ children }) {
       });
     };
     const onRoadClick = (e) => {
+      if (pickerRef.current) return;
       if (under(e, [IDS.pois.circle, COMPANIES.cluster, COMPANIES.point])) return;
       const p = e.features?.[0]?.properties;
       if (!p) return;
@@ -300,6 +313,7 @@ export function MapDataProvider({ children }) {
         + extraHtml({ nguon: `OpenStreetMap (highway=${p.loai})` }, en));
     };
     const onPoiClick = (e) => {
+      if (pickerRef.current) return;
       if (under(e, [COMPANIES.cluster, COMPANIES.point])) return;
       const f = e.features?.[0];
       if (!f) return;
@@ -310,21 +324,25 @@ export function MapDataProvider({ children }) {
     };
 
     const onProvinceMove = (e) => {
+      if (pickerRef.current) return;
       if (under(e, [IDS.wards.fill, ...ABOVE_AREAS])) { setHover(map, 'provinces', null); return; }
       map.getCanvas().style.cursor = 'pointer';
       const p = e.features?.[0]?.properties;
       if (p) setHover(map, 'provinces', p.ma_tinh);
     };
     const onWardMove = (e) => {
+      if (pickerRef.current) return;
       if (under(e, ABOVE_AREAS)) { setHover(map, 'wards', null); return; }
       map.getCanvas().style.cursor = 'pointer';
       const p = e.features?.[0]?.properties;
       if (p) setHover(map, 'wards', p.ma_xa);
     };
-    const onPoiMove = () => { map.getCanvas().style.cursor = 'pointer'; };
-    const onProvinceLeave = () => { map.getCanvas().style.cursor = ''; setHover(map, 'provinces', null); };
-    const onWardLeave = () => { map.getCanvas().style.cursor = ''; setHover(map, 'wards', null); };
-    const onPoiLeave = () => { map.getCanvas().style.cursor = ''; };
+    const idleCursor = () => (pickerRef.current ? 'crosshair' : '');
+    const onPoiMove = () => { map.getCanvas().style.cursor = pickerRef.current ? 'crosshair' : 'pointer'; };
+    const onProvinceLeave = () => { map.getCanvas().style.cursor = idleCursor(); setHover(map, 'provinces', null); };
+    const onWardLeave = () => { map.getCanvas().style.cursor = idleCursor(); setHover(map, 'wards', null); };
+    const onPoiLeave = () => { map.getCanvas().style.cursor = idleCursor(); };
+    const onPick = (e) => { pickerRef.current?.(e.lngLat); };
 
     // Đổi kiểu bản đồ (WeStyleSelector) xóa lớp tự thêm -> dựng lại đầy đủ
     const restore = () => {
@@ -343,6 +361,7 @@ export function MapDataProvider({ children }) {
     };
     const pointer = [COMPANIES.cluster, COMPANIES.point, ...ROADS.layers];
 
+    map.on('click', onPick);
     map.on('click', IDS.provinces.fill, onProvinceClick);
     map.on('click', IDS.wards.fill, onWardClick);
     map.on('click', IDS.pois.circle, onPoiClick);
@@ -359,6 +378,7 @@ export function MapDataProvider({ children }) {
     map.on('style.load', restore);
 
     return () => {
+      map.off('click', onPick);
       map.off('click', IDS.provinces.fill, onProvinceClick);
       map.off('click', IDS.wards.fill, onWardClick);
       map.off('click', IDS.pois.circle, onPoiClick);
@@ -511,7 +531,7 @@ export function MapDataProvider({ children }) {
     map, wardFc, wardOptions, selected, stats, statsLoading,
     error, layers, setLayer, metric, setMetric, poiTypes, setPoiTypes: setPoiTypesState,
     poiInfo, legend, cityStats, roadGroups, setRoadGroups, companyGroups, setCompanyGroups, companyMsg,
-    holdFill, focusArea, focusPlace, focusWard, highlightWards, clearSelection,
+    holdFill, focusArea, focusPlace, focusWard, highlightWards, clearSelection, setMapPicker,
   };
   return <MapDataCtx.Provider value={value}>{children}</MapDataCtx.Provider>;
 }

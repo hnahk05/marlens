@@ -2,7 +2,7 @@ import { Grid, Menu } from 'antd';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   EnvironmentOutlined, SearchOutlined, BarChartOutlined,
-  DatabaseOutlined, ShopOutlined,
+  DatabaseOutlined, ShopOutlined, AimOutlined,
 } from '@ant-design/icons';
 import MapView from '../map/MapView';
 import Legend from '../components/Legend';
@@ -16,12 +16,13 @@ const menu = (tr) => [
   { key: '/tim-kiem', icon: <SearchOutlined />, label: tr('Tìm kiếm & Lọc', 'Search & Filter') },
   { key: '/phan-tich', icon: <BarChartOutlined />, label: tr('Phân tích & So sánh', 'Analysis & Compare') },
   { key: '/thi-truong', icon: <ShopOutlined />, label: tr('Thị trường & Nhu cầu', 'Market & Needs') },
+  { key: '/vung-phuc-vu', icon: <AimOutlined />, label: tr('Vùng phục vụ', 'Service area') },
   { key: '/nguon-du-lieu', icon: <DatabaseOutlined />, label: tr('Nguồn dữ liệu', 'Data sources') },
 ];
 
 const NAV_W = 236;
 const PANEL_W = 360;
-// Phân tích & So sánh, Thị trường & Nhu cầu có bảng, biểu đồ nên cần khung rộng hơn.
+// Phân tích & So sánh, Thị trường & Nhu cầu, Vùng phục vụ có bảng, biểu đồ nên cần khung rộng hơn.
 const PANEL_W_WIDE = 440;
 const TAB_H = 56;
 
@@ -34,7 +35,7 @@ export default function AppLayout() {
   const items = menu(tr);
   const selected = items.find((i) => pathname.startsWith(i.key))?.key;
   const selectedKeys = selected ? [selected] : [];
-  const panelW = ['/phan-tich', '/thi-truong'].some((p) => pathname.startsWith(p)) ? PANEL_W_WIDE : PANEL_W;
+  const panelW = ['/phan-tich', '/thi-truong', '/vung-phuc-vu'].some((p) => pathname.startsWith(p)) ? PANEL_W_WIDE : PANEL_W;
 
   return (
     <div style={{ position: 'relative', height: '100%', overflow: 'hidden' }}>

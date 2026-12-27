@@ -17,6 +17,24 @@ async function request(path, options) {
   return res.json();
 }
 
+// Như request nhưng lỗi kèm lời giải thích của backend (trường detail), để hiện cho người dùng
+async function requestDetail(path) {
+  const res = await fetch(`${BASE}${path}`);
+  if (!res.ok) {
+    let detail = '';
+    try {
+      const body = await res.json();
+      detail = typeof body.detail === 'string' ? body.detail : '';
+    } catch {
+      /* không có JSON */
+    }
+    const err = new Error(detail || `API ${res.status}: ${path}`);
+    err.detail = detail;
+    throw err;
+  }
+  return res.json();
+}
+
 async function mockJson(file) {
   const res = await fetch(`/mock/${file}`);
   if (!res.ok) throw new Error(`Thiếu file giả public/mock/${file}`);
@@ -152,6 +170,10 @@ export const api = {
   thiTruongTongQuan: () => request(`/thi-truong/tong-quan?ma_tinh=${CITY}`),
   thiTruongPhanCum: (k = 5) => request(`/thi-truong/phan-cum?ma_tinh=${CITY}&k=${k}`),
   thiTruongThieuCung: (nhom, k = 5) => request(`/thi-truong/thieu-cung?ma_tinh=${CITY}&nhom=${nhom}&k=${k}`),
+  // Vùng đi xe tới được trong `phut` phút quanh một điểm (backend/app/routers/vung_phuc_vu.py)
+  vungPhucVu: ({ lng, lat, phut, nganh }) => requestDetail(
+    `/vung-phuc-vu?lng=${lng}&lat=${lat}&phut=${phut}&nganh=${encodeURIComponent(nganh)}&ma_tinh=${CITY}`,
+  ),
   mpi: (body) => request('/mpi', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
