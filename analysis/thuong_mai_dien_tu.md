@@ -42,28 +42,79 @@ Lợi thế và "hợp với" là nhận định của nhóm, dựa trên thị 
 2. **Biết giao nhanh được tới đâu:** màn hình Vùng phục vụ vẽ vùng đi xe 5, 10, 15 phút và ước tính số dân trong vùng.
 3. **Ước tính có đủ đơn để hòa vốn không:** công cụ **Ước tính bán online và giao hàng**, cùng màn hình.
 
-### Cách tính của công cụ
+### Người dùng nhập gì
+
+| Người dùng nhập | App tự tính |
+|---|---|
+| Giá bán và tiền nhập hàng một đơn | % lãi trước các phí |
+| Số đơn gửi mỗi tháng | Số đơn trên 100 người mua online trong vùng; khi đổi điểm, app giữ tỷ lệ này và tính lại số đơn theo dân số nơi mới |
+| Trong đó bao nhiêu đơn bị trả lại | % giao hỏng |
+| Mặt bằng, nhân viên mỗi tháng | Số đơn hòa vốn |
+
+Phí kênh bán và phí giao có sẵn theo bảng giá. Shop có mức cố định hoặc trung bình của mình thì nhập đè lên.
+
+### Phí sàn theo ngành
+
+Mức cho shop thường (không thuộc Mall), xem ngày 27/12/2026. App dùng số in đậm, trong ngoặc là khoảng của ngành.
+
+| Ngành | Shopee | TikTok Shop |
+|---|---|---|
+| Làm đẹp, mỹ phẩm | **17%** | **15,5%** (9,5–16%) |
+| Thời trang | **15,5%** (14,5–16,5%) | **15%** (13–15,5%) |
+| Nhà cửa | **13%** (10–16%) | **14,5%** (8,5–15%) |
+| Bách hóa, thực phẩm | **12,5%** (10–15%) | **12,5%** (8,5–13,5%) |
+| Điện tử, phụ kiện | **13%** (11–15%) | **13,5%** (2–14%) |
+| Ăn uống (đồ đóng gói) | **12,5%** (10–15%) | **12,5%** (8,5–13,5%) |
+
+Cả hai sàn thu thêm **6% phí giao dịch** và **3.000 đồng** mỗi đơn giao thành công.
+
+- **Shopee:** phí cố định từ 23/05/2026, theo bảng tổng hợp của [GHN](https://ghn.vn/blogs/tip-ban-hang/tong-hop-cac-loai-phi-ban-hang-tren-shopee-moi-nhat), đối chiếu với [Nhanh.vn](https://nhanh.vn/ban-hang-tren-shopee-mat-phi-bao-nhieu-cach-kiem-tra-phi-ra-sao-n118579.html). Nhóm không mở được trang gốc của Shopee. Khi nguồn chỉ cho một khoảng, app lấy **mức giữa**; đây là lựa chọn của nhóm.
+- **TikTok Shop:** mức phổ biến nhất của ngành trong biểu phí từ 03/07/2026, theo bản chép của [dinhdai.tech](https://dinhdai.tech/calculator/bieu-phi-tiktok-shop) từ tệp trên [trang chính thức](https://seller-vn.tiktok.com/university/essay?knowledge_id=3396736626312961&lang=vi-VN). Nhóm chưa đối chiếu từng dòng với tệp gốc.
+- Điện thoại nguyên chiếc trên Shopee chỉ 2%. Phí của ứng dụng giao đồ ăn khác hẳn và chưa có trong công cụ.
+- Chưa gồm quảng cáo, voucher và thuế, nên thấp hơn mức 25–32% nêu ở trên.
+
+### Phí giao hàng theo tuyến
+
+Giao càng xa và càng nặng thì phí càng cao. Bảng giá [GHTK](https://ghtk.vn/dich-vu-giao-hang/undefined/bang-gia-dich-vu-ghtk/) Express áp dụng từ 18/12/2026, gửi từ Đà Nẵng, đã gồm VAT, chưa gồm phụ phí xăng dầu 5% (app tự cộng):
+
+| Tuyến | Tới phường | Tới xã | Giá trên cho | Mỗi 0,5 kg tiếp theo | Thời gian giao |
+|---|---:|---:|---|---:|---|
+| Trong Đà Nẵng | 30.000 | 30.000 | 3 kg đầu | 2.500 | 1–3 ngày |
+| Các tỉnh miền Trung | 30.000 | 35.000 | 0,5 kg đầu | 2.500 | 2–4 ngày |
+| Miền Bắc, miền Nam gần (trước Hà Nội, trước TP.HCM) | 30.000 | 37.000 | 0,5 kg đầu | 5.000 | 4–6 ngày |
+| Miền Bắc, miền Nam xa (các tỉnh còn lại) | 32.000 | 40.000 | 0,5 kg đầu | 5.000 | 4–6 ngày |
+
+Trả hàng: 5.000 đồng mỗi đơn trong tỉnh, 50% phí chiều đi nếu khác tỉnh. Gửi từ tỉnh ngoài Hà Nội, TP.HCM có thể thêm 0,5–1 ngày, giao tới xã thêm 1 ngày. Đơn bán qua sàn đi theo đơn vị vận chuyển của sàn nên phí có thể khác.
+
+### Cách tính
 
 ```text
-số đơn            = dân trong vùng × % mua online × % mua của shop × đơn mỗi khách
-doanh thu         = số đơn × (1 − % giao không thành công) × giá trị đơn
-còn lại mỗi đơn   = (1 − % giao không thành công) × giá trị đơn × (% lãi − % phí kênh) − phí giao
-còn lại mỗi tháng = số đơn × còn lại mỗi đơn − chi phí cố định
-đơn hòa vốn       = chi phí cố định / còn lại mỗi đơn
+đơn giao được     = số đơn gửi × (1 − % giao hỏng)
+phí kênh          = đơn giao được × (giá bán × % phí kênh + 3.000 đồng nếu bán qua sàn)
+phí giao shop chịu
+  khách trả phí   = đơn hỏng × (phí giao + phí trả hàng)
+  shop trả phí    = số đơn gửi × phí giao + đơn hỏng × phí trả hàng
+còn lại mỗi tháng = đơn giao được × (giá bán − giá vốn) − phí kênh − phí giao shop chịu − chi phí cố định
+đơn hòa vốn       = chi phí cố định / phần còn lại trung bình của một đơn gửi
 ```
 
-Đơn giao không thành công vẫn mất phí giao, không có doanh thu và phí kênh; giả định hàng nhận lại bán tiếp được.
+Đơn giao hỏng không có doanh thu và phí sàn; giả định hàng nhận lại bán tiếp được.
 
-Ví dụ với bộ số mặc định, bán qua sàn: mỗi đơn 250.000 đồng, lãi 40%, phí kênh 25%, phí giao 20.000 đồng, 5% giao không thành công. Còn lại mỗi đơn là `0,95 × 250.000 × 15% − 20.000 = 15.625` đồng. Với chi phí cố định 10 triệu đồng mỗi tháng, cần **640 đơn** để hòa vốn.
+Ví dụ mỹ phẩm bán trên Shopee: giá bán 250.000, giá vốn 150.000 đồng, 5% giao hỏng, khách trả phí giao. Mỗi đơn gửi còn lại trung bình:
 
-### Số nào là dữ liệu, số nào là giả định
+`0,95 × (100.000 − 250.000 × 23% − 3.000) − 5% × (31.500 + 5.000) = 35.700 đồng`
+
+Với chi phí cố định 10 triệu đồng mỗi tháng, cần **281 đơn** để hòa vốn. Nếu shop trả phí giao, mỗi đơn chỉ còn 5.775 đồng và cần 1.732 đơn.
+
+### Số nào là dữ liệu, số nào là ví dụ
 
 | Số | Loại |
 |---|---|
 | Dân trong vùng | Ước tính từ dân số xã/phường và mạng đường |
 | 60% dân mua online | Mức cả nước 2025, chưa có số riêng cho từng xã/phường |
-| Phí sàn 25% | Mức chung theo báo chí, đổi theo ngành hàng |
-| Tỷ lệ mua của shop, giá trị đơn, lãi, phí giao, tỷ lệ hoàn, chi phí cố định | **Ví dụ để minh họa**, người dùng phải thay bằng số của mình |
+| Phí giao | Bảng giá chính thức của GHTK |
+| Phí sàn | Biểu phí 2026 theo ngành, lấy qua trang tổng hợp |
+| Giá bán, giá vốn, số đơn, đơn trả lại, chi phí cố định, cân nặng, ai trả phí giao | **Ví dụ**, người dùng thay bằng số của mình |
 
 ## Vì sao không đưa vào điểm MPI
 
