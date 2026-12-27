@@ -1,5 +1,7 @@
 # Độ nhạy của MPI — Giai đoạn 3
 
+> **Bản cũ (Hà Nội, 5 chỉ tiêu, 6 ngành).** Giữ để đối chiếu với báo cáo các giai đoạn trước. Số liệu hiện tại: [đánh giá MPI Đà Nẵng](danh_gia_mpi_da_nang.md).
+
 **Kịch bản:** Shop mỹ phẩm online khảo sát nơi mở điểm giao nhận ở Hà Nội (`01`). So sánh ba bộ trọng số trên cùng một tập địa bàn, không đổi chỉ tiêu hoặc dữ liệu giữa các lần tính. Thứ tự trọng số: **dân số / mật độ / điểm bán / bưu cục / đối thủ**.
 
 **Cách đọc:** Top 10 gồm tối đa 10 địa bàn có MPI, sắp theo hạng; dùng mã xã để chọn đủ 10 nếu đồng hạng ở ranh giới. Số trùng là số mã xuất hiện trong cả hai nhóm, không yêu cầu giữ nguyên vị trí. `—` nghĩa là không có đủ kết quả để so sánh, khác với `0` vùng trùng.

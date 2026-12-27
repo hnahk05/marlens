@@ -77,18 +77,35 @@ def test_la_ks_cao_cap(conn, loai, ten, sao, ket_qua):
 
 def test_suc_mua_bang_cong_thuc_va_khop_bang_poi(conn):
     rows = conn.execute("""
-        SELECT ma_xa, so_ngan_hang, so_ks_cao_cap, so_tttm, suc_mua, so_diem_tham_quan FROM chi_tieu_xa
+        SELECT ma_xa, so_ngan_hang, so_ks_cao_cap, so_tttm, suc_mua FROM chi_tieu_xa
     """).fetchall()
     assert len(rows) == 94
-    for _, nh, ks, tttm, suc_mua, _tq in rows:
+    for _, nh, ks, tttm, suc_mua in rows:
         assert suc_mua == nh + 3 * ks + 5 * tttm
     tong = conn.execute("""
         SELECT count(*) FILTER (WHERE loai = 'ngan_hang'), count(*) FILTER (WHERE la_ks_cao_cap(loai, ten, sao)),
-               count(*) FILTER (WHERE loai = 'tttm'), count(*) FILTER (WHERE loai = 'du_lich')
+               count(*) FILTER (WHERE loai = 'tttm')
         FROM poi
     """).fetchone()
-    assert tuple(sum(r[i] for r in rows) for i in (1, 2, 3, 5)) == tong
+    assert tuple(sum(r[i] for r in rows) for i in (1, 2, 3)) == tong
     assert tong[1] > 30  # có khách sạn cao cấp được nhận ra (resort ven biển, thương hiệu quốc tế)
+
+
+def test_diem_tham_quan_gop_cac_diem_cung_mot_noi(conn):
+    """Các điểm sát nhau (từng ngôi tháp Mỹ Sơn) tính là một nơi, không làm Thu Bồn đứng đầu thành phố."""
+    rows = conn.execute("""
+        SELECT x.ten, c.so_diem_tham_quan,
+               (SELECT count(*) FROM poi p WHERE p.ma_xa = x.ma_xa AND p.loai = 'du_lich')
+        FROM chi_tieu_xa c JOIN xa_phuong x USING (ma_xa)
+    """).fetchall()
+    assert len(rows) == 94
+    for _, so_noi, so_poi in rows:
+        assert so_noi <= so_poi
+        assert (so_noi == 0) == (so_poi == 0)
+    noi = {ten: so_noi for ten, so_noi, _ in rows}
+    assert {ten: n for ten, _, n in rows}["Thu Bồn"] > 80 and noi["Thu Bồn"] < 25
+    assert noi["Hội An"] > 30  # phố cổ có nhiều nơi khác nhau, không bị gộp thành một
+    assert noi["Sơn Trà"] > noi["Thu Bồn"] and noi["Hội An"] > noi["Thu Bồn"]
 
 
 def test_mpi_my_pham_dung_suc_mua(poi_client, conn):

@@ -628,36 +628,47 @@ Tồn tại chưa sửa (thấp, không ảnh hưởng kịch bản demo): chưa
 
 ### 7.1 Hỗ trợ quyết định *(TV4 viết)*
 
-MarLens dùng MPI để giúp người dùng thu hẹp danh sách xã/phường cần khảo sát tại Hà Nội. Người dùng chọn một trong sáu ngành, xem và điều chỉnh năm trọng số mặc định, sau đó bấm **Tính**. Hệ thống chuẩn hóa trọng số về tổng 1 và trả điểm MPI từ 0 đến 100, xếp hạng cùng GeoJSON để tô trên bản đồ. Bảng và lớp MPI dùng cùng một phản hồi. Mở chi tiết dòng để xem đóng góp của từng chỉ tiêu theo công thức `100 × trọng số chuẩn hóa × điểm thành phần`; bấm dòng để định vị địa bàn. Khi thiếu chỉ tiêu có trọng số dương, hệ thống nêu tên chỉ tiêu thiếu, không xếp hạng và tô xám địa bàn đó.
+> **Cập nhật 27/12/2026 (GĐ6):** mục này dùng dữ liệu Đà Nẵng, 7 chỉ tiêu, 7 ngành. Các chương khác vẫn ghi kết quả GĐ5 tại Hà Nội (5 chỉ tiêu, 6 ngành). Kết quả MPI Hà Nội và phần TV5 kiểm tra ngày 14/12 xem ở [đánh giá MPI GĐ5](../analysis/danh_gia_mpi_gd5.md) và [biên bản kiểm thử GĐ5](bien-ban-kiem-thu-gd5.md).
 
-Với dữ liệu dân cư và 6.998 điểm POI đã nạp, API tính được MPI cho 126/126 xã/phường ở cả hai kịch bản thử nghiệm. Ở kịch bản **Mỹ phẩm**, Bạch Mai đứng đầu (80,33), tiếp theo là Hoàn Kiếm (78,44) và Tương Mai (77,61). Với **Ăn uống**, Bạch Mai vẫn đứng đầu (75,96), Tương Mai lên thứ hai, Văn Miếu – Quốc Tử Giám lên thứ ba và Hoàn Kiếm xuống thứ năm. Hai ngành có cùng năm địa bàn dẫn đầu nhưng thứ tự khác nhau: ngành Ăn uống bỏ tiêu chí bưu cục, tăng vai trò mật độ, điểm bán và cạnh tranh, đồng thời sử dụng nhóm đối thủ khác. Xem [kịch bản demo GĐ4](../analysis/kich_ban.md) để đối chiếu từng điểm đóng góp và [báo cáo độ nhạy](../analysis/do_nhay.md) để xem tác động của việc thay trọng số trong cùng một ngành.
+MarLens dùng MPI để giúp người dùng thu hẹp danh sách xã/phường cần khảo sát tại Đà Nẵng. Người dùng chọn một trong bảy ngành, xem và điều chỉnh trọng số mặc định của bảy chỉ tiêu, sau đó bấm **Tính**. Hệ thống chuẩn hóa trọng số về tổng 1 và trả điểm MPI từ 0 đến 100, xếp hạng cùng GeoJSON để tô trên bản đồ. Bảng và lớp MPI dùng cùng một phản hồi. Mở chi tiết dòng để xem đóng góp của từng chỉ tiêu theo công thức `100 × trọng số chuẩn hóa × điểm thành phần`; bấm dòng để định vị địa bàn. Khi thiếu chỉ tiêu có trọng số dương, hệ thống nêu tên chỉ tiêu thiếu, không xếp hạng và tô xám địa bàn đó.
 
-MPI là chỉ số ưu tiên khảo sát, không phải dự báo doanh thu. Dữ liệu POI OpenStreetMap có độ phủ không đồng đều, và khoảng cách trong mô hình không phải thời gian di chuyển theo đường. Người dùng cần kiểm tra thực địa, chi phí và nhu cầu trước khi quyết định vị trí.
+Với dữ liệu dân cư và 10.175 điểm POI đã nạp, API tính được MPI cho 93/94 xã/phường ở cả bảy ngành; đặc khu Hoàng Sa không xếp hạng. Ở ngành **Mỹ phẩm**, Thanh Khê đứng đầu (80,28) nhờ dân số và mật độ cao nhất thành phố, tiếp theo là Hải Châu (77,37) với sức mua ước lượng cao nhất và An Hải (61,88). Với **Ăn uống**, năm phường dẫn đầu và thứ tự giữ nguyên, nhưng Hải Châu chỉ còn hơn An Hải 0,58 điểm vì đã có 499 điểm ăn uống được ghi nhận. Ngành **Du lịch – lưu trú** khác hẳn: Sơn Trà đứng đầu (75,67), tiếp theo là Hải Vân (69,69) và Bà Nà (57,61), do điểm tham quan chiếm 45% trọng số.
 
-#### Kết quả MPI thật trên 6 ngành (GĐ5)
+MPI là chỉ số ưu tiên khảo sát, không phải dự báo doanh thu. Người dùng cần kiểm tra thực địa, chi phí và nhu cầu trước khi quyết định vị trí.
+
+#### Kết quả MPI trên 7 ngành (trọng số mặc định)
 
 | Ngành | Địa bàn hạng 1 | MPI |
 |---|---|---:|
-| Làm đẹp – mỹ phẩm | Bạch Mai (`00292`) | 80,33 |
-| Nhà cửa – Đời sống | Hoàn Kiếm (`00070`) | 85,75 |
-| Thời trang | Bạch Mai (`00292`) | 78,23 |
-| Bách hóa – Thực phẩm | Văn Miếu – Quốc Tử Giám (`00226`) | 77,65 |
-| Điện thoại – Điện tử | Hoàn Kiếm (`00070`) | 77,62 |
-| Ăn uống | Bạch Mai (`00292`) | 75,96 |
+| Làm đẹp – mỹ phẩm | Thanh Khê (`20209`) | 80,28 |
+| Nhà cửa – Đời sống | Hải Châu (`20242`) | 77,20 |
+| Thời trang | Thanh Khê (`20209`) | 77,34 |
+| Bách hóa – Thực phẩm | Thanh Khê (`20209`) | 93,43 |
+| Điện thoại – Điện tử | Hải Châu (`20242`) | 71,98 |
+| Ăn uống | Thanh Khê (`20209`) | 62,95 |
+| Du lịch – lưu trú | Sơn Trà (`20263`) | 75,67 |
 
-**Kiểm tra của TV5 (14/12):** gọi lại `POST /api/mpi` cho cả 6 ngành và 3 bộ trọng số độ nhạy trên bản `develop` GĐ5 — hạng 1, điểm, top 5 và số trùng top 10 khớp đúng các bảng trong mục này.
+Không so điểm tuyệt đối giữa hai ngành vì trọng số và nhóm đối thủ khác nhau. Top 5 từng ngành: [đánh giá MPI Đà Nẵng](../analysis/danh_gia_mpi_da_nang.md).
 
-#### Đối chiếu số liệu GĐ5
+#### Độ nhạy trọng số trong ngành Mỹ phẩm
 
-Đã chạy lại API của app trên seed demo: cả 6 ngành đều có **126/126 xã/phường có điểm**; điểm và hạng trong bảng khớp GeoJSON theo mã xã. Top 5 Mỹ phẩm và Ăn uống giữ nguyên so với biên bản demo GĐ4. Chi tiết điểm và môi trường chạy: [Đánh giá MPI GĐ5](../analysis/danh_gia_mpi_gd5.md).
-
-| Kịch bản trong ngành Mỹ phẩm | Trọng số (%) — dân số / mật độ / điểm bán / bưu cục / đối thủ | Trùng top 10 mặc định | Khác biệt đáng chú ý |
+| Kịch bản | Trọng số — dân số / mật độ / điểm bán / bưu cục / đối thủ / sức mua / tham quan | Trùng top 10 mặc định | Khác biệt đáng chú ý |
 |---|---|---:|---|
-| Mặc định | 25 / 25 / 15 / 20 / 15 | 10/10 | Bạch Mai hạng 1 (80,33) |
-| Ưu tiên dân cư | 40 / 35 / 10 / 10 / 5 | 10/10 | Hoàn Kiếm lên hạng 1 (78,63); không đổi thành viên top 10 |
-| Ưu tiên bưu cục | 15 / 15 / 10 / 50 / 10 | 9/10 | Bạch Mai hạng 1 (86,92); Ngọc Hà vào thay Giảng Võ |
+| Mặc định | 20 / 20 / 15 / 20 / 10 / 15 / 0 | 10/10 | Thanh Khê hạng 1 (80,28) |
+| Ưu tiên dân cư | 35 / 30 / 10 / 10 / 5 / 10 / 0 | 9/10 | Thanh Khê hạng 1 (86,93); Hoà Xuân vào thay Hội An Tây |
+| Ưu tiên bưu cục | 10 / 10 / 10 / 50 / 10 / 10 / 0 | 10/10 | Hải Châu lên hạng 1 (87,09) |
+| Ưu tiên sức mua | 10 / 10 / 15 / 15 / 10 / 40 / 0 | 8/10 | Hải Châu lên hạng 1 (84,07); Hội An, Hội An Đông vào thay An Khê, Hoà Khánh |
 
-Số trùng đo thành viên top 10, không đo số địa bàn giữ nguyên hạng. Kết quả chỉ mô tả ba cấu hình đã thử. [Câu hỏi phản biện và trả lời](phan-bien-mpi.md) phân tích các giả định và giới hạn của mô hình.
+Số trùng đo thành viên top 10, không đo số địa bàn giữ nguyên hạng. Trong các cấu hình đã thử, Thanh Khê và Hải Châu luôn ở hai hạng đầu nhưng có thể đổi chỗ, nên cần khảo sát cả hai.
+
+#### Giới hạn
+
+- **Thiếu dữ liệu đối thủ:** chỉ 5/93 khu vực có ghi nhận cửa hàng mỹ phẩm, nhà cửa 9/93, ăn uống 51/93. Thanh Khê và Hải Châu chưa ghi nhận đối thủ mỹ phẩm nào nhưng vẫn nhận trọn 10 điểm của chỉ tiêu này. App hiện cảnh báo "chưa ghi nhận đối thủ" thay vì coi đó là điểm mạnh.
+- **Điểm tham quan:** các điểm nối nhau dưới 50 m tính là một nơi, để từng ngôi tháp Mỹ Sơn không bị đếm riêng. Mô hình chưa phân biệt nơi nổi tiếng với điểm ngắm cảnh nhỏ; thứ hạng của Hải Vân chủ yếu dựa vào loại thứ hai.
+- **Sức mua** là ước lượng gián tiếp từ ngân hàng/ATM, khách sạn 4–5 sao và trung tâm thương mại; hệ số do nhóm chọn. 66/94 xã/phường có giá trị 0.
+- Khoảng cách bưu cục là khoảng cách địa lý, không phải thời gian di chuyển theo đường.
+
+Các giả định của mô hình được phân tích thêm trong [câu hỏi phản biện và trả lời](phan-bien-mpi.md).
 
 ### 7.2 Đánh giá theo mục tiêu
 

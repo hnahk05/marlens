@@ -1,5 +1,7 @@
 # Đánh giá MPI — Giai đoạn 5
 
+> **Bản cũ (Hà Nội, 5 chỉ tiêu, 6 ngành).** Giữ để đối chiếu với báo cáo các giai đoạn trước. Số liệu hiện tại: [đánh giá MPI Đà Nẵng](danh_gia_mpi_da_nang.md).
+
 **Nguồn kiểm chứng:** chạy lại `POST /api/mpi` của `develop` tại `4245397` trên PostGIS 3.7.0 nhúng, với bốn bảng nạp từ [seed demo](../backend/sql/seed.sql) và [hai view của app](../backend/sql/views.sql). Địa bàn: Hà Nội (`01`), 126 xã/phường; dân số và diện tích năm 2025, POI OpenStreetMap tháng 12/2026. CSDL có 6.998/6.998 POI gắn mã xã. Đây là kết quả từ cùng API mà màn hình Phân tích dùng, không phải lần chạy lại WeMap hoặc WeRouting trên trình duyệt.
 
 ## Kết quả mặc định: 6 ngành, mỗi ngành 126/126 địa bàn có điểm
