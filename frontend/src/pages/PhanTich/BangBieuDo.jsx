@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Modal } from 'antd';
 import {
-  Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, Line, LineChart, ReferenceArea, ReferenceDot,
+  Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, ReferenceArea, ReferenceDot,
   ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis,
 } from 'recharts';
 import { useMapData } from '../../map/useMapData';
@@ -10,6 +10,9 @@ import { useLang } from '../../i18n/useLang';
 import { KIEU } from '../ThiTruong/nhuCau';
 import { layKieuKhuVuc } from '../ThiTruong/kieuKhuVuc';
 import './BangBieuDo.css';
+import {
+  AXIS, AXIS_DARK, AXIS_LINE, GRID, LABEL, LABEL_STRONG, MUTED, PRIMARY, PRIMARY_LIGHT, REF_LINE, SERIES, cursorFill, legendProps,
+} from '../../charts/chartTheme';
 
 // Bảng biểu đồ phân tích MPI (kiểu dashboard): mỗi biểu đồ kèm một câu đọc nhanh.
 // Dữ liệu: kết quả POST /api/mpi (điểm, thành phần, số liệu gốc), dân số/mật độ của lớp
@@ -26,12 +29,8 @@ const EN = {
   khoang_cach_buu_cuc: 'Near post office', so_doi_thu: 'Few competitors',
   suc_mua: 'Spending power', so_diem_tham_quan: 'Attractions',
 };
-// Thứ tự màu cố định (đã kiểm tra phân biệt được với người mù màu khi đứng cạnh nhau);
-// hai màu cuối cho sức mua và điểm tham quan (GĐ6)
-const SERIES = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#7048e8', '#0b7285'];
-const PRIMARY = '#1456c6';
-const MUTED = '#b8c2cf';
-const AXIS = { fontSize: 11, fill: '#5b6878' };
+// Màu từng tiêu chí: theo thứ tự cố định của bảng màu biểu đồ chung (charts/chartTheme.js),
+// mỗi tiêu chí luôn giữ một màu dù trọng số bằng 0 hay không.
 const TOP = 10;
 
 const median = (vals) => {
@@ -142,7 +141,11 @@ export default function BangBieuDo({ open, onClose, data, tenNganh }) {
   const kieuChinh = kieuRows ? Object.keys(KIEU).reduce((a, b) => (kieuRows[0][b] > kieuRows[0][a] ? b : a)) : null;
   const tenKieu = (k) => (lang === 'en' ? KIEU[k].en : KIEU[k].vi);
 
-  const tip = { contentStyle: { borderRadius: 8, borderColor: '#e6e9ef', fontSize: 12 } };
+  const tip = {
+    contentStyle: { borderRadius: 8, border: '1px solid #e3e8ef', boxShadow: '0 4px 16px rgba(15,27,45,.10)', fontSize: 12, padding: '8px 10px' },
+    labelStyle: { fontWeight: 600, color: '#0f1b2d', marginBottom: 2 },
+    itemStyle: { padding: 0 },
+  };
 
   return (
     <Modal
@@ -152,6 +155,7 @@ export default function BangBieuDo({ open, onClose, data, tenNganh }) {
       width="min(1200px, 96vw)"
       centered
       destroyOnHidden
+      className="bbd-modal"
       title={tr(`Bảng phân tích: ${tenNganh}`, `Analysis dashboard: ${tenNganh}`)}
       styles={{ body: { maxHeight: '82vh', overflow: 'auto' } }}
     >
@@ -172,13 +176,13 @@ export default function BangBieuDo({ open, onClose, data, tenNganh }) {
         >
           <ResponsiveContainer width="100%" height={240}>
             <BarChart data={d.bins} margin={{ top: 16, right: 8, left: -12, bottom: 0 }}>
-              <CartesianGrid vertical={false} stroke="#eef1f5" />
-              <XAxis dataKey="name" tick={AXIS} tickLine={false} axisLine={{ stroke: '#d8dde6' }} interval={0} />
+              <CartesianGrid vertical={false} stroke={GRID} />
+              <XAxis dataKey="name" tick={AXIS} tickLine={false} axisLine={{ stroke: AXIS_LINE }} interval={0} />
               <YAxis tick={AXIS} tickLine={false} axisLine={false} allowDecimals={false} />
-              <Tooltip {...tip} cursor={{ fill: 'rgba(20,86,198,.06)' }} formatter={(v) => [v, tr('khu vực', 'areas')]} labelFormatter={(l) => tr(`MPI ${l}`, `MPI ${l}`)} />
-              <Bar dataKey="n" radius={[4, 4, 0, 0]} isAnimationActive={false}>
-                {d.bins.map((b) => <Cell key={b.name} fill={b.lo >= 60 ? PRIMARY : '#9dc8f7'} />)}
-                <LabelList dataKey="n" position="top" style={{ fontSize: 11, fill: '#3d4a5c' }} formatter={(v) => (v ? v : '')} />
+              <Tooltip {...tip} cursor={cursorFill} formatter={(v) => [v, tr('khu vực', 'areas')]} labelFormatter={(l) => tr(`MPI ${l}`, `MPI ${l}`)} />
+              <Bar dataKey="n" radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false}>
+                {d.bins.map((b) => <Cell key={b.name} fill={b.lo >= 60 ? PRIMARY : PRIMARY_LIGHT} />)}
+                <LabelList dataKey="n" position="top" style={LABEL} formatter={(v) => (v ? v : '')} />
               </Bar>
             </BarChart>
           </ResponsiveContainer>
@@ -194,14 +198,14 @@ export default function BangBieuDo({ open, onClose, data, tenNganh }) {
         >
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={d.stack} layout="vertical" margin={{ top: 4, right: 40, left: 0, bottom: 0 }} barCategoryGap={5}>
-              <XAxis type="number" domain={[0, 100]} tick={AXIS} tickLine={false} axisLine={{ stroke: '#d8dde6' }} />
-              <YAxis type="category" dataKey="name" width={104} tick={{ ...AXIS, fill: '#1b2733' }} tickLine={false} axisLine={false} interval={0} />
-              <Tooltip {...tip} cursor={{ fill: 'rgba(20,86,198,.06)' }} formatter={(v, k) => [`${fmtNumber(v, 1)} ${tr('điểm', 'pts')}`, ten(k)]} />
-              <Legend itemSorter={null} iconType="square" iconSize={10} wrapperStyle={{ fontSize: 12 }} formatter={(k) => ten(k)} />
+              <XAxis type="number" domain={[0, 100]} tick={AXIS} tickLine={false} axisLine={{ stroke: AXIS_LINE }} />
+              <YAxis type="category" dataKey="name" width={104} tick={AXIS_DARK} tickLine={false} axisLine={false} interval={0} />
+              <Tooltip {...tip} cursor={cursorFill} formatter={(v, k) => [`${fmtNumber(v, 1)} ${tr('điểm', 'pts')}`, ten(k)]} />
+              <Legend {...legendProps} formatter={(k) => ten(k)} />
               {d.keys.map((k, i) => (
-                <Bar key={k} dataKey={k} stackId="mpi" fill={SERIES[INDICATORS.indexOf(k)]} stroke="#fff" strokeWidth={1} isAnimationActive={false} maxBarSize={18}>
+                <Bar key={k} dataKey={k} stackId="mpi" fill={SERIES[INDICATORS.indexOf(k)]} stroke="#fff" strokeWidth={2} isAnimationActive={false} maxBarSize={18}>
                   {i === d.keys.length - 1 && (
-                    <LabelList dataKey="mpi" position="right" formatter={(v) => fmtNumber(v, 1)} style={{ fontSize: 11, fill: '#3d4a5c', fontWeight: 600 }} />
+                    <LabelList dataKey="mpi" position="right" formatter={(v) => fmtNumber(v, 1)} style={LABEL_STRONG} />
                   )}
                 </Bar>
               ))}
@@ -219,10 +223,10 @@ export default function BangBieuDo({ open, onClose, data, tenNganh }) {
           {d.pts.length > 0 && (
             <ResponsiveContainer width="100%" height={280}>
               <ScatterChart margin={{ top: 10, right: 16, left: -4, bottom: 18 }}>
-                <CartesianGrid stroke="#eef1f5" />
+                <CartesianGrid stroke={GRID} />
                 <XAxis
                   type="number" dataKey="x" scale="log" domain={['auto', 'auto']} tick={AXIS} tickLine={false}
-                  tickFormatter={(v) => fmtNumber(v, 0)} axisLine={{ stroke: '#d8dde6' }}
+                  tickFormatter={(v) => fmtNumber(v, 0)} axisLine={{ stroke: AXIS_LINE }}
                   label={{ value: tr('Mật độ dân (người/km², thang log)', 'Density (people/km², log scale)'), position: 'insideBottom', offset: -10, style: AXIS }}
                 />
                 <YAxis
@@ -233,8 +237,8 @@ export default function BangBieuDo({ open, onClose, data, tenNganh }) {
                 {d.mx != null && d.my != null && (
                   <ReferenceArea x1={d.mx} y1={0} y2={d.my} fill="#2f9e44" fillOpacity={0.08} ifOverflow="extendDomain" />
                 )}
-                {d.mx != null && <ReferenceLine x={d.mx} stroke="#a3adbb" strokeDasharray="4 3" />}
-                {d.my != null && <ReferenceLine y={d.my} stroke="#a3adbb" strokeDasharray="4 3" />}
+                {d.mx != null && <ReferenceLine x={d.mx} {...REF_LINE} />}
+                {d.my != null && <ReferenceLine y={d.my} {...REF_LINE} />}
                 <Tooltip
                   {...tip}
                   cursor={{ strokeDasharray: '3 3' }}
@@ -254,7 +258,7 @@ export default function BangBieuDo({ open, onClose, data, tenNganh }) {
                 />
                 <Scatter name={tr('Còn lại', 'Others')} data={d.pts.filter((p) => !p.top)} fill={MUTED} fillOpacity={0.75} stroke="#fff" isAnimationActive={false} />
                 <Scatter name={tr(`Top ${TOP} MPI`, `Top ${TOP} MPI`)} data={d.pts.filter((p) => p.top)} fill={PRIMARY} stroke="#fff" isAnimationActive={false} />
-                <Legend itemSorter={null} iconType="circle" iconSize={9} verticalAlign="top" height={22} wrapperStyle={{ fontSize: 12 }} />
+                <Legend {...legendProps} iconType="circle" verticalAlign="top" height={24} />
               </ScatterChart>
             </ResponsiveContainer>
           )}
@@ -269,19 +273,19 @@ export default function BangBieuDo({ open, onClose, data, tenNganh }) {
           )}
         >
           <ResponsiveContainer width="100%" height={260}>
-            <LineChart data={d.tichLuy} margin={{ top: 12, right: 16, left: -12, bottom: 16 }}>
-              <CartesianGrid vertical={false} stroke="#eef1f5" />
+            <AreaChart data={d.tichLuy} margin={{ top: 12, right: 16, left: -12, bottom: 16 }}>
+              <CartesianGrid vertical={false} stroke={GRID} />
               <XAxis
-                type="number" dataKey="k" domain={[1, d.n]} tick={AXIS} tickLine={false} axisLine={{ stroke: '#d8dde6' }}
+                type="number" dataKey="k" domain={[1, d.n]} tick={AXIS} tickLine={false} axisLine={{ stroke: AXIS_LINE }}
                 label={{ value: tr('Số khu vực, xếp theo MPI từ cao xuống', 'Number of areas, by MPI rank'), position: 'insideBottom', offset: -8, style: AXIS }}
               />
               <YAxis domain={[0, 100]} tick={AXIS} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}%`} />
               <Tooltip {...tip} formatter={(v) => [`${fmtNumber(v, 1)}%`, tr('Dân số tích lũy', 'Cumulative population')]} labelFormatter={(k) => tr(`${k} khu vực đầu`, `First ${k} areas`)} />
-              <ReferenceLine y={50} stroke="#a3adbb" strokeDasharray="4 3" />
-              <Line type="monotone" dataKey="pct" stroke={PRIMARY} strokeWidth={2} dot={false} isAnimationActive={false} />
+              <ReferenceLine y={50} {...REF_LINE} />
+              <Area type="monotone" dataKey="pct" stroke={PRIMARY} strokeWidth={2} fill={PRIMARY} fillOpacity={0.1} dot={false} activeDot={{ r: 4, stroke: '#fff', strokeWidth: 2 }} isAnimationActive={false} />
               <ReferenceDot x={Math.min(TOP, d.n)} y={d.pctTop} r={5} fill={PRIMARY} stroke="#fff" strokeWidth={2}
-                label={{ value: `${fmtNumber(d.pctTop, 0)}%`, position: 'top', style: { fontSize: 11, fill: '#1b2733', fontWeight: 600 } }} />
-            </LineChart>
+                label={{ value: `${fmtNumber(d.pctTop, 0)}%`, position: 'top', style: LABEL_STRONG }} />
+            </AreaChart>
           </ResponsiveContainer>
         </Panel>
 
@@ -296,10 +300,10 @@ export default function BangBieuDo({ open, onClose, data, tenNganh }) {
           {kieuRows ? (
             <ResponsiveContainer width="100%" height={150}>
               <BarChart data={kieuRows} layout="vertical" stackOffset="expand" margin={{ top: 4, right: 16, left: 0, bottom: 0 }} barCategoryGap={10}>
-                <XAxis type="number" tick={AXIS} tickFormatter={(v) => `${Math.round(v * 100)}%`} tickLine={false} axisLine={{ stroke: '#d8dde6' }} />
-                <YAxis type="category" dataKey="name" width={80} tick={{ ...AXIS, fill: '#1b2733' }} tickLine={false} axisLine={false} />
-                <Tooltip {...tip} cursor={{ fill: 'rgba(20,86,198,.06)' }} formatter={(v, k) => [`${v} ${tr('khu vực', 'areas')}`, tenKieu(k)]} />
-                <Legend itemSorter={null} iconType="square" iconSize={10} wrapperStyle={{ fontSize: 12 }} formatter={(k) => tenKieu(k)} />
+                <XAxis type="number" tick={AXIS} tickFormatter={(v) => `${Math.round(v * 100)}%`} tickLine={false} axisLine={{ stroke: AXIS_LINE }} />
+                <YAxis type="category" dataKey="name" width={80} tick={AXIS_DARK} tickLine={false} axisLine={false} />
+                <Tooltip {...tip} cursor={cursorFill} formatter={(v, k) => [`${v} ${tr('khu vực', 'areas')}`, tenKieu(k)]} />
+                <Legend {...legendProps} formatter={(k) => tenKieu(k)} />
                 {Object.keys(KIEU).map((k) => (
                   <Bar key={k} dataKey={k} stackId="k" fill={KIEU[k].color} stroke="#fff" strokeWidth={2} isAnimationActive={false} maxBarSize={30} />
                 ))}

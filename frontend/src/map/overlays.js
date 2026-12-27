@@ -50,14 +50,15 @@ const ROAD_LAYERS = [
 const GROUP = Object.fromEntries(ROAD_GROUPS.map((g) => [g.code, g]));
 
 // Mã nhóm khớp cột cong_ty.nhom (scripts/prepare_danang.py)
+// Màu nhóm ngành: theo bảng màu biểu đồ chung (charts/chartTheme.js), "Khác" là xám
 export const COMPANY_GROUPS = [
-  { code: 'xay_dung_bds', label: 'Xây dựng, bất động sản', en: 'Construction, real estate', color: '#d9480f' },
-  { code: 'san_xuat', label: 'Sản xuất, chế biến', en: 'Manufacturing', color: '#5c940d' },
-  { code: 'thuong_mai', label: 'Thương mại, phân phối', en: 'Trading, distribution', color: '#1971c2' },
-  { code: 'cong_nghe', label: 'Công nghệ, viễn thông', en: 'Technology, telecom', color: '#6741d9' },
-  { code: 'du_lich_van_tai', label: 'Du lịch, vận tải', en: 'Travel, transport', color: '#0c8599' },
-  { code: 'tai_chinh_phap_ly', label: 'Tài chính, pháp lý', en: 'Finance, legal', color: '#c2255c' },
-  { code: 'khac', label: 'Khác', en: 'Other', color: '#495057' },
+  { code: 'xay_dung_bds', label: 'Xây dựng, bất động sản', en: 'Construction, real estate', color: '#f47230' },
+  { code: 'san_xuat', label: 'Sản xuất, chế biến', en: 'Manufacturing', color: '#008a17' },
+  { code: 'thuong_mai', label: 'Thương mại, phân phối', en: 'Trading, distribution', color: '#257de0' },
+  { code: 'cong_nghe', label: 'Công nghệ, viễn thông', en: 'Technology, telecom', color: '#6a4ce2' },
+  { code: 'du_lich_van_tai', label: 'Du lịch, vận tải', en: 'Travel, transport', color: '#00b894' },
+  { code: 'tai_chinh_phap_ly', label: 'Tài chính, pháp lý', en: 'Finance, legal', color: '#ee7fac' },
+  { code: 'khac', label: 'Khác', en: 'Other', color: '#8a94a3' },
 ];
 
 export const ROADS = {
@@ -171,7 +172,7 @@ export function initCompanies(map) {
   if (!map.getLayer(COMPANIES.point)) {
     const color = ['match', ['get', 'nhom']];
     COMPANY_GROUPS.forEach((g) => color.push(g.code, g.color));
-    color.push('#495057');
+    color.push('#8a94a3');
     map.addLayer({
       id: COMPANIES.point, type: 'circle', source: COMPANIES.source, filter: ['!', ['has', 'point_count']],
       paint: {
