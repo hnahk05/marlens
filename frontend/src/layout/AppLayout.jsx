@@ -1,92 +1,153 @@
-import { Grid, Menu } from 'antd';
+import { useEffect, useState } from 'react';
+import { Grid, Tooltip } from 'antd';
+import { InfoCircleOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import {
-  EnvironmentOutlined, SearchOutlined, BarChartOutlined,
-  DatabaseOutlined, ShopOutlined, AimOutlined, ApartmentOutlined,
-} from '@ant-design/icons';
 import MapView from '../map/MapView';
 import Legend from '../components/Legend';
 import Logo from '../components/Logo';
-import { BRAND } from '../theme';
+import { LAYOUT } from '../theme';
 import LangSwitch from '../i18n/LangSwitch';
 import { useLang } from '../i18n/useLang';
+import { NAV, navFor } from './nav';
 
-const menu = (tr) => [
-  { key: '/ban-do', icon: <EnvironmentOutlined />, label: tr('Bản đồ', 'Map') },
-  { key: '/tim-kiem', icon: <SearchOutlined />, label: tr('Tìm kiếm & Lọc', 'Search & Filter') },
-  { key: '/phan-tich', icon: <BarChartOutlined />, label: tr('Phân tích & So sánh', 'Analysis & Compare') },
-  { key: '/thi-truong', icon: <ShopOutlined />, label: tr('Thị trường & Nhu cầu', 'Market & Needs') },
-  { key: '/vung-phuc-vu', icon: <AimOutlined />, label: tr('Vùng phục vụ', 'Service area') },
-  { key: '/doanh-nghiep', icon: <ApartmentOutlined />, label: tr('Doanh nghiệp', 'Businesses') },
-  { key: '/nguon-du-lieu', icon: <DatabaseOutlined />, label: tr('Nguồn dữ liệu', 'Data sources') },
-];
+// Nhớ lựa chọn thu gọn khung trái giữa các lần mở trang
+const PANEL_KEY = 'marlens-thu-gon-khung';
+function readCollapsed() {
+  try { return localStorage.getItem(PANEL_KEY) === '1'; } catch { return false; }
+}
 
-const NAV_W = 236;
-const PANEL_W = 360;
-// Phân tích & So sánh, Thị trường & Nhu cầu, Vùng phục vụ, Doanh nghiệp có bảng, biểu đồ nên cần khung rộng hơn.
-const PANEL_W_WIDE = 440;
-const TAB_H = 56;
+// Thanh điều hướng dạng cột biểu tượng (máy tính)
+function Rail({ selected, onGo }) {
+  const { lang, setLang, tr, tx } = useLang();
+  return (
+    <nav className="ml-rail" aria-label={tr('Điều hướng chính', 'Main navigation')}>
+      <button type="button" className="ml-rail-brand" onClick={() => onGo('/ban-do')} aria-label="MarLens">
+        <Logo size={36} />
+        <span>MarLens</span>
+      </button>
+      <ul className="ml-rail-items">
+        {NAV.map((i) => (
+          <li key={i.key}>
+            <Tooltip title={tx(i.label)} placement="right" mouseEnterDelay={0.35}>
+              <button
+                type="button"
+                className={selected === i.key ? 'ml-rail-item is-active' : 'ml-rail-item'}
+                aria-current={selected === i.key ? 'page' : undefined}
+                aria-label={tx(i.label)}
+                onClick={() => onGo(i.key)}
+              >
+                <i.Icon />
+                <span>{tx(i.short)}</span>
+              </button>
+            </Tooltip>
+          </li>
+        ))}
+      </ul>
+      <div className="ml-rail-foot">
+        <div className="ml-rail-lang" role="group" aria-label="Ngôn ngữ / Language">
+          {[['vi', 'VI', 'Tiếng Việt'], ['en', 'EN', 'English']].map(([v, l, t]) => (
+            <button key={v} type="button" title={t} aria-pressed={lang === v} className={lang === v ? 'is-active' : ''} onClick={() => setLang(v)}>{l}</button>
+          ))}
+        </div>
+        <Tooltip
+          placement="right"
+          title={(
+            <>
+              <div>{tr('Nhóm 5 · Thương mại điện tử', 'Team 5 · E-commerce course')}</div>
+              <div>{tr('Bản đồ nền: WeMap', 'Base map: WeMap')}</div>
+            </>
+          )}
+        >
+          <InfoCircleOutlined className="ml-rail-info" tabIndex={0} aria-label={tr('Thông tin nhóm', 'About the team')} />
+        </Tooltip>
+      </div>
+    </nav>
+  );
+}
 
 export default function AppLayout() {
   const { md } = Grid.useBreakpoint();
   const isDesktop = !!md;
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { tr } = useLang();
-  const items = menu(tr);
-  const selected = items.find((i) => pathname.startsWith(i.key))?.key;
-  const selectedKeys = selected ? [selected] : [];
-  const panelW = ['/phan-tich', '/thi-truong', '/vung-phuc-vu', '/doanh-nghiep'].some((p) => pathname.startsWith(p)) ? PANEL_W_WIDE : PANEL_W;
+  const { tr, tx } = useLang();
+  const current = navFor(pathname);
+  const selected = current?.key;
+  const panelW = current?.wide ? LAYOUT.panelWide : LAYOUT.panel;
+  const [collapsed, setCollapsed] = useState(readCollapsed);
+  const hidePanel = isDesktop && collapsed;
+
+  useEffect(() => {
+    try { localStorage.setItem(PANEL_KEY, collapsed ? '1' : '0'); } catch { /* bỏ qua */ }
+  }, [collapsed]);
+
+  // Đổi màn hình thì mở lại khung trái để thấy nội dung màn mới
+  const go = (key) => {
+    if (key !== selected) setCollapsed(false);
+    navigate(key);
+  };
+
+  const mapLeft = isDesktop ? LAYOUT.rail + (hidePanel ? 0 : panelW) : 0;
 
   return (
-    <div style={{ position: 'relative', height: '100%', overflow: 'hidden' }}>
+    <div className={isDesktop ? 'ml-app' : 'ml-app is-mobile'}>
       {/* Bản đồ: chỉ tạo một lần, giữ nguyên khi đổi màn hình */}
       <div
+        className="ml-map-wrap"
         style={{
-          position: 'absolute', top: 0, right: 0,
-          // Điện thoại: dừng ở mép khung dưới (40%) để nút bản đồ không đè lên công tắc lớp
-          bottom: isDesktop ? 0 : `calc(40% + ${TAB_H - 14}px)`,
-          left: isDesktop ? NAV_W + panelW : 0,
+          left: mapLeft,
+          // Điện thoại: dừng ở mép khung dưới để nút bản đồ không đè lên nội dung
+          bottom: isDesktop ? 0 : `calc(44% + ${LAYOUT.tabBar - 14}px)`,
         }}
       >
         <MapView />
         <Legend />
         {!isDesktop && <LangSwitch className="ml-lang-float" />}
+        {isDesktop && (
+          <Tooltip title={hidePanel ? tr('Hiện khung thông tin', 'Show panel') : tr('Thu gọn để xem bản đồ rộng hơn', 'Collapse for a wider map')} placement="right">
+            <button
+              type="button"
+              className="ml-panel-toggle"
+              onClick={() => setCollapsed((v) => !v)}
+              aria-label={hidePanel ? tr('Hiện khung thông tin', 'Show panel') : tr('Thu gọn khung thông tin', 'Collapse panel')}
+              aria-expanded={!hidePanel}
+            >
+              {hidePanel ? <RightOutlined /> : <LeftOutlined />}
+              {hidePanel && current && <span className="ml-panel-toggle-label">{tx(current.label)}</span>}
+            </button>
+          </Tooltip>
+        )}
       </div>
 
       {isDesktop ? (
         <>
-          <nav className="ml-nav" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: NAV_W }}>
-            <div className="ml-brand">
-              <Logo />
-              <div>
-                <div className="ml-brand-name">MarLens</div>
-                <div className="ml-brand-sub">{tr('Bản đồ dữ liệu Đà Nẵng', 'Đà Nẵng data map')}</div>
-              </div>
-            </div>
-            <div className="ml-lang">
-              <span>{tr('Ngôn ngữ', 'Language')}</span>
-              <LangSwitch />
-            </div>
-            <Menu mode="inline" selectedKeys={selectedKeys} items={items} onClick={(e) => navigate(e.key)} style={{ border: 'none', background: 'transparent' }} />
-            <div className="ml-nav-foot">
-              {tr('Nhóm 5 · Thương mại điện tử', 'Team 5 · E-commerce course')}
-              <br />
-              {tr('Bản đồ nền: WeMap', 'Base map: WeMap')}
-            </div>
-          </nav>
-          <div className="ml-panel" style={{ position: 'absolute', top: 0, bottom: 0, left: NAV_W, width: panelW, overflow: 'auto', padding: '20px 16px' }}>
+          <Rail selected={selected} onGo={go} />
+          {/* Ẩn bằng display để màn hình vẫn giữ trạng thái và lớp bản đồ khi thu gọn */}
+          <main className="ml-panel" style={{ left: LAYOUT.rail, width: panelW, display: hidePanel ? 'none' : undefined }}>
             <Outlet />
-          </div>
+          </main>
         </>
       ) : (
         <>
-          <div className="ml-panel" style={{ position: 'absolute', left: 0, right: 0, bottom: TAB_H, height: '40%', overflow: 'auto', padding: 12, borderRadius: '14px 14px 0 0', boxShadow: '0 -4px 14px rgba(13,36,64,.15)' }}>
+          <main className="ml-panel is-sheet">
+            <div className="ml-sheet-handle" aria-hidden="true" />
             <Outlet />
-          </div>
-          <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: TAB_H, background: '#fff', borderTop: `1px solid ${BRAND.border}` }}>
-            <Menu mode="horizontal" selectedKeys={selectedKeys} items={items.map((i) => ({ ...i, label: undefined }))} onClick={(e) => navigate(e.key)} style={{ justifyContent: 'space-around', border: 'none', background: 'transparent', lineHeight: `${TAB_H}px` }} />
-          </div>
+          </main>
+          <nav className="ml-tabbar" aria-label={tr('Điều hướng chính', 'Main navigation')}>
+            {NAV.map((i) => (
+              <button
+                key={i.key}
+                type="button"
+                className={selected === i.key ? 'is-active' : ''}
+                aria-current={selected === i.key ? 'page' : undefined}
+                aria-label={tx(i.label)}
+                onClick={() => go(i.key)}
+              >
+                <i.Icon />
+                <span>{tx(i.tab ?? i.short)}</span>
+              </button>
+            ))}
+          </nav>
         </>
       )}
     </div>

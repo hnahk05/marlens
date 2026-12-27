@@ -13,7 +13,7 @@ import { term } from '../../i18n/terms';
 // đọc từ GET /api/sources (bảng nguon_du_lieu do scripts/load_data.py điền).
 // Dùng để đối chiếu với nguồn, kỳ hiện trong bảng thông tin khu vực (tiêu chí 4, docs/checklist.md).
 
-const muted = { fontSize: 12, color: '#8c8c8c' };
+const muted = { fontSize: 12, color: 'var(--ml-text-3)' };
 const orNoData = (v) => (v === null || v === undefined || v === '' ? null : v);
 
 // Bảng nằm trong khung 360 px: gộp lớp, nguồn, ghi chú vào một cột để chữ không bị dồn hẹp,
@@ -27,7 +27,7 @@ const makeColumns = (lang, tr) => [
       <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         <strong>{orNoData(lop) ? term(lang, 'lop', lop, lop) : noData()}</strong>
         <span style={{ fontSize: 13 }}>
-          <span style={{ color: '#595959' }}>{tr('Nguồn', 'Source')}: </span>
+          <span style={{ color: 'var(--ml-text-2)' }}>{tr('Nguồn', 'Source')}: </span>
           {orNoData(r.nguon) ?? <span style={muted}>{noData()}</span>}
         </span>
         {orNoData(r.ghi_chu) && <span style={muted}>{term(lang, 'ghiChu', r.lop, r.ghi_chu)}</span>}
@@ -87,7 +87,7 @@ export default function NguonDuLieu() {
   }, [rows, q]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div className="ml-stack">
       <PageHeader
         title={tr('Nguồn dữ liệu', 'Data sources')}
         extra={<Button size="small" icon={<ReloadOutlined />} onClick={reload} loading={loading}>{tr('Tải lại', 'Reload')}</Button>}

@@ -156,7 +156,7 @@ export default function TimKiem() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div className="ml-stack">
       <PageHeader
         title={tr('Tìm kiếm & Lọc', 'Search & Filter')}
         sub={tr(
