@@ -97,6 +97,9 @@ export default function BangBieuDo({ open, onClose, data, tenNganh }) {
     const tongTieuChi = Object.fromEntries(keys.map((k) => [k, top.reduce((s, r) => s + (r.thanh_phan?.[k] ?? 0) * w[k], 0)]));
     const manhNhat = keys.length ? keys.reduce((a, b) => (tongTieuChi[b] > tongTieuChi[a] ? b : a)) : null;
 
+    // Top 10 chưa ghi nhận đối thủ nào: phần "ít đối thủ" có thể do OSM thiếu dữ liệu
+    const chuaCoDoiThu = keys.includes('so_doi_thu') ? top.filter((r) => r.gia_tri?.so_doi_thu === 0).length : 0;
+
     // Mật độ dân và độ phủ cửa hàng (điểm bán lẻ / 10.000 dân): đông dân mà ít cửa hàng = chưa được phục vụ đủ
     const pts = rows
       .filter((r) => r.mat_do > 0 && r.dan_so > 0 && r.gia_tri?.so_diem_ban != null)
@@ -120,7 +123,7 @@ export default function BangBieuDo({ open, onClose, data, tenNganh }) {
     const can50 = tichLuy.find((p) => p.pct >= 50)?.k ?? n;
 
     return {
-      keys, rows, n, top, bins, cao, binMax, stack, manhNhat, pts, mx, my, coHoi, tichLuy, pctTop, can50,
+      keys, rows, n, top, bins, cao, binMax, stack, manhNhat, chuaCoDoiThu, pts, mx, my, coHoi, tichLuy, pctTop, can50,
       mpiGiua: median(rows.map((r) => r.mpi)),
     };
   }, [data, wardFc]);
@@ -211,6 +214,14 @@ export default function BangBieuDo({ open, onClose, data, tenNganh }) {
               ))}
             </BarChart>
           </ResponsiveContainer>
+          {d.chuaCoDoiThu > 0 && (
+            <p className="ml-note">
+              {tr(
+                `${d.chuaCoDoiThu}/${d.top.length} khu vực này chưa ghi nhận đối thủ trên bản đồ (có thể thiếu dữ liệu), nên phần "ít đối thủ" cần khảo sát lại.`,
+                `${d.chuaCoDoiThu}/${d.top.length} of these areas have no competitors recorded on the map (data may be missing), so check the "few competitors" part on site.`,
+              )}
+            </p>
+          )}
         </Panel>
 
         <Panel
