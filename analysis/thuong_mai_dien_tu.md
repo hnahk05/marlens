@@ -42,6 +42,19 @@ Lợi thế và "hợp với" là nhận định của nhóm, dựa trên thị 
 2. **Biết giao nhanh được tới đâu:** màn hình Vùng phục vụ vẽ vùng đi xe 5, 10, 15 phút và ước tính số dân trong vùng.
 3. **Ước tính có đủ đơn để hòa vốn không:** công cụ **Ước tính bán online và giao hàng**, cùng màn hình.
 
+### Hai kiểu bán
+
+| | Giao quanh shop | Bán cả nước |
+|---|---|---|
+| Khách | Ở gần, trong 5–15 phút đi xe | Ở mọi nơi |
+| Đặt qua | Web, Facebook của shop | Shopee, TikTok Shop, web riêng |
+| Hợp với | Đồ ăn, tạp hóa, hàng cần gấp | Mỹ phẩm, thời trang, hàng gửi được |
+| Phí giao điền sẵn | GrabExpress, theo quãng đường | GHTK, theo nơi khách ở và cân nặng |
+| Phí sàn | Không có; tự nhập quảng cáo | Theo ngành và sàn |
+| Vị trí shop trên bản đồ | Số đơn đổi theo dân trong vùng | Không làm đổi kết quả |
+
+Tách hai kiểu vì người bán trên sàn phục vụ khách cả nước, đơn đi qua hãng vận chuyển mất vài ngày; vùng 5–15 phút chỉ có nghĩa khi shop tự giao cho khách ở gần. Cột "Hợp với" là nhận định của nhóm.
+
 ### Người dùng nhập gì
 
 | Người dùng nhập (trong một tháng) | App tự tính |
@@ -51,9 +64,9 @@ Lợi thế và "hợp với" là nhận định của nhóm, dựa trên thị 
 | Tổng tiền nhập số hàng đó | % lãi trước các phí |
 | Tiền mặt bằng, nhân viên | Số đơn cần gửi để hòa vốn |
 
-Các đơn có giá khác nhau vẫn dùng được, vì app tính từ tổng cả tháng. Khi đổi điểm, bốn số về đơn và tiền hàng được nhân theo số người mua online của vùng mới.
+Các đơn có giá khác nhau vẫn dùng được, vì app tính từ tổng cả tháng. Ở kiểu giao quanh shop, khi đổi điểm, bốn số về đơn và tiền hàng được nhân theo số người mua online của vùng mới.
 
-Phí kênh bán và phí giao có sẵn theo bảng giá. Shop có mức cố định hoặc trung bình của mình thì nhập đè lên.
+Phí sàn và phí giao có sẵn theo bảng giá. Shop có mức cố định hoặc trung bình của mình thì nhập đè lên.
 
 ### Phí sàn theo ngành
 
@@ -75,7 +88,11 @@ Cả hai sàn thu thêm **6% phí giao dịch** và **3.000 đồng** mỗi đơ
 - Điện thoại nguyên chiếc trên Shopee chỉ 2%. Phí của ứng dụng giao đồ ăn khác hẳn và chưa có trong công cụ.
 - Chưa gồm quảng cáo, voucher và thuế, nên thấp hơn mức 25–32% nêu ở trên.
 
-### Phí giao hàng theo tuyến
+### Phí giao quanh shop
+
+[GrabExpress Siêu Tốc](https://www.grab.com/vn/blog/bang-thong-tin-cac-dich-vu-tren-ung-dung-grab/) tại Đà Nẵng, bảng cập nhật 08/07/2026: 16.691 đồng cho 3 km đầu, 5.400 đồng mỗi km tiếp theo. Giờ cao điểm có thể cao hơn. Khi khách không nhận, nhóm giả định chuyến về tốn bằng chuyến đi.
+
+### Phí giao hàng cả nước
 
 Giao càng xa và càng nặng thì phí càng cao. Bảng giá [GHTK](https://ghtk.vn/dich-vu-giao-hang/undefined/bang-gia-dich-vu-ghtk/) Express áp dụng từ 18/12/2026, gửi từ Đà Nẵng, đã gồm VAT, chưa gồm phụ phí xăng dầu 5% (app tự cộng):
 
@@ -93,6 +110,7 @@ Trả hàng: 5.000 đồng mỗi đơn trong tỉnh, 50% phí chiều đi nếu 
 ```text
 đơn bán được      = đơn đã gửi − đơn bị trả lại
 phí kênh          = tiền bán × % phí kênh + đơn bán được × 3.000 đồng (nếu bán qua sàn)
+                    kênh riêng: % phí kênh là tiền quảng cáo
 phí giao shop chịu
   khách trả phí   = đơn bị trả lại × (phí giao + phí trả hàng)
   shop trả phí    = đơn đã gửi × phí giao + đơn bị trả lại × phí trả hàng
@@ -102,11 +120,15 @@ còn lại mỗi tháng = tiền bán − tiền nhập hàng − phí kênh −
 
 Đơn giao hỏng không có doanh thu và phí sàn; giả định hàng nhận lại bán tiếp được.
 
-Ví dụ mỹ phẩm bán trên Shopee: gửi 100 đơn, 5 đơn bị trả lại, tiền bán 23.750.000 đồng, tiền nhập 14.250.000 đồng, khách trả phí giao. Trung bình một đơn bán 250.000, nhập 150.000 đồng. Mỗi đơn gửi còn lại trung bình:
+Hai ví dụ dưới dùng chung: gửi 100 đơn, 5 đơn bị trả lại, tiền bán 23.750.000 đồng, tiền nhập 14.250.000 đồng, chi phí cố định 10 triệu đồng mỗi tháng, khách trả phí giao. Trung bình một đơn bán 250.000, nhập 150.000 đồng.
 
-`0,95 × (100.000 − 250.000 × 23% − 3.000) − 5% × (31.500 + 5.000) = 35.700 đồng`
+**Giao quanh shop**, khách cách 3 km, chưa tính quảng cáo. Mỗi đơn gửi còn lại trung bình:
 
-Với chi phí cố định 10 triệu đồng mỗi tháng, cần **281 đơn** để hòa vốn. Nếu shop trả phí giao, mỗi đơn chỉ còn 5.775 đồng và cần 1.732 đơn.
+`0,95 × 100.000 − 5% × (16.691 + 16.691) ≈ 93.331 đồng`, cần **108 đơn** để hòa vốn.
+
+**Bán cả nước**, mỹ phẩm trên Shopee, khách chủ yếu ở miền Bắc, miền Nam xa, đơn 0,5 kg:
+
+`0,95 × (100.000 − 250.000 × 23% − 3.000) − 5% × (33.600 + 16.800) = 35.005 đồng`, cần **286 đơn** để hòa vốn. Nếu shop trả phí giao, mỗi đơn chỉ còn 3.085 đồng và cần 3.242 đơn.
 
 ### Số nào là dữ liệu, số nào là ví dụ
 
@@ -114,9 +136,9 @@ Với chi phí cố định 10 triệu đồng mỗi tháng, cần **281 đơn**
 |---|---|
 | Dân trong vùng | Ước tính từ dân số xã/phường và mạng đường |
 | 60% dân mua online | Mức cả nước 2025, chưa có số riêng cho từng xã/phường |
-| Phí giao | Bảng giá chính thức của GHTK |
+| Phí giao | Bảng giá chính thức của GrabExpress (giao gần) và GHTK (cả nước) |
 | Phí sàn | Biểu phí 2026 theo ngành, lấy qua trang tổng hợp |
-| Số đơn, đơn trả lại, tiền bán, tiền nhập hàng, chi phí cố định, cân nặng, ai trả phí giao | **Ví dụ**, người dùng thay bằng số của mình |
+| Số đơn, đơn trả lại, tiền bán, tiền nhập hàng, chi phí cố định, quãng đường, nơi khách ở, cân nặng, ai trả phí giao | **Ví dụ**, người dùng thay bằng số của mình |
 
 ## Vì sao không đưa vào điểm MPI
 
@@ -126,6 +148,7 @@ Nếu có dữ liệu đơn hàng thật của một shop theo xã/phường, c�
 
 ## Giới hạn
 
+- Màn hình không ghi các số điền sẵn là ví dụ, nên người trình bày cần nói rõ.
 - Tỷ lệ mua online ở vùng núi nhiều khả năng thấp hơn mức cả nước, nên công cụ có thể ước tính quá cao ở đó.
 - Thời gian đi xe chưa gồm chuẩn bị hàng, kẹt xe và ghép nhiều đơn một chuyến.
 - Không dùng cho ngành Du lịch – lưu trú, vì khách không phải dân trong vùng.

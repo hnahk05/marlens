@@ -42,8 +42,21 @@ export function phiGiaoHang(tuyen, kg, noi = 'phuong') {
 /** Phí trả hàng về shop: nội tỉnh 5.000 đồng/đơn, liên tỉnh 50% phí chiều đi. */
 export const phiTraHang = (tuyen, phiGiao) => (tuyen === 'noi_tinh' ? 5_000 : phiGiao / 2);
 
+// GrabExpress Siêu Tốc tại Đà Nẵng, bảng của Grab cập nhật 08/07/2026.
+const GRAB = { kmDau: 3, giaDau: 16_691, moiKm: 5_400 };
+/** Phí giao nhanh một đơn (đồng) theo quãng đường. */
+export const phiGiaoNhanh = (km) => (km > 0 ? Math.round(GRAB.giaDau + Math.max(0, km - GRAB.kmDau) * GRAB.moiKm) : null);
+
+/**
+ * Hai kiểu bán:
+ * - gan: khách quanh shop đặt qua kênh riêng, giao nhanh; số đơn đi theo dân trong vùng.
+ * - ca_nuoc: bán qua sàn hoặc web, gửi hãng vận chuyển; không phụ thuộc điểm trên bản đồ.
+ */
 export const GIA_DINH_MAC_DINH = {
-  kenh: 'shopee',
+  kieu: 'gan',
+  kenh: 'shopee', // chỉ dùng khi bán cả nước
+  km: 3, // quãng đường trung bình tới khách, kiểu gan — ví dụ
+  tuyen: 'lien_mien_xa', // nơi khách ở nhiều nhất, kiểu ca_nuoc — ví dụ
   // Số của shop trong một tháng — đều là ví dụ, người dùng thay bằng số của mình.
   // Đi kèm nguoiGoc: số người mua online của vùng lúc nhập. Đổi điểm thì nhân theo số người của vùng mới.
   nguoiGoc: 20_000,
@@ -57,32 +70,47 @@ export const GIA_DINH_MAC_DINH = {
   // Số có nguồn, sửa được. null: lấy theo bảng phí
   tyLeMuaOnline: 60, // % dân mua sắm trực tuyến, cả nước 2025 (Thời báo Tài chính Việt Nam)
   phiKenh: null, // % giá trị đơn
-  phiGiao: null, // đồng/đơn, mức cố định hoặc trung bình của shop; null: giá GHTK nội tỉnh
+  phiGiao: null, // đồng/đơn, mức cố định hoặc trung bình của shop; null: giá Grab hoặc GHTK
 };
 
 /** Số người mua online trong vùng. */
 export const nguoiMuaOnline = (danSo, g) => danSo * (g.tyLeMuaOnline / 100);
 
 const THEO_VUNG = ['donGui', 'donTra', 'tienBan', 'tienNhap'];
-/** Bốn số của shop quy về vùng đang chọn. */
+/** Bốn số của shop: kiểu gần quy về vùng đang chọn, kiểu cả nước giữ nguyên. */
 export function soCuaVung(danSo, g) {
-  const k = nguoiMuaOnline(danSo, g) / g.nguoiGoc;
+  const k = g.kieu === 'gan' ? nguoiMuaOnline(danSo, g) / g.nguoiGoc : 1;
   return Object.fromEntries(THEO_VUNG.map((o) => [o, g[o] === null ? null : g[o] * k]));
 }
-/** Người dùng sửa một trong bốn số: giữ ba số kia như đang hiện, lấy vùng này làm gốc. */
-export const nhapSo = (danSo, g, o, v) => ({ ...g, ...soCuaVung(danSo, g), [o]: v, nguoiGoc: nguoiMuaOnline(danSo, g) });
+/** Giữ bốn số như đang hiện và lấy vùng này làm gốc. Vùng không có người mua thì để nguyên. */
+function chot(danSo, g) {
+  const n = nguoiMuaOnline(danSo, g);
+  return n > 0 ? { ...g, ...soCuaVung(danSo, g), nguoiGoc: n } : g;
+}
+/** Người dùng sửa một trong bốn số: ba số kia giữ nguyên. */
+export const nhapSo = (danSo, g, o, v) => ({ ...chot(danSo, g), [o]: v });
+/** Đổi kiểu bán: giữ số của shop, lấy lại phí theo bảng giá của kiểu mới. */
+export const doiKieu = (danSo, g, kieu) => ({ ...chot(danSo, g), kieu, phiKenh: null, phiGiao: null });
+
+/** Giao quanh shop là kênh riêng, không qua sàn. */
+export const kenhDung = (g) => (g.kieu === 'gan' ? 'rieng' : g.kenh);
+/** Phí giao điền sẵn theo kiểu bán. */
+export const phiGiaoMacDinh = (g) => (g.kieu === 'gan' ? phiGiaoNhanh(g.km) : phiGiaoHang(g.tuyen, g.canNang));
 
 const so = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 
-/** Phí shop chịu và phần còn lại của MỘT đơn gửi đi trên một tuyến (trung bình cả đơn giao hỏng). */
-function motDon(nganh, g, tuyen, phiGiao) {
+/** Phí shop chịu và phần còn lại của MỘT đơn gửi đi (trung bình cả đơn giao hỏng). */
+function motDon(nganh, g, phiGiao, tuyen = g.tuyen) {
+  const kenh = kenhDung(g);
+  // Giao nhanh: giả định chuyến về tính bằng chuyến đi
+  const phiTra = g.kieu === 'gan' ? phiGiao : phiTraHang(tuyen, phiGiao);
   const hong = g.donTra / g.donGui;
   const duoc = 1 - hong;
   const giaBan = g.tienBan / (g.donGui - g.donTra); // trung bình một đơn bán được
   const giaNhap = g.tienNhap / (g.donGui - g.donTra);
-  const phiKenh = duoc * ((giaBan * (g.phiKenh ?? phiKenhMacDinh(nganh, g.kenh))) / 100 + (laSan(g.kenh) ? PHI_XU_LY_DON : 0));
+  const phiKenh = duoc * ((giaBan * (g.phiKenh ?? phiKenhMacDinh(nganh, kenh))) / 100 + (laSan(kenh) ? PHI_XU_LY_DON : 0));
   // Khách trả phí giao thì shop chỉ mất tiền ở đơn giao hỏng: chiều đi và chiều về
-  const shipShop = (g.aiTraShip === 'shop' ? phiGiao : hong * phiGiao) + hong * phiTraHang(tuyen, phiGiao);
+  const shipShop = (g.aiTraShip === 'shop' ? phiGiao : hong * phiGiao) + hong * phiTra;
   return { phiGiao, phiKenh, shipShop, conLai: duoc * (giaBan - giaNhap) - phiKenh - shipShop };
 }
 
@@ -90,18 +118,18 @@ function hopLe(g) {
   return ['donGui', 'donTra', 'tienBan', 'tienNhap', 'coDinh'].every((k) => so(g[k]))
     && g.donTra < g.donGui
     && so(g.tyLeMuaOnline) && g.tyLeMuaOnline <= 100
-    && so(g.canNang) && g.canNang > 0 && g.canNang < 20
+    && (g.kieu === 'gan' ? so(g.km) && g.km > 0 : so(g.canNang) && g.canNang > 0 && g.canNang < 20)
     && (g.phiKenh === null || (so(g.phiKenh) && g.phiKenh <= 100))
     && (g.phiGiao === null || so(g.phiGiao));
 }
 
 /**
- * Ước tính cho khách trong vùng (giao nội tỉnh). Trả null khi thiếu số dân hoặc có ô chưa hợp lệ.
+ * Ước tính một tháng của shop. Trả null khi thiếu số dân hoặc có ô chưa hợp lệ.
  * Đơn giao hỏng: không có doanh thu và phí sàn, mất phí giao đi và về; hàng nhận lại bán tiếp được.
  */
 export function uocTinhGiaoHang(danSo, nganh, g) {
   if (!so(danSo) || !hopLe(g)) return null;
-  const d = motDon(nganh, g, 'noi_tinh', g.phiGiao ?? phiGiaoHang('noi_tinh', g.canNang));
+  const d = motDon(nganh, g, g.phiGiao ?? phiGiaoMacDinh(g));
   const { donGui: don, donTra, tienBan, tienNhap } = soCuaVung(danSo, g);
   return {
     don,
@@ -119,9 +147,9 @@ export function uocTinhGiaoHang(danSo, nganh, g) {
 
 /** Phí giao theo giá GHTK và phần còn lại của một đơn (chưa trừ chi phí cố định) theo từng tuyến. */
 export function soSanhTuyen(nganh, g) {
-  if (!hopLe(g)) return [];
+  if (g.kieu === 'gan' || !hopLe(g)) return [];
   return Object.keys(TUYEN_GIAO).map((tuyen) => {
-    const [p, x] = ['phuong', 'xa'].map((noi) => motDon(nganh, g, tuyen, phiGiaoHang(tuyen, g.canNang, noi)));
+    const [p, x] = ['phuong', 'xa'].map((noi) => motDon(nganh, g, phiGiaoHang(tuyen, g.canNang, noi), tuyen));
     return { tuyen, ngay: TUYEN_GIAO[tuyen].ngay, phiPhuong: p.phiGiao, phiXa: x.phiGiao, conLai: p.conLai };
   });
 }
