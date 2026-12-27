@@ -150,7 +150,8 @@ def load_points(cur: psycopg.Cursor, table: str, file: str, cols: list[str]) -> 
     with cur.copy(f"COPY {table} ({', '.join(cols)}, geom) FROM STDIN") as copy:
         for feat in features:
             lng, lat = feat["geometry"]["coordinates"]
-            copy.write_row([feat["properties"][c] for c in cols] + [f"SRID=4326;POINT({lng} {lat})"])
+            # .get: cột tùy chọn (như sao) không có ở mọi điểm thì để NULL
+            copy.write_row([feat["properties"].get(c) for c in cols] + [f"SRID=4326;POINT({lng} {lat})"])
     cur.execute(
         f"UPDATE {table} p SET ma_xa = x.ma_xa FROM xa_phuong x WHERE ST_Intersects(p.geom, x.geom)"
     )
@@ -258,7 +259,7 @@ def main() -> None:
         load_provinces(cur)
         load_wards(cur)
         load_city_outline(cur)
-        poi = load_points(cur, "poi", "pois.geojson", ["id", "ten", "loai", "dia_chi", "nguon"])
+        poi = load_points(cur, "poi", "pois.geojson", ["id", "ten", "loai", "dia_chi", "nguon", "sao"])
         cty = load_points(
             cur, "cong_ty", "companies_danang.geojson",
             ["id", "ten", "nhom", "dia_chi", "nguon", "ma_goc", "tin_cay"],

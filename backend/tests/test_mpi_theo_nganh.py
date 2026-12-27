@@ -16,22 +16,23 @@ def wards():
         "ma_xa": ["00004", "00008", "00025"], "ten": ["A", "B", "C"],
         "dan_so": [30, 20, 10], "mat_do": [300, 200, 100],
         "so_diem_ban": [3, 2, 1], "khoang_cach_buu_cuc": [1, 2, 3],
-        "so_doi_thu": [0, 1, 2],
+        "so_doi_thu": [0, 1, 2], "suc_mua": [9, 5, 1], "so_diem_tham_quan": [4, 2, 0],
     })
 
 
 @pytest.mark.parametrize(
     ("nganh", "loai", "weights"),
     [
-        ("my_pham", ["my_pham"], [25, 25, 15, 20, 15]),
-        ("nha_cua", ["nha_cua"], [30, 20, 15, 20, 15]),
-        ("thoi_trang", ["thoi_trang"], [25, 25, 20, 15, 15]),
-        ("bach_hoa", ["tien_loi", "sieu_thi"], [35, 30, 0, 5, 30]),
-        ("dien_tu", ["dien_tu"], [25, 20, 25, 15, 15]),
-        ("an_uong", ["an_uong"], [20, 30, 25, 0, 25]),
+        ("my_pham", ["my_pham"], [20, 20, 15, 20, 10, 15, 0]),
+        ("nha_cua", ["nha_cua"], [25, 15, 15, 20, 15, 10, 0]),
+        ("thoi_trang", ["thoi_trang"], [20, 20, 15, 15, 15, 15, 0]),
+        ("bach_hoa", ["tien_loi", "sieu_thi"], [35, 30, 0, 5, 25, 5, 0]),
+        ("dien_tu", ["dien_tu"], [20, 15, 20, 15, 15, 15, 0]),
+        ("an_uong", ["an_uong"], [15, 25, 20, 0, 20, 10, 10]),
+        ("du_lich_luu_tru", ["luu_tru"], [0, 10, 15, 0, 30, 0, 45]),
     ],
 )
-def test_mac_dinh_sau_nganh(monkeypatch, wards, nganh, loai, weights):
+def test_mac_dinh_bay_nganh(monkeypatch, wards, nganh, loai, weights):
     def read(ma_tinh, *, loai_doi_thu, chi_tieu):
         assert ma_tinh == "01"
         expected = dict(zip(wards.columns[2:], weights))
@@ -56,6 +57,7 @@ def test_trong_so_tuy_chinh_khong_tron_mac_dinh(monkeypatch, wards):
     result = mpi.tinh_mpi_theo_nganh("01", "my_pham", {"dan_so": 2, "so_doi_thu": 3})
     assert result["trong_so_da_chuan_hoa"] == pytest.approx({
         "dan_so": 0.4, "mat_do": 0, "so_diem_ban": 0, "khoang_cach_buu_cuc": 0, "so_doi_thu": 0.6,
+        "suc_mua": 0, "so_diem_tham_quan": 0,
     })
     assert result["xep_hang"][0] == {
         "ma": "00025", "ten": "C", "mpi": pytest.approx(60), "hang": 1,
@@ -107,7 +109,7 @@ def test_view_chua_co_khong_dien_khong(conn):
     conn.execute.side_effect = [base, availability]
     result = mpi.tinh_mpi_theo_nganh("01", "my_pham")
     assert conn.execute.call_count == 2
-    assert all(row["thieu_du_lieu"] == ["so_diem_ban", "khoang_cach_buu_cuc", "so_doi_thu"]
+    assert all(row["thieu_du_lieu"] == ["so_diem_ban", "khoang_cach_buu_cuc", "so_doi_thu", "suc_mua"]
                and row["mpi"] is None for row in result["xep_hang"])
 
 

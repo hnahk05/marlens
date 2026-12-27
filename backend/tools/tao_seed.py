@@ -25,7 +25,7 @@ OUT = Path(__file__).resolve().parent.parent / "sql" / "seed.sql.gz"
 BANG = {
     "tinh": "ma_tinh, ten, loai, dien_tich_km2, dan_so, ky, nguon",
     "xa_phuong": "ma_xa, ten, loai, ma_tinh, dien_tich_km2, dan_so, ky, nguon",
-    "poi": "id, ten, loai, ma_xa, dia_chi, nguon",
+    "poi": "id, ten, loai, ma_xa, dia_chi, nguon, sao",
     "cong_ty": "id, ten, nhom, dia_chi, nguon, ma_goc, tin_cay, ma_xa",
     "duong": "id, ten, loai, nhom",
     "duong_xa": "ma_xa, nhom, km",

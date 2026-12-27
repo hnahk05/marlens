@@ -38,7 +38,7 @@ Lần đầu Docker tải image `postgis/postgis:16-3.4` (~600 MB), rồi tạo 
 
 1. `schema.sql`: tạo bảng `tinh`, `xa_phuong`, `poi`, `cong_ty`, `duong`, `duong_xa`, `nguon_du_lieu`.
 2. `seed.sql.gz`: nạp 34 tỉnh, 94 xã/phường Đà Nẵng, 81.148 đoạn đường, 10.175 POI, 3.147 công ty và bảng nguồn.
-3. `views.sql`: tạo VIEW `poi_dem`, `chi_tieu_xa` và index.
+3. `views.sql`: tạo hàm `la_ks_cao_cap`, VIEW `poi_dem`, `chi_tieu_xa` (có sức mua ước lượng, điểm tham quan từ GĐ6) và index.
 
 Kiểm tra (chờ ~15 giây sau lệnh trên):
 
@@ -127,4 +127,5 @@ Sau đó chạy lại mục 7 và 6 để chắc chắn seed mới dựng đư�
 | `psycopg.OperationalError: connection refused` | Docker Desktop hoặc container `db` chưa chạy: `docker compose ps`, `docker compose up -d`. |
 | API trả 409 "chưa nạp bưu cục" hoặc test bị skip "Chưa có VIEW" | CSDL thiếu POI hoặc VIEW: làm mục 7. |
 | `/api/mpi` chậm (> 1 s) trên CSDL cũ | CSDL thiếu index mới của GĐ4: chạy lại `views.sql` (lệnh ở mục 7). |
+| MPI báo thiếu dữ liệu `suc_mua`, `so_diem_tham_quan` trên CSDL cũ | Chạy lại `schema.sql` rồi `views.sql` (lệnh ở mục 7) để có cột `poi.sao`, hàm `la_ks_cao_cap` và cột mới của `chi_tieu_xa`. `run.bat` tự chạy hai file này mỗi lần khởi động. |
 | Lỗi tiếng Việt (`UnicodeEncodeError`) khi in ra console | `$env:PYTHONIOENCODING="utf-8"`. |

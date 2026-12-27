@@ -28,24 +28,35 @@ def tinh_mat_do(df: pd.DataFrame) -> pd.DataFrame:
     return df.assign(mat_do=mat_do.where(np.isfinite(mat_do)))
 
 
+# Chỉ tiêu đọc thẳng từ VIEW chi_tieu_xa (backend/sql/views.sql). suc_mua và so_diem_tham_quan
+# thêm ở GĐ6: CSDL chưa chạy lại views.sql thì VIEW chưa có cột này và chỉ tiêu để thiếu (null).
+COT_CHI_TIEU_XA = ("so_diem_ban", "khoang_cach_buu_cuc", "suc_mua", "so_diem_tham_quan")
+
+
 def _lay_chi_tieu_poi(conn, table, ma_tinh, loai_doi_thu, chi_tieu):
-    retail = [key for key in ("so_diem_ban", "khoang_cach_buu_cuc") if key in chi_tieu]
+    retail = [key for key in COT_CHI_TIEU_XA if key in chi_tieu]
     rivals = "so_doi_thu" in chi_tieu
     if table.empty or not (retail or rivals):
         return table
 
     views = conn.execute("""
         SELECT to_regclass('chi_tieu_xa') IS NOT NULL AS co_chi_tieu_xa,
-               to_regclass('poi_dem') IS NOT NULL AS co_poi_dem
+               to_regclass('poi_dem') IS NOT NULL AS co_poi_dem,
+               ARRAY(SELECT column_name::text FROM information_schema.columns
+                     WHERE table_schema = current_schema() AND table_name = 'chi_tieu_xa') AS cot_chi_tieu_xa
     """).fetchone()
     if retail and views["co_chi_tieu_xa"]:
-        rows = conn.execute("""
-            SELECT c.ma_xa, c.so_diem_ban, c.khoang_cach_buu_cuc
-            FROM chi_tieu_xa AS c JOIN xa_phuong AS x USING (ma_xa)
-            WHERE x.ma_tinh = %s
-        """, (ma_tinh,)).fetchall()
-        extra = pd.DataFrame.from_records(rows, columns=["ma_xa", *retail])
-        table = table.merge(extra, on="ma_xa", how="left", validate="one_to_one")
+        co_cot = views.get("cot_chi_tieu_xa")
+        cot = retail if co_cot is None else [key for key in retail if key in co_cot]
+        if cot:
+            # Tên cột lấy từ COT_CHI_TIEU_XA cố định ở trên, không từ dữ liệu người dùng
+            rows = conn.execute(f"""
+                SELECT c.ma_xa, {", ".join(f"c.{key}" for key in cot)}
+                FROM chi_tieu_xa AS c JOIN xa_phuong AS x USING (ma_xa)
+                WHERE x.ma_tinh = %s
+            """, (ma_tinh,)).fetchall()
+            extra = pd.DataFrame.from_records(rows, columns=["ma_xa", *cot])
+            table = table.merge(extra, on="ma_xa", how="left", validate="one_to_one")
 
     if rivals and views["co_poi_dem"] and loai_doi_thu:
         rows = conn.execute("""

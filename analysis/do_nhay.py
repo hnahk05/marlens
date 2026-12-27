@@ -13,7 +13,16 @@ if __name__ == "__main__":
     sys.path.insert(0, str(ROOT / "backend"))
 
 from app.mpi import indicators
-from app.mpi.mpi import CHIEU, tinh_mpi
+from app.mpi.mpi import CHIEU as CHIEU_DAY_DU
+from app.mpi.mpi import tinh_mpi
+
+# Báo cáo GĐ3 dùng 5 chỉ tiêu và trọng số Mỹ phẩm của lúc đó. GĐ6 thêm suc_mua, so_diem_tham_quan
+# và đổi trọng số mặc định trong nganh.json, nên giữ cố định ở đây để báo cáo cũ tái lập được.
+CHIEU = {
+    key: CHIEU_DAY_DU[key]
+    for key in ("dan_so", "mat_do", "so_diem_ban", "khoang_cach_buu_cuc", "so_doi_thu")
+}
+TRONG_SO_MY_PHAM_GD3 = dict(zip(CHIEU, (0.25, 0.25, 0.15, 0.20, 0.15)))
 
 
 MA_TINH = "01"
@@ -28,7 +37,7 @@ def _cau_hinh_nganh():
 
 def kich_ban(config):
     return {
-        "Mặc định Mỹ phẩm": config["trong_so_mac_dinh"],
+        "Mặc định Mỹ phẩm": TRONG_SO_MY_PHAM_GD3,
         "Ưu tiên dân cư": dict(zip(CHIEU, (0.40, 0.35, 0.10, 0.10, 0.05))),
         "Ưu tiên bưu cục": dict(zip(CHIEU, (0.15, 0.15, 0.10, 0.50, 0.10))),
     }

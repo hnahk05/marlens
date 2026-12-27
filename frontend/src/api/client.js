@@ -17,6 +17,24 @@ async function request(path, options) {
   return res.json();
 }
 
+// Như request nhưng lỗi kèm lời giải thích của backend (trường detail), để hiện cho người dùng
+async function requestDetail(path) {
+  const res = await fetch(`${BASE}${path}`);
+  if (!res.ok) {
+    let detail = '';
+    try {
+      const body = await res.json();
+      detail = typeof body.detail === 'string' ? body.detail : '';
+    } catch {
+      /* không có JSON */
+    }
+    const err = new Error(detail || `API ${res.status}: ${path}`);
+    err.detail = detail;
+    throw err;
+  }
+  return res.json();
+}
+
 async function mockJson(file) {
   const res = await fetch(`/mock/${file}`);
   if (!res.ok) throw new Error(`Thiếu file giả public/mock/${file}`);
@@ -144,6 +162,8 @@ export const api = {
   // bbox = [minLng, minLat, maxLng, maxLat]. Chưa gửi tham số loai (lọc theo loại làm ở frontend);
   // nếu docs/api.md bắt buộc loai thì thêm vào đây.
   pois: (bbox) => (USE_MOCK ? mockPois(bbox) : request(`/pois?bbox=${bbox.join(',')}`)),
+  // Toàn bộ POI của thành phố (bản đồ nhiệt)
+  poisAll: () => (USE_MOCK ? mockJson('pois.geojson') : request('/pois')),
   // Nguồn, kỳ số liệu, ghi chú từng lớp (bảng nguon_du_lieu): [{ lop, nguon, ky, ghi_chu }]
   sources: () => request('/sources'),
   nganh: () => request('/nganh'),
@@ -152,6 +172,17 @@ export const api = {
   thiTruongTongQuan: () => request(`/thi-truong/tong-quan?ma_tinh=${CITY}`),
   thiTruongPhanCum: (k = 5) => request(`/thi-truong/phan-cum?ma_tinh=${CITY}&k=${k}`),
   thiTruongThieuCung: (nhom, k = 5) => request(`/thi-truong/thieu-cung?ma_tinh=${CITY}&nhom=${nhom}&k=${k}`),
+  // Công ty theo nhóm ngành, thống kê theo xã và cụm tập trung (backend/app/routers/doanh_nghiep.py).
+  // toiThieu null: backend tự chọn theo số công ty đang lọc.
+  doanhNghiep: ({ nhom, banKinh, toiThieu }) => {
+    const qs = new URLSearchParams({ nhom: nhom.join(','), ban_kinh_m: String(banKinh), ma_tinh: CITY });
+    if (toiThieu) qs.set('toi_thieu', String(toiThieu));
+    return requestDetail(`/doanh-nghiep?${qs.toString()}`);
+  },
+  // Vùng đi xe tới được trong `phut` phút quanh một điểm (backend/app/routers/vung_phuc_vu.py)
+  vungPhucVu: ({ lng, lat, phut, nganh }) => requestDetail(
+    `/vung-phuc-vu?lng=${lng}&lat=${lat}&phut=${phut}&nganh=${encodeURIComponent(nganh)}&ma_tinh=${CITY}`,
+  ),
   mpi: (body) => request('/mpi', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

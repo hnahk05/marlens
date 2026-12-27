@@ -24,6 +24,8 @@ const METRICS = [
   { k: 'so_diem_ban', t: 'Điểm bán', en: 'Retail pts' },
   { k: 'so_doi_thu', t: 'Đối thủ', en: 'Competitors' },
   { k: 'khoang_cach_buu_cuc', t: 'Cách bưu cục', en: 'To post office' },
+  { k: 'suc_mua', t: 'Sức mua (ước lượng)', en: 'Spending power (est.)' },
+  { k: 'so_diem_tham_quan', t: 'Điểm tham quan', en: 'Attractions' },
 ];
 const ALWAYS = ['dan_so', 'mat_do'];
 // Theo ngôn ngữ đang chọn (fmtNumber đọc VI/EN)

@@ -91,7 +91,7 @@ function GroupPicker({ items, value, onChange, line }) {
 // Bảng 6 lớp dữ liệu của Đà Nẵng
 export default function LayerPanel() {
   const {
-    layers, setLayer, metric, setMetric, poiTypes, setPoiTypes, poiInfo, wardFc, cityStats,
+    layers, setLayer, metric, setMetric, poiTypes, setPoiTypes, poiInfo, poiMode, setPoiMode, wardFc, cityStats,
     roadGroups, setRoadGroups, companyGroups, setCompanyGroups, companyMsg,
   } = useMapData();
   const { lang, tr, tx } = useLang();
@@ -113,8 +113,21 @@ export default function LayerPanel() {
         <RoadZoomHint />
       </LayerRow>
       <LayerRow title={tr('Điểm POI', 'Points of interest')} count={so(cityStats.so_poi)} checked={layers.poi} onChange={(v) => setLayer('poi', v)}>
+        <Radio.Group
+          size="small"
+          optionType="button"
+          buttonStyle="solid"
+          value={poiMode}
+          onChange={(e) => setPoiMode(e.target.value)}
+          options={[
+            { label: tr('Điểm', 'Points'), value: 'diem' },
+            { label: tr('Bản đồ nhiệt', 'Heatmap'), value: 'nhiet' },
+          ]}
+        />
         <div className={poiInfo.hint ? 'ml-layer-hint is-warn' : 'ml-layer-hint'}>
-          {tx(poiInfo.hint) || tr(`${fmtNumber(poiInfo.count)} điểm trong khung nhìn`, `${fmtNumber(poiInfo.count)} points in view`)}
+          {tx(poiInfo.hint) || (poiInfo.all
+            ? tr(`${fmtNumber(poiInfo.count)} điểm trên toàn thành phố. Màu càng đậm là càng dày đặc, cam là dày nhất.`, `${fmtNumber(poiInfo.count)} points across the city. Darker means denser; orange is densest.`)
+            : tr(`${fmtNumber(poiInfo.count)} điểm trong khung nhìn`, `${fmtNumber(poiInfo.count)} points in view`))}
         </div>
         <GroupPicker items={POI_TYPES.map((t) => ({ ...t, name: term(lang, 'poi', t.code, t.label) }))} value={poiTypes} onChange={setPoiTypes} />
       </LayerRow>

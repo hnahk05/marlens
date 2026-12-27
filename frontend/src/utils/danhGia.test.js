@@ -18,7 +18,7 @@ test('câu kết luận có số và đổi theo ngôn ngữ', () => {
 });
 
 test('mọi ngành MPI có nhóm nhu cầu, danh sách khảo sát đủ hai thứ tiếng', () => {
-  assert.deepEqual(Object.keys(NGANH_NHOM).sort(), ['an_uong', 'bach_hoa', 'dien_tu', 'my_pham', 'nha_cua', 'thoi_trang']);
+  assert.deepEqual(Object.keys(NGANH_NHOM).sort(), ['an_uong', 'bach_hoa', 'dien_tu', 'du_lich_luu_tru', 'my_pham', 'nha_cua', 'thoi_trang']);
   assert.ok(CAN_KHAO_SAT.length >= 5);
   for (const [vi, en] of CAN_KHAO_SAT) assert.ok(vi && en);
 });

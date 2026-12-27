@@ -15,6 +15,8 @@ MPI là điểm từ 0 đến 100 dùng để xếp hạng các xã/phường H�
 | `so_diem_ban` | Số điểm bán lẻ được ghi nhận | Cao hơn có lợi | điểm |
 | `khoang_cach_buu_cuc` | Khoảng cách tới bưu cục gần nhất | Thấp hơn có lợi | km |
 | `so_doi_thu` | Số đối thủ thuộc ngành đang chọn được ghi nhận | Thấp hơn có lợi | điểm |
+| `suc_mua` | Sức mua ước lượng (GĐ6, xem mục dưới) | Cao hơn có lợi | điểm |
+| `so_diem_tham_quan` | Số điểm tham quan, di tích, bảo tàng (POI `du_lich`, GĐ6) | Cao hơn có lợi | điểm |
 
 1. Chuẩn hóa từng chỉ tiêu trong cùng tập khu vực bằng `x = (v - min) / (max - min)`. Lấy `min` và `max` từ các giá trị hữu hạn của chỉ tiêu đó, kể cả ở vùng thiếu chỉ tiêu khác. Với chỉ tiêu chiều âm, dùng `1 - x`. Nếu các giá trị hợp lệ đều bằng nhau, gán `0,5` cho các giá trị hợp lệ; giá trị thiếu vẫn thiếu.
 2. Trọng số phải hữu hạn, không âm và có ít nhất một trọng số dương. Chia từng trọng số cho tổng để tổng sau chuẩn hóa bằng 1. Điểm là `MPI = 100 × Σ(wᵢ × xᵢ)`, với `xᵢ` là điểm đã xét chiều tác động.
@@ -23,20 +25,40 @@ MPI là điểm từ 0 đến 100 dùng để xếp hạng các xã/phường H�
 
 ## Trọng số mặc định theo ngành
 
-| Ngành | Dân số | Mật độ | Điểm bán | Bưu cục | Đối thủ |
-|---|---:|---:|---:|---:|---:|
-| Làm đẹp – mỹ phẩm | 25% | 25% | 15% | 20% | 15% |
-| Nhà cửa – Đời sống | 30% | 20% | 15% | 20% | 15% |
-| Thời trang | 25% | 25% | 20% | 15% | 15% |
-| Bách hóa – Thực phẩm | 35% | 30% | 0% | 5% | 30% |
-| Điện thoại – Điện tử | 25% | 20% | 25% | 15% | 15% |
-| Ăn uống | 20% | 30% | 25% | 0% | 25% |
+Từ GĐ6 (27/12/2026), sau khi thêm sức mua và điểm tham quan:
 
-Bách hóa không tính điểm bán để tránh dùng siêu thị và cửa hàng tiện lợi vừa làm điểm bán, vừa làm đối thủ. Kịch bản Ăn uống không tính khoảng cách bưu cục vì không dựa vào giao hàng qua bưu cục.
+| Ngành | Dân số | Mật độ | Điểm bán | Bưu cục | Đối thủ | Sức mua | Tham quan |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Làm đẹp – mỹ phẩm | 20% | 20% | 15% | 20% | 10% | 15% | 0% |
+| Nhà cửa – Đời sống | 25% | 15% | 15% | 20% | 15% | 10% | 0% |
+| Thời trang | 20% | 20% | 15% | 15% | 15% | 15% | 0% |
+| Bách hóa – Thực phẩm | 35% | 30% | 0% | 5% | 25% | 5% | 0% |
+| Điện thoại – Điện tử | 20% | 15% | 20% | 15% | 15% | 15% | 0% |
+| Ăn uống | 15% | 25% | 20% | 0% | 20% | 10% | 10% |
+| Du lịch – lưu trú | 0% | 10% | 15% | 0% | 30% | 0% | 45% |
+
+Bách hóa không tính điểm bán để tránh dùng siêu thị và cửa hàng tiện lợi vừa làm điểm bán, vừa làm đối thủ. Kịch bản Ăn uống không tính khoảng cách bưu cục vì không dựa vào giao hàng qua bưu cục. Ăn uống có 10% điểm tham quan vì khách du lịch là một phần lớn khách ăn uống ở Đà Nẵng, Hội An.
+
+Du lịch – lưu trú: khách là du khách nên không tính dân số và bưu cục; điểm tham quan có trọng số lớn nhất. Không tính sức mua vì khách sạn 4–5 sao vừa nằm trong sức mua, vừa là đối thủ (cùng lý do với Bách hóa).
+
+Bộ trọng số 5 chỉ tiêu trước GĐ6 (Mỹ phẩm 25/25/15/20/15...) vẫn giữ trong `analysis/do_nhay.py` để báo cáo độ nhạy GĐ3 tái lập được.
+
+## Sức mua ước lượng — GĐ6
+
+Không có số liệu thu nhập hay chi tiêu theo xã/phường, nên sức mua được **ước lượng gián tiếp** từ những nơi thường mọc lên ở khu có nhiều tiền chi tiêu:
+
+```text
+suc_mua = số ngân hàng/ATM + 3 × số khách sạn 4–5 sao + 5 × số trung tâm thương mại
+```
+
+- Ba thành phần đếm trong ranh giới từng xã/phường từ POI OpenStreetMap, có sẵn trong VIEW `chi_tieu_xa` (cột `so_ngan_hang`, `so_ks_cao_cap`, `so_tttm`, `suc_mua`).
+- Hệ số 3 và 5: khách sạn cao cấp và TTTM hiếm hơn nhiều so với ATM (Đà Nẵng có 510 ngân hàng/ATM, 63 khách sạn được nhận là 4–5 sao, 11 TTTM trên OSM) và cho tín hiệu mạnh hơn. Đây là lựa chọn của nhóm, không phải hệ số đo được; có thể đổi trong `backend/sql/views.sql`.
+- **Khách sạn 4–5 sao** (hàm `la_ks_cao_cap` trong `views.sql`): dùng thẻ `stars` của OSM (cột `poi.sao`) nếu có; dữ liệu hiện tại hầu như không có thẻ này, nên dùng thêm quy tắc theo tên: khu nghỉ dưỡng ("resort") và thương hiệu cao cấp có ở Đà Nẵng, Hội An (Marriott, Hyatt, InterContinental, Sheraton, Novotel, Pullman, Hilton Da Nang, Meliá, Radisson, Furama, Vinpearl, Crowne Plaza, Mường Thanh Luxury, Wyndham, Four Seasons...). Bỏ tên có motel, hostel, homestay, nhà nghỉ và Tru by Hilton. Quy tắc này bỏ sót khách sạn 4–5 sao mang tên thường và có thể tính nhầm vài resort nhỏ.
+- Sức mua là **chỉ báo thay thế** (proxy): nó đo mức độ có ngân hàng, khách sạn cao cấp, TTTM, gần với khu thương mại – du lịch, chứ không đo thu nhập của dân cư. 66/94 xã/phường có sức mua 0 vì OSM chưa ghi ngân hàng/ATM, khách sạn cao cấp hay TTTM nào ở đó, 58 trong số đó là xã (không phải phường). Cần khảo sát thực tế trước khi kết luận.
 
 ## Ví dụ tính tay — số liệu mô phỏng
 
-Dùng trọng số mặc định Mỹ phẩm. Các vùng A, B, C không đại diện cho xã/phường thật.
+Dùng bộ trọng số Mỹ phẩm 5 chỉ tiêu trước GĐ6 (25/25/15/20/15). Các vùng A, B, C không đại diện cho xã/phường thật.
 
 | Vùng | Dân số | Mật độ | Điểm bán | Bưu cục (km) | Đối thủ | Điểm thành phần theo thứ tự bảng trên | MPI | Hạng |
 |---|---:|---:|---:|---:|---:|---|---:|---:|

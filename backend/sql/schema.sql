@@ -17,6 +17,8 @@ CREATE TABLE IF NOT EXISTS poi (id SERIAL PRIMARY KEY, ten TEXT, loai TEXT, ma_x
   geom geometry(Point, 4326));
 ALTER TABLE poi ADD COLUMN IF NOT EXISTS dia_chi TEXT;
 ALTER TABLE poi ADD COLUMN IF NOT EXISTS nguon TEXT;
+-- Hạng sao của cơ sở lưu trú (thẻ stars của OpenStreetMap), NULL khi nguồn không ghi.
+ALTER TABLE poi ADD COLUMN IF NOT EXISTS sao SMALLINT;
 
 -- Công ty: gộp OpenStreetMap và Overture Maps, mỗi điểm ghi nguồn và mã gốc.
 -- tin_cay: độ tin cậy 0-1 do Overture cung cấp, NULL với điểm OpenStreetMap.

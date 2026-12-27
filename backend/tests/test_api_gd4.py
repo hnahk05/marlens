@@ -19,6 +19,8 @@ CHI_TIEU_XA = [
     "mat_do",
     "so_diem_ban",
     "khoang_cach_buu_cuc",
+    "suc_mua",
+    "so_diem_tham_quan",
 ]
 KEYS_KHU_VUC = {
     "ma", "cap", "ten", "loai", "ma_tinh", "ten_tinh", "tam", "chi_tieu",

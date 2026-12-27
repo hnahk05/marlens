@@ -16,8 +16,11 @@
 Nguồn và hạn chế của từng lớp: [data/sources.md](data/sources.md), [data/data_quality.md](data/data_quality.md). Các báo cáo giai đoạn trong `docs/` và thư mục `analysis/` mô tả bản Hà Nội trước đây.
 
 **Tính năng phân tích**
-- 6 ngành: Làm đẹp – mỹ phẩm, Nhà cửa – Đời sống, Thời trang, Bách hóa – Thực phẩm, Điện thoại – Điện tử, Ăn uống (không gồm y tế, dược).
-- Chọn ngành thì hệ thống đổi nhóm đối thủ và trọng số mặc định; người dùng có thể chỉnh trọng số MPI để xếp hạng và so sánh khu vực.
+- 7 ngành: Làm đẹp – mỹ phẩm, Nhà cửa – Đời sống, Thời trang, Bách hóa – Thực phẩm, Điện thoại – Điện tử, Ăn uống, Du lịch – lưu trú (không gồm y tế, dược).
+- Chọn ngành thì hệ thống đổi nhóm đối thủ và trọng số mặc định; người dùng có thể chỉnh trọng số 7 chỉ tiêu MPI (dân số, mật độ, điểm bán, bưu cục, đối thủ, sức mua ước lượng, điểm tham quan) để xếp hạng và so sánh khu vực. Sức mua ước lượng từ ngân hàng/ATM, khách sạn 4–5 sao và TTTM ([cách tính](docs/mpi.md)).
+- **Vùng phục vụ:** bấm một điểm trên bản đồ để xem vùng đi xe tới được trong 5, 10 hoặc 15 phút, số dân ước tính và đối thủ cùng ngành bên trong.
+- **Doanh nghiệp:** lọc công ty theo nhóm ngành, xem cụm tập trung (DBSCAN), bản đồ nhiệt và xã/phường có nhiều công ty nhất.
+- Lớp điểm POI xem được dạng chấm hoặc **bản đồ nhiệt** để thấy khu dày đặc.
 - Mỗi lớp dữ liệu ghi rõ nguồn và kỳ số liệu.
 - Kịch bản demo: shop mỹ phẩm online chọn nơi mở điểm giao nhận, sau đó đổi sang ngành Ăn uống để so sánh.
 

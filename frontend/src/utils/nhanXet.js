@@ -4,7 +4,7 @@
 // (đối thủ, khoảng cách bưu cục), nên ở mọi chỉ tiêu: giá trị cao = thuận lợi.
 // Mọi hàm nhận thêm lang ('vi' mặc định | 'en') để câu đổi theo nút VI/EN.
 
-const KEYS = ['dan_so', 'mat_do', 'so_diem_ban', 'khoang_cach_buu_cuc', 'so_doi_thu'];
+const KEYS = ['dan_so', 'mat_do', 'so_diem_ban', 'khoang_cach_buu_cuc', 'so_doi_thu', 'suc_mua', 'so_diem_tham_quan'];
 
 // Cách nói khi chỉ tiêu thuận lợi / bất lợi, và khi hơn / kém nơi khác.
 const LOI = {
@@ -14,6 +14,8 @@ const LOI = {
     so_diem_ban: { manh: 'nhiều điểm bán lẻ', yeu: 'ít điểm bán lẻ', hon: 'nhiều điểm bán lẻ hơn' },
     khoang_cach_buu_cuc: { manh: 'gần bưu cục', yeu: 'xa bưu cục', hon: 'gần bưu cục hơn' },
     so_doi_thu: { manh: 'ít đối thủ cùng ngành', yeu: 'nhiều đối thủ cùng ngành', hon: 'ít đối thủ hơn' },
+    suc_mua: { manh: 'sức mua ước lượng cao', yeu: 'sức mua ước lượng thấp', hon: 'sức mua ước lượng cao hơn' },
+    so_diem_tham_quan: { manh: 'nhiều điểm tham quan', yeu: 'ít điểm tham quan', hon: 'nhiều điểm tham quan hơn' },
   },
   en: {
     dan_so: { manh: 'large population', yeu: 'small population', hon: 'a larger population' },
@@ -21,6 +23,8 @@ const LOI = {
     so_diem_ban: { manh: 'many retail points', yeu: 'few retail points', hon: 'more retail points' },
     khoang_cach_buu_cuc: { manh: 'close to a post office', yeu: 'far from post offices', hon: 'a closer post office' },
     so_doi_thu: { manh: 'few same-industry competitors', yeu: 'many same-industry competitors', hon: 'fewer competitors' },
+    suc_mua: { manh: 'high estimated spending power', yeu: 'low estimated spending power', hon: 'higher estimated spending power' },
+    so_diem_tham_quan: { manh: 'many attractions', yeu: 'few attractions', hon: 'more attractions' },
   },
 };
 
