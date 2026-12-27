@@ -16,6 +16,9 @@ CHIEU = {
     "so_diem_ban": 1,
     "khoang_cach_buu_cuc": -1,
     "so_doi_thu": -1,
+    # GĐ6: sức mua ước lượng (ngân hàng/ATM, khách sạn 4–5 sao, TTTM) và điểm tham quan
+    "suc_mua": 1,
+    "so_diem_tham_quan": 1,
 }
 
 

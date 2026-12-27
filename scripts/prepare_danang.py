@@ -159,6 +159,12 @@ def dia_chi(t: dict) -> str | None:
     return so_nha or t.get("addr:full") or None
 
 
+def so_sao(t: dict) -> int | None:
+    """Hạng sao của cơ sở lưu trú từ thẻ stars (ví dụ "4", "4S", "3.5"); không có hoặc lạ thì None."""
+    m = re.match(r"\s*([1-7])(?![0-9])", t.get("stars") or "")
+    return int(m[1]) if m else None
+
+
 def toa_do(x: dict) -> tuple[float, float]:
     c = x.get("center", x)
     return c["lon"], c["lat"]
@@ -185,11 +191,15 @@ def poi(trong) -> None:
         if not trong(lng, lat):
             ngoai += 1
             continue
-        features.append(diem(lng, lat, {
+        props = {
             "id": len(features) + 1,
             "ten": t.get("name") or t.get("name:vi") or t.get("name:en"),
             "loai": loai, "dia_chi": dia_chi(t), "nguon": f"OpenStreetMap {x['type']}/{x['id']}",
-        }))
+        }
+        # Hạng sao chỉ ghi cho cơ sở lưu trú có thẻ stars (chỉ tiêu sức mua, backend/sql/views.sql)
+        if loai == "luu_tru" and (sao := so_sao(t)):
+            props["sao"] = sao
+        features.append(diem(lng, lat, props))
         dem[loai] += 1
     (OUT / "pois.geojson").write_text(fc(features), encoding="utf-8")
     print(f"POI: {len(features)} (ngoài ranh giới {ngoai}, thiếu tên {sum(not f['properties']['ten'] for f in features)})", dem)
