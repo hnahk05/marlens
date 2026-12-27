@@ -22,23 +22,25 @@ Hỏi đáp: tra `docs/phan-bien-mpi.md` (TV4 trả lời phần MPI, TV1 phần
 1. `git checkout main` (sau khi gắn `v1.0`) hoặc `develop`; `git pull`.
 2. Kiểm tra `frontend/.env` có `VITE_WEMAP_TOKEN`. Bấm đúp `run.bat` → chờ `http://localhost:5173`.
    - Máy Python 3.11 lần đầu cài lại: xóa `backend\.venv` rồi chạy `run.bat` (bản sửa BUG-G5-01).
-3. Mở trước một lượt khi có mạng: Phân tích → Tính Mỹ phẩm; `/so-sanh?ma=00292,00070,00322` (lưu tuyến WeRouting vào trình duyệt).
+3. Mở trước một lượt khi có mạng: Phân tích → Tính Mỹ phẩm → **So sánh 3 khu vực này** (lưu tuyến WeRouting vào trình duyệt).
 4. Cửa sổ trình duyệt ≥ 1280 px, zoom 100%, tắt thông báo hệ thống, đóng tab khác.
 5. Mở sẵn tab dự phòng: `http://localhost:8000/docs` và file video dự phòng.
 6. Không chạy hai bản frontend cùng lúc (`run.bat` báo “Found another Vite dev process” → chạy `stop.bat` trước).
 
 ## 3. Kịch bản demo trực tiếp (4:30)
 
+> **Cập nhật 27/12/2026:** bước 4–8 (phần MPI) đã theo bản Đà Nẵng. Bước 1–3 và 9 vẫn là bản Hà Nội, cần TV5/TV3 cập nhật. Thời gian WeRouting ở bước 7 có thể lệch nhẹ khi gọi lại.
+
 | # | Mốc | Thao tác | Kết quả phải thấy | Lời thuyết minh (tóm tắt) |
 |---|---:|---|---|---|
 | 1 | 0:00 | **Bản đồ** → chọn Hà Nội → bấm phường Cửa Nam | 126 xã/phường; popup 52.751 người, 31.399,4 người/km² | Ranh giới sau sáp nhập 2025, số liệu theo NQ 1656 |
 | 2 | 0:30 | Bật **Điểm bán (OpenStreetMap)**, phóng to trung tâm | Điểm màu theo 10 loại | POI OSM 12/2026, 6.998 điểm |
 | 3 | 0:50 | **Tìm kiếm**: gõ “ba dinh” → chọn; **Tìm địa chỉ** “Bach Khoa Ha Noi” → chọn Chợ Bách Khoa | Bay tới Ba Đình; bay tới chợ | Tìm không dấu ở CSDL; địa chỉ bằng WeGeocoder |
-| 4 | 1:30 | **Phân tích**, ngành Làm đẹp – mỹ phẩm, bấm **Tính** | Bạch Mai 80,33 · Hoàn Kiếm 78,44 · Tương Mai 77,61; bản đồ tô 5 bậc | 5 chỉ tiêu, min–max, trọng số 25/25/15/20/15 |
-| 5 | 2:00 | Kéo “Khoảng cách tới bưu cục” lên cao, **Tính**; rồi **Về mặc định**, **Tính** | Tỷ lệ tự chuẩn hóa tổng 100%; bảng và bản đồ đổi cùng lúc | Người dùng tự đặt ưu tiên; xem bảng độ nhạy ở slide 11 |
-| 6 | 2:40 | Bấm dòng **Bạch Mai**, mở (+) | Bay tới phường; đóng góp từng chỉ tiêu | Bạch Mai mạnh nhờ mật độ, gần bưu cục |
-| 7 | 3:00 | **So sánh** (hoặc dán `/so-sanh?ma=00292,00070,00322`) | MPI 80,3/78,4/77,6; khối thời gian 1/2/2 phút, 3 tuyến WeRouting | Chọn Bạch Mai: MPI cao nhất, 0,6 km tới Bưu cục Bách Khoa |
-| 8 | 3:40 | Quay lại **Phân tích** → **Ăn uống** → **Tính** | Tương Mai lên 2, Hoàn Kiếm xuống 5 | Ngành khác → trọng số và đối thủ khác; không so điểm tuyệt đối giữa 2 ngành |
+| 4 | 1:30 | **Phân tích**, ngành Làm đẹp – mỹ phẩm, bấm **Tính** | Thanh Khê 80,28 · Hải Châu 77,37 · An Hải 61,88; bản đồ tô 5 bậc; dòng “chưa ghi nhận đối thủ” cho Thanh Khê, Hải Châu | 7 chỉ tiêu, min–max, trọng số 20/20/15/20/10/15/0; 0 đối thủ có thể do bản đồ thiếu dữ liệu nên không khen |
+| 5 | 2:00 | Kéo “Khoảng cách tới bưu cục” lên 100, **Tính**; rồi **Về mặc định**, **Tính** | Tỷ lệ bưu cục tự đổi thành 55,6%; Hải Châu (87,36) bám sát Thanh Khê (88,11) | Người dùng tự đặt ưu tiên; xem bảng độ nhạy ở slide 11 |
+| 6 | 2:40 | Bấm dòng **Thanh Khê**, mở (+) | Bay tới phường; đóng góp từng chỉ tiêu | Thanh Khê mạnh nhờ dân số, mật độ cao nhất thành phố và gần bưu cục |
+| 7 | 3:00 | Bấm **So sánh 3 khu vực này** ở phần Kết luận | MPI 80,3/77,4/61,9; khối thời gian 3/1/2 phút, 3 tuyến WeRouting | Ưu tiên khảo sát Thanh Khê: MPI cao nhất, 2,6 km đường ô tô tới bưu cục; cần kiểm tra đối thủ thực tế |
+| 8 | 3:40 | Lên lại phần chọn ngành → **Du lịch – lưu trú** → **Tính** | Sơn Trà 75,67 · Hải Vân 69,69 · Bà Nà 57,61 | Ngành khác → trọng số và đối thủ khác; không so điểm tuyệt đối giữa 2 ngành. Hải Vân cao chủ yếu nhờ điểm ngắm cảnh |
 | 9 | 4:10 | **Nguồn** | 5 lớp có nguồn, kỳ | MPI để ưu tiên khảo sát, không dự báo doanh thu |
 
 **Nếu sự cố:**
@@ -46,7 +48,7 @@ Hỏi đáp: tra `docs/phan-bien-mpi.md` (TV4 trả lời phần MPI, TV1 phần
 | Sự cố | Xử lý |
 |---|---|
 | Mất mạng, nền bản đồ không tải | Tiếp tục bảng xếp hạng, So sánh (tuyến đã lưu); nói rõ WeMap cần mạng |
-| Backend lỗi | `http://localhost:8000/docs` → `POST /api/mpi` với `{"ma_tinh":"01","nganh":"my_pham"}` |
+| Backend lỗi | `http://localhost:8000/docs` → `POST /api/mpi` với `{"ma_tinh":"48","nganh":"my_pham"}` |
 | Trang trắng / treo | F5; vẫn lỗi → chuyển sang video dự phòng ngay, không gỡ lỗi trước hội đồng |
 | Quá 4:30 | Bỏ bước 2 và 9 |
 
