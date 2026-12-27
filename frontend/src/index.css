@@ -122,6 +122,26 @@ body {
   box-shadow: 0 4px 14px rgba(13,36,64,.12);
 }
 
+/* Nút chuyển bản đồ nền Bản đồ / Vệ tinh (góc dưới trái, trên logo WeMap) */
+.ml-basemap {
+  position: absolute;
+  left: 10px;
+  bottom: 34px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.ml-basemap .ant-segmented { box-shadow: 0 2px 8px rgba(13,36,64,.25); }
+.ml-basemap-labels {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 2px 8px rgba(13,36,64,.2);
+  font-size: 12px;
+}
+
 /* Thẻ khuyến nghị và đường tới bưu cục (So sánh) */
 .ml-reco {
   margin-top: 12px;
