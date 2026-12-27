@@ -50,6 +50,9 @@ const ROAD_LAYERS = [
 const GROUP = Object.fromEntries(ROAD_GROUPS.map((g) => [g.code, g]));
 
 // Mã nhóm khớp cột cong_ty.nhom (scripts/prepare_danang.py)
+// Số doanh nghiệp đang hoạt động ở TP Đà Nẵng, để nói lớp công ty phủ được bao nhiêu (scripts/load_data.py)
+export const DN_DANG_HOAT_DONG = 61000;
+export const NGUON_DN = ['Sở Tài chính Đà Nẵng, báo Tuổi Trẻ 17/4/2026', 'Đà Nẵng Department of Finance, Tuổi Trẻ, 17 Apr 2026'];
 // Màu nhóm ngành: theo bảng màu biểu đồ chung (charts/chartTheme.js), "Khác" là xám
 export const COMPANY_GROUPS = [
   { code: 'xay_dung_bds', label: 'Xây dựng, bất động sản', en: 'Construction, real estate', color: '#f47230' },
@@ -58,6 +61,7 @@ export const COMPANY_GROUPS = [
   { code: 'cong_nghe', label: 'Công nghệ, viễn thông', en: 'Technology, telecom', color: '#6a4ce2' },
   { code: 'du_lich_van_tai', label: 'Du lịch, vận tải', en: 'Travel, transport', color: '#00b894' },
   { code: 'tai_chinh_phap_ly', label: 'Tài chính, pháp lý', en: 'Finance, legal', color: '#ee7fac' },
+  { code: 'dich_vu_dn', label: 'Dịch vụ doanh nghiệp', en: 'Business services', color: '#f2a600' },
   { code: 'khac', label: 'Khác', en: 'Other', color: '#8a94a3' },
 ];
 

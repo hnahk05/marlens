@@ -10,8 +10,8 @@
 | Xã/phường | 94 đơn vị: 23 phường, 70 xã, 1 đặc khu | Vietnamese Provinces Database |
 | Đường phố, ngõ ngách | 81.148 đoạn, 21.430 km | OpenStreetMap |
 | Điểm POI | 10.175 điểm, 20 loại | OpenStreetMap |
-| Dân số theo xã/phường | Số dân và mật độ, 94/94 đơn vị | Wikipedia tiếng Việt |
-| Công ty | 3.147 điểm có tọa độ, ghi nguồn từng điểm | OpenStreetMap, Overture Maps |
+| Dân số theo xã/phường | Số dân và mật độ, 94/94 đơn vị | Cổng sắp xếp ĐVHC sapnhap.bando.com.vn (Bộ NN&MT) |
+| Công ty | 5.772 điểm có tọa độ (khoảng 9,5% trong hơn 61.000 doanh nghiệp đang hoạt động), 8 nhóm ngành, ghi nguồn từng điểm | OpenStreetMap, Overture Maps |
 
 Nguồn và hạn chế của từng lớp: [data/sources.md](data/sources.md), [data/data_quality.md](data/data_quality.md). Các báo cáo giai đoạn trong `docs/` và thư mục `analysis/` mô tả bản Hà Nội trước đây.
 

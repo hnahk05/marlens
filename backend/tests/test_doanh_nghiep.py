@@ -37,7 +37,7 @@ def conn(poi_client):
 
 def test_tat_ca_nhom(poi_client, conn):
     d = poi_client.get("/api/doanh-nghiep").json()
-    assert d["tong"] == conn.execute("SELECT count(*) FROM cong_ty").fetchone()[0]
+    assert d["tong"] == d["tong_tat_ca"] == conn.execute("SELECT count(*) FROM cong_ty").fetchone()[0]
     assert sum(d["theo_nhom"].values()) == d["tong"]
     assert d["toi_thieu"] == toi_thieu_mac_dinh(d["tong"]) and d["ban_kinh_m"] == 200
     # Mọi công ty đều gán được xã nên tổng theo xã bằng tổng
@@ -59,7 +59,7 @@ def test_tat_ca_nhom(poi_client, conn):
 def test_loc_mot_nhom(poi_client, conn):
     d = poi_client.get("/api/doanh-nghiep", params={"nhom": "xay_dung_bds"}).json()
     n = conn.execute("SELECT count(*) FROM cong_ty WHERE nhom = 'xay_dung_bds'").fetchone()[0]
-    assert d["nhom"] == ["xay_dung_bds"] and d["tong"] == n and d["theo_nhom"] == {"xay_dung_bds": n}
+    assert d["nhom"] == ["xay_dung_bds"] and d["tong"] == n < d["tong_tat_ca"] and d["theo_nhom"] == {"xay_dung_bds": n}
     assert d["cum"]["features"], "nhóm xây dựng, bất động sản phải có cụm"
     assert all(f["properties"]["theo_nhom"].keys() == {"xay_dung_bds"} for f in d["cum"]["features"])
 

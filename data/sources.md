@@ -10,12 +10,32 @@ Tải bằng `scripts/fetch_danang.py`, chuẩn hóa bằng `scripts/prepare_dan
 | :--- | :--- | :--- | :--- |
 | Địa giới, 94 xã/phường | `wards_danang.geojson` | [Vietnamese Provinces Database](https://github.com/thanglequoc/vietnamese-provinces-database) (gốc: `sapnhap.bando.com.vn`) | MIT |
 | Dân số, diện tích toàn thành phố | `population_tinh.csv` | Nghị quyết 202/2025/QH15 | Văn bản nhà nước |
-| Dân số theo xã/phường | `population_danang.csv` | Wikipedia tiếng Việt, bài Đà Nẵng | CC BY-SA |
+| Dân số, diện tích theo xã/phường | `population_danang.csv` | Cổng sắp xếp ĐVHC [sapnhap.bando.com.vn](https://sapnhap.bando.com.vn) (Bộ Nông nghiệp và Môi trường), bản lưu trong Vietnamese Provinces Database | Văn bản nhà nước |
 | Đường phố, ngõ/kiệt | `roads_danang.geojson.gz` | OpenStreetMap qua Overpass | ODbL |
 | POI | `pois.geojson` | OpenStreetMap qua Overpass | ODbL |
-| Công ty | `companies_danang.geojson` | OpenStreetMap (186 điểm); [Overture Maps](https://overturemaps.org) Places 2026-11-18.0 (còn lại) | ODbL; theo từng nguồn của Overture |
+| Công ty | `companies_danang.geojson` | OpenStreetMap (186 điểm); [Overture Maps](https://overturemaps.org) Places 2026-12-16.0 (5.586 điểm) | ODbL; theo từng nguồn của Overture (CDLA Permissive 2.0, Apache 2.0, CC0) |
 
 Bản đồ nền là WeMap. Không dùng dữ liệu Google Maps.
+
+### Dân số theo xã/phường (cập nhật 27/12/2026)
+
+- **Nguồn:** cổng thông tin sắp xếp đơn vị hành chính `sapnhap.bando.com.vn` của Bộ Nông nghiệp và Môi trường. Cổng ghi diện tích (`a07_dt`) và quy mô dân số (`a08_ds`) của từng xã/phường mới, lấy từ đề án sắp xếp đơn vị hành chính cấp xã năm 2025 (Nghị quyết 1659/NQ-UBTVQH15 ngày 16/6/2025 chỉ ghi các xã gộp vào nhau, không ghi số liệu). Máy chủ của cổng chỉ mở trong nước, nên script đọc bản lưu thuộc tính cổng trong kho [Vietnamese Provinces Database](https://github.com/thanglequoc/vietnamese-provinces-database) (`dataset-generation-scripts/resources/gis/sapnhapbando_geojson/xa*.geojson`), ghép với ranh giới theo mã `gisServerId`.
+- **Kỳ số liệu:** 2025 (đề án sắp xếp cấp xã). Cột `ky` ghi `2025 (đề án sắp xếp ĐVHC cấp xã)`.
+- **Cách xử lý (`fetch_danang.py dan_so`, `prepare_danang.py`):**
+  1. Lấy dân số, diện tích của 94 đơn vị trên cổng.
+  2. Cổng lưu dân số dạng số thập phân với dấu chấm ngăn nghìn, nên số có 0 ở cuối bị mất 0 (ví dụ Thanh Khê "201.240" thành `20124`, Bàn Thạch "36.800" thành `368`). 14 xã này được thêm lại số 0 (`SUA_SO_0` trong script); mỗi số sau khi sửa khớp đúng số đăng trên báo và Wikipedia. Cột `ghi_chu` của CSV ghi số gốc trên cổng.
+  3. Đặc khu Hoàng Sa: cổng không ghi dân số. Ghi `0` vì không có dân thường trú (không xếp hạng MPI). Diện tích theo cổng là 350 km² (nhiều tài liệu khác ghi 305 km²).
+- **So với bản trước (Wikipedia):** 92/94 xã giữ nguyên số. Khác 2 xã: Quảng Phú 29.401 người (trước 28.845, số mà báo Nhân Dân cũng dùng) và Nam Giang 4.979 người (trước 4.301). Tổng tăng 1.234 người, từ 3.121.681 lên **3.122.915**; diện tích tổng từ 11.868,08 lên 11.913,08 km² (do Hoàng Sa).
+- **Đối chiếu:** tổng 94 xã cao hơn khoảng 1,9% so với 3.065.628 người của Nghị quyết 202/2025/QH15 (cấp tỉnh). Hai số liệu đến từ hai hồ sơ khác nhau nên không khớp hẳn.
+
+### Công ty (cập nhật 27/12/2026)
+
+- **Nguồn:** OpenStreetMap (văn phòng, xưởng, nhà máy, tên có loại hình công ty) và Overture Maps Places bản 2026-12-16.0 (phần lớn từ Meta, một ít từ Foursquare, Microsoft, AllThePlaces).
+- **Cách chọn (`prepare_danang.py`):** nhận điểm Overture khi (a) tên có loại hình công ty (công ty, TNHH, cổ phần, JSC, Co., Ltd...) và độ tin cậy ≥ 0,3, hoặc (b) phân loại của Overture là loại hình doanh nghiệp (văn phòng công ty, nhà sản xuất, nhà cung cấp/phân phối, xây dựng, kiến trúc, môi giới bất động sản, phần mềm, viễn thông, lữ hành, vận tải hàng hóa, bảo hiểm, kế toán, luật, công chứng, quảng cáo, tuyển dụng...; danh sách ở `PHAN_LOAI_DN`) và độ tin cậy ≥ 0,6. Cửa hàng bán lẻ, quán ăn, dịch vụ cá nhân chỉ được nhận khi tên có loại hình công ty. Bỏ điểm ngoài 94 xã và điểm trùng (cùng tên trong 300 m).
+- **Xếp ngành:** 8 nhóm. Xét theo thứ tự: từ khóa ngành trong tên (bỏ dấu), rồi phân loại của nguồn, rồi nhánh lớn của phân loại Overture (mua sắm, lưu trú, giao thông); không suy ra được thì để `khac`. Nhóm mới **Dịch vụ doanh nghiệp** (`dich_vu_dn`): quảng cáo, truyền thông, sự kiện, tư vấn, nhân sự, bảo vệ, môi trường.
+- **Kết quả:** 5.772 công ty (trước 3.147). Nhóm `khac` còn 589 điểm (10,2%, trước 1.005 điểm, 32%). Theo nhóm: xây dựng, bất động sản 1.618; sản xuất 809; du lịch, vận tải 796; thương mại 648; công nghệ 614; dịch vụ doanh nghiệp 388; tài chính, pháp lý 310.
+- **Độ phủ:** Đà Nẵng có hơn 61.000 doanh nghiệp đang hoạt động (Sở Tài chính Đà Nẵng, báo [Tuổi Trẻ ngày 17/4/2026](https://tuoitre.vn/da-nang-co-hon-61-000-doanh-nghiep-dang-hoat-dong-gan-2-000-doanh-nghiep-dang-ky-moi-20260417161951701.htm)). Lớp công ty chỉ chiếm khoảng **9,5%** số đó: đây là phần doanh nghiệp có điểm trên bản đồ mở, nghiêng về doanh nghiệp có trang trên mạng xã hội, ở nội thành. Không có dữ liệu đăng ký kinh doanh có tọa độ được phép dùng tự do, nên không bổ sung thêm.
+- **Chưa tải lại OpenStreetMap:** máy làm bản này không gọi được Overpass, nên giữ nguyên 186 điểm OSM của bản trước (xếp lại ngành theo tên). Chạy `fetch_danang.py osm_poi` rồi `prepare_danang.py` trên máy có mạng thì phần OSM được chọn lại đầy đủ theo thẻ gốc.
 
 **Bổ sung GĐ6 (27/12/2026), không tải thêm dữ liệu mới:**
 - **Hạng sao cơ sở lưu trú:** `prepare_danang.py` ghi thuộc tính `sao` (từ thẻ `stars` của OSM) cho POI `luu_tru` khi chạy lại từ dữ liệu thô; `load_data.py` nạp vào cột `poi.sao`. File `pois.geojson` hiện có chưa có thuộc tính này (chưa chạy lại bước tải), nên khách sạn 4–5 sao được nhận theo tên (resort, thương hiệu cao cấp), xem [docs/mpi.md](../docs/mpi.md#sức-mua-ước-lượng--gđ6). Lớp này dùng cho chỉ tiêu sức mua ước lượng.

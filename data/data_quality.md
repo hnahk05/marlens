@@ -4,11 +4,11 @@
 
 ## Đà Nẵng
 
-- **Xã/phường:** 94 đơn vị (23 phường, 70 xã, 1 đặc khu). Hoàng Sa có dân số 0, vẫn hiện trên bản đồ nhưng không xếp hạng MPI.
-- **Dân số:** tổng 94 đơn vị là 3.121.681 người, cao hơn khoảng **1,8%** so với 3.065.628 người của Nghị quyết 202/2025/QH15. Số cấp xã lấy từ Wikipedia và **chưa đối chiếu được với văn bản gốc**.
-- **Diện tích:** tính theo bộ ranh giới; riêng Hoàng Sa ghi 305 km² theo Wikipedia (bộ ranh giới ghi 350 km²).
+- **Xã/phường:** 94 đơn vị (23 phường, 70 xã, 1 đặc khu). Hoàng Sa có dân số 0 (không có dân thường trú), vẫn hiện trên bản đồ nhưng không xếp hạng MPI.
+- **Dân số:** theo cổng sắp xếp ĐVHC `sapnhap.bando.com.vn` (Bộ NN&MT), số liệu đề án sắp xếp cấp xã 2025. Tổng 94 đơn vị là 3.122.915 người, cao hơn khoảng **1,9%** so với 3.065.628 người của Nghị quyết 202/2025/QH15. 14 xã bị cổng làm mất số 0 cuối đã được sửa (xem [sources.md](sources.md#dân-số-theo-xãphường-cập-nhật-27122026)). Quảng Phú: cổng ghi 29.401, báo Nhân Dân ghi 28.845; hệ thống dùng số của cổng.
+- **Diện tích:** theo cổng sắp xếp, trùng với bộ ranh giới; Hoàng Sa 350 km² (nhiều tài liệu khác ghi 305 km²).
 - **Đường:** 81.148 đoạn, 21.430 km. Ngõ/kiệt chưa ai vẽ trên OpenStreetMap thì không có.
-- **Công ty:** 3.147 điểm, gán được xã 100%. Đây **không phải** danh sách đăng ký kinh doanh. Nhóm ngành suy ra từ tên. Xem thử ngẫu nhiên 45 điểm thấy hợp lý, có vài điểm không hẳn là công ty (ví dụ khu công viên phần mềm).
+- **Công ty:** 5.772 điểm, gán được xã 100%, khoảng **9,5%** trong hơn 61.000 doanh nghiệp đang hoạt động của Đà Nẵng. Đây **không phải** danh sách đăng ký kinh doanh. Nhóm ngành suy từ tên và phân loại của nguồn; 589 điểm (10,2%) chưa rõ ngành. Xem thử ngẫu nhiên 50 điểm thấy phần lớn hợp lý; vẫn có điểm không hẳn là công ty (dự án bất động sản, cửa hàng có trang Facebook ghi là nhà phân phối) và điểm xếp sai nhóm, vì dữ liệu Overture lấy nhiều từ trang mạng xã hội do chủ cơ sở tự khai.
 - **POI:** 10.175 điểm, 1.740 điểm không có tên (giữ `null`). Dày ở nội thành, thưa ở miền núi. Số điểm theo loại:
   - `an_uong`: 3.038
   - `luu_tru`: 1.254
