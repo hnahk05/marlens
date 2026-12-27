@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  GIA_DINH_MAC_DINH, doiKieu, nhapSo, phiGiaoHang, phiGiaoNhanh, phiKenhMacDinh, soCuaVung, soSanhTuyen,
+  GIA_DINH_MAC_DINH, doiKieu, nhapSo, phiGiaoHang, phiGiaoNhanh, phiGiaoTB, phiKenhMacDinh, soCuaVung, soSanhTuyen,
   uocTinhGiaoHang,
 } from './giaoHang.js';
 
@@ -42,6 +42,13 @@ test('tính tay: 100.000 dân, shop trả phí giao', () => {
   assert.equal(r.donHoaVon, 163); // 5.000.000 / 30.800
 });
 
+test('đơn nặng nhẹ khác nhau: lấy phí trung bình của 10 đơn', () => {
+  // Miền xa: nhẹ 33.600, vừa 49.350, nặng (32.000 + 9 × 5.000) × 1,05 = 80.850
+  assert.equal(phiGiaoTB('lien_mien_xa', { donVua: 0, donNang: 0 }), 33_600);
+  assert.equal(phiGiaoTB('lien_mien_xa', { donVua: 3, donNang: 1 }), 43_050); // (6 × 33.600 + 3 × 49.350 + 80.850) / 10
+  assert.equal(phiGiaoTB('noi_tinh', { donVua: 10, donNang: 0 }), 31_500);
+});
+
 test('phí giao nhanh Grab: 3 km đầu một giá, sau đó tính theo km', () => {
   assert.equal(phiGiaoNhanh(1), 16_691);
   assert.equal(phiGiaoNhanh(3), 16_691);
@@ -61,13 +68,15 @@ test('giao quanh shop: không mất phí sàn, đơn hỏng mất hai chuyến',
   assert.deepEqual(soSanhTuyen('my_pham', { ...g, kieu: 'gan' }), []);
 });
 
-test('đổi kiểu bán giữ nguyên số của shop đang hiện', () => {
-  const hien = soCuaVung(50_000, { ...g, kieu: 'gan' });
-  const xa = doiKieu(50_000, { ...g, kieu: 'gan' }, 'ca_nuoc');
-  assert.deepEqual(soCuaVung(70_000, xa), hien);
+test('đổi sang bán cả nước: giữ số shop đã nhập, không thu nhỏ theo dân quanh điểm', () => {
+  const quanhShop = { ...g, kieu: 'gan' };
+  assert.equal(soCuaVung(1_000, quanhShop).donGui, 10); // vùng thưa dân
+  const xa = doiKieu(quanhShop, 'ca_nuoc');
+  assert.equal(soCuaVung(1_000, xa).donGui, 1000);
   assert.equal(xa.phiGiao, null);
-  assert.deepEqual(soCuaVung(70_000, doiKieu(70_000, xa, 'gan')), hien);
-  assert.equal(soCuaVung(0, doiKieu(0, { ...g, kieu: 'gan' }, 'ca_nuoc')).donGui, 1000); // vùng không có dân
+  assert.equal(soCuaVung(1_000, doiKieu(xa, 'gan')).donGui, 10); // quay lại như cũ
+  // Nhập số khi đang bán cả nước rồi quay lại: giữ đúng số vừa nhập
+  assert.equal(Math.round(soCuaVung(1_000, doiKieu(nhapSo(1_000, xa, 'donGui', 300), 'gan')).donGui), 300);
 });
 
 test('đổi điểm thì bốn số đi theo dân số mới, sửa một số thì ba số kia giữ nguyên', () => {
@@ -102,6 +111,13 @@ test('kênh riêng không mất phí sàn và 3.000 đồng/đơn', () => {
   assert.equal(uocTinhGiaoHang(100_000, 'my_pham', { ...g, kenh: 'rieng', phiKenh: null }).phiKenh, 0);
 });
 
+test('tiền quảng cáo trừ vào số còn lại và làm tăng số đơn hòa vốn, kể cả bán qua sàn', () => {
+  const [a, b] = [0, 3_000_000].map((quangCao) => uocTinhGiaoHang(100_000, 'my_pham', { ...g, quangCao }));
+  gan(a.conLai - b.conLai, 3_000_000);
+  assert.equal(b.donHoaVon, 260); // 8.000.000 / 30.800
+  assert.equal(uocTinhGiaoHang(100_000, 'my_pham', { ...g, quangCao: null }), null);
+});
+
 test('mỗi đơn đã lỗ thì không có điểm hòa vốn', () => {
   const r = uocTinhGiaoHang(100_000, 'my_pham', { ...g, tienNhap: 171_000_000 });
   assert.ok(r.conLaiMoiDon < 0);
@@ -109,13 +125,13 @@ test('mỗi đơn đã lỗ thì không có điểm hòa vốn', () => {
 });
 
 test('giao càng xa thì một đơn còn lại càng ít', () => {
-  const ds = soSanhTuyen('my_pham', { ...GIA_DINH_MAC_DINH, kieu: 'ca_nuoc', canNang: 1, aiTraShip: 'shop' });
+  const ds = soSanhTuyen('my_pham', { ...GIA_DINH_MAC_DINH, kieu: 'ca_nuoc', donVua: 5, aiTraShip: 'shop' });
   assert.deepEqual(ds.map((t) => t.tuyen), ['noi_tinh', 'noi_mien', 'lien_mien_gan', 'lien_mien_xa']);
   for (let i = 1; i < ds.length; i += 1) assert.ok(ds[i].conLai < ds[i - 1].conLai);
 });
 
 test('ô trống hoặc ngoài khoảng thì không tính', () => {
-  for (const sai of [{ tienBan: null }, { tienNhap: null }, { coDinh: -1 }, { donTra: 1000 }, { donTra: null }, { donGui: null }, { donGui: 0 }, { canNang: 0 }, { canNang: 20 }]) {
+  for (const sai of [{ tienBan: null }, { tienNhap: null }, { coDinh: -1 }, { donTra: 1000 }, { donTra: null }, { donGui: null }, { donGui: 0 }, { donVua: null }, { donVua: 6, donNang: 5 }]) {
     assert.equal(uocTinhGiaoHang(100_000, 'my_pham', { ...g, ...sai }), null);
     assert.deepEqual(soSanhTuyen('my_pham', { ...g, ...sai }), []);
   }

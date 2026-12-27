@@ -2,7 +2,7 @@ import { Alert, Button, Card, InputNumber, Segmented, Select, Typography } from 
 import { useLang } from '../../i18n/useLang';
 import { fmtNumber } from '../../utils/format';
 import {
-  GIA_DINH_MAC_DINH, PHI_GIAO_DICH, doiKieu, hoaHong, kenhDung, laSan, nguoiMuaOnline, nhapSo, phiGiaoMacDinh,
+  GIA_DINH_MAC_DINH, NHOM_CAN, PHI_GIAO_DICH, doiKieu, donNhe, hoaHong, kenhDung, laSan, nguoiMuaOnline, nhapSo, phiGiaoMacDinh,
   phiKenhMacDinh, soCuaVung, soSanhTuyen, uocTinhGiaoHang,
 } from '../../utils/giaoHang';
 
@@ -70,9 +70,10 @@ export default function GiaoHang({ danSo, phut, nganh, giaDinh: g, onChange }) {
   const dong = r && [
     [tr('Tiền bán hàng', 'Sales'), tien(r.doanhThu)],
     [tr('− Tiền nhập hàng', '− Cost of goods'), tien(r.giaVon)],
-    [laSan(kenh) ? tr('− Phí sàn', '− Marketplace fees') : tr('− Quảng cáo', '− Advertising'), tien(r.phiKenh)],
+    ...(laSan(kenh) ? [[tr('− Phí sàn', '− Marketplace fees'), tien(r.phiKenh)]] : []),
     [tr('− Phí giao shop trả', '− Delivery you pay'), tien(r.phiGiao)],
     [tr('− Mặt bằng, nhân viên', '− Rent and staff'), tien(g.coDinh)],
+    [tr('− Quảng cáo', '− Advertising'), tien(g.quangCao)],
     [tr('= Còn lại mỗi tháng', '= Left each month'), tien(r.conLai)],
     [tr('Cần gửi để hòa vốn', 'Orders needed to break even'), r.donHoaVon === null ? '—' : `${fmtNumber(r.donHoaVon)} ${tr('đơn', 'orders')}`],
   ];
@@ -86,7 +87,7 @@ export default function GiaoHang({ danSo, phut, nganh, giaDinh: g, onChange }) {
       <Segmented
         block
         value={g.kieu}
-        onChange={(kieu) => onChange(doiKieu(danSo, g, kieu))}
+        onChange={(kieu) => onChange(doiKieu(g, kieu))}
         options={[
           { value: 'gan', label: tr('Giao quanh shop', 'Nearby delivery') },
           { value: 'ca_nuoc', label: tr('Bán cả nước', 'Nationwide') },
@@ -129,19 +130,18 @@ export default function GiaoHang({ danSo, phut, nganh, giaDinh: g, onChange }) {
         {oThang('tienBan', tr('Tổng tiền bán hàng', 'Total sales'), '₫', { step: 1_000_000 })}
         {oThang('tienNhap', tr('Tổng tiền nhập số hàng đó', 'Total cost of those goods'), '₫', { step: 1_000_000 })}
         {o('coDinh', tr('Tiền mặt bằng, nhân viên', 'Rent and staff'), '₫', { step: 1_000_000 })}
+        {o('quangCao', tr('Tiền quảng cáo', 'Advertising'), '₫', { step: 500_000, goiY: tr('Facebook, TikTok, quảng cáo trên sàn', 'Facebook, TikTok, marketplace ads') })}
       </div>
 
       <Text strong>{tr('Phí app điền sẵn', 'Fees filled in for you')}</Text>
       <div style={nhom}>
-        {o('phiKenh', laSan(kenh) ? tr('Phí sàn', 'Marketplace fees') : tr('Quảng cáo', 'Advertising'), '%', {
+        {laSan(kenh) && o('phiKenh', tr('Phí sàn', 'Marketplace fees'), '%', {
           max: 100,
           placeholder: pt(phiKenhMacDinh(nganh, kenh)), // ô trống: dùng mức theo bảng phí
-          goiY: laSan(kenh)
-            ? tr(
-              `Sàn thu ${pt(hh)}% + ${PHI_GIAO_DICH}%, thêm 3.000 ₫/đơn`,
-              `Marketplace takes ${hh}% + ${PHI_GIAO_DICH}%, plus 3,000 ₫ per order`,
-            )
-            : tr('Tính theo % tiền bán', '% of sales'),
+          goiY: tr(
+            `Sàn thu ${pt(hh)}% + ${PHI_GIAO_DICH}%, thêm 3.000 ₫/đơn`,
+            `Marketplace takes ${hh}% + ${PHI_GIAO_DICH}%, plus 3,000 ₫ per order`,
+          ),
         })}
         {o('phiGiao', tr('Phí giao trung bình mỗi đơn', 'Average delivery cost per order'), '₫', {
           step: 1_000,
@@ -168,7 +168,10 @@ export default function GiaoHang({ danSo, phut, nganh, giaDinh: g, onChange }) {
                 aria-label={tr('Khách ở đâu nhiều nhất?', 'Where are most customers?')}
               />
             </label>
-            {o('canNang', tr('Cân nặng một đơn', 'Weight per order'), 'kg', { min: 0.1, max: 19.9, step: 0.5 })}
+            <span>{tr('Cứ 10 đơn gửi đi thì có mấy đơn:', 'Out of 10 orders, how many are:')}</span>
+            {o('donNhe', tr(`Nhẹ, tới ${pt(NHOM_CAN.nhe)} kg`, `Light, up to ${NHOM_CAN.nhe} kg`), tr('đơn', 'orders'), { value: donNhe(g), disabled: true })}
+            {o('donVua', tr(`Vừa, tới ${NHOM_CAN.vua} kg`, `Medium, up to ${NHOM_CAN.vua} kg`), tr('đơn', 'orders'), { precision: 0, max: 10 - (g.donNang ?? 0) })}
+            {o('donNang', tr(`Nặng, tới ${NHOM_CAN.nang} kg`, `Heavy, up to ${NHOM_CAN.nang} kg`), tr('đơn', 'orders'), { precision: 0, max: 10 - (g.donVua ?? 0) })}
           </>
         )}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
@@ -190,7 +193,7 @@ export default function GiaoHang({ danSo, phut, nganh, giaDinh: g, onChange }) {
                 <span>{ten}</span><b className="ml-num" style={{ whiteSpace: 'nowrap' }}>{v}</b>
               </div>
             ))}
-            {kenh === 'rieng' && !g.phiKenh && (
+            {g.quangCao === 0 && (
               <div className="ml-reco-warn">{tr('Chưa tính quảng cáo, nên số lời đang cao hơn thực tế.', 'Advertising is not included, so the profit shown is too high.')}</div>
             )}
             {r.donHoaVon === null && (
@@ -246,8 +249,8 @@ export default function GiaoHang({ danSo, phut, nganh, giaDinh: g, onChange }) {
             'Delivery price from the 8 Jul 2026 table; peak hours may cost more. Tax excluded. Does not affect the MPI score. Source: ',
           )
           : tr(
-            'Phí xem ngày 27/12/2026, cho shop thường, chưa gồm voucher, thuế, quảng cáo trên sàn. Đơn qua sàn có thể có phí giao khác. Không ảnh hưởng điểm MPI. Nguồn: ',
-            'Fees checked 27 Dec 2026, for standard shops, excluding vouchers, tax and marketplace ads. Marketplace delivery may differ. Does not affect the MPI score. Sources: ',
+            'Phí xem ngày 27/12/2026, cho shop thường, chưa gồm voucher, thuế. Đơn qua sàn có thể có phí giao khác. Không ảnh hưởng điểm MPI. Nguồn: ',
+            'Fees checked 27 Dec 2026, for standard shops, excluding vouchers and tax. Marketplace delivery may differ. Does not affect the MPI score. Sources: ',
           )}
         {NGUON[g.kieu].map(([ten, url], i) => (
           <span key={ten}>{i > 0 && ', '}<a href={url} target="_blank" rel="noreferrer">{ten}</a></span>
