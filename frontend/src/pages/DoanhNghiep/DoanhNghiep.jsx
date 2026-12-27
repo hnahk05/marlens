@@ -3,7 +3,7 @@ import { Alert, Card, Checkbox, Segmented, Select, Spin, Table, Typography } fro
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from '../../api/client';
 import { fitToBbox } from '../../map/layers';
-import { COMPANY_GROUPS } from '../../map/overlays';
+import { COMPANY_GROUPS, DN_DANG_HOAT_DONG, NGUON_DN } from '../../map/overlays';
 import { useMapData } from '../../map/useMapData';
 import { clearHeat, showHeat } from '../../map/heat';
 import PageHeader from '../../components/PageHeader';
@@ -230,7 +230,7 @@ export default function DoanhNghiep() {
               </ResponsiveContainer>
               {groups.includes('khac') && (
                 <p className="ml-note" style={{ marginBottom: 0 }}>
-                  {tr('Nhóm "Khác": tên công ty không cho biết ngành.', '"Other": the company name does not reveal its sector.')}
+                  {tr('Nhóm "Khác": cả tên lẫn phân loại của nguồn đều không cho biết ngành.', '"Other": neither the name nor the source category reveals the sector.')}
                 </p>
               )}
             </Card>
@@ -276,8 +276,8 @@ export default function DoanhNghiep() {
 
           <p className="ml-note">
             {tr(
-              'Công ty lấy từ OpenStreetMap và Overture Maps, nhóm ngành suy từ tên. Đây không phải danh sách đăng ký kinh doanh, nên số liệu cho biết nơi tập trung chứ không phải tổng số doanh nghiệp.',
-              'Companies come from OpenStreetMap and Overture Maps; sectors are inferred from names. This is not a business registry, so it shows where companies concentrate, not the total number of businesses.',
+              `Lớp có ${fmtNumber(data.tong_tat_ca)} công ty có tọa độ, lấy từ OpenStreetMap và Overture Maps, bằng khoảng ${fmtNumber((100 * data.tong_tat_ca) / DN_DANG_HOAT_DONG, 1)}% trong hơn ${fmtNumber(DN_DANG_HOAT_DONG)} doanh nghiệp đang hoạt động ở Đà Nẵng (${NGUON_DN[0]}). Nhóm ngành suy từ tên và phân loại của nguồn. Đây không phải danh sách đăng ký kinh doanh, nên số liệu cho biết nơi tập trung chứ không phải tổng số doanh nghiệp.`,
+              `The layer has ${fmtNumber(data.tong_tat_ca)} companies with coordinates from OpenStreetMap and Overture Maps, about ${fmtNumber((100 * data.tong_tat_ca) / DN_DANG_HOAT_DONG, 1)}% of the more than ${fmtNumber(DN_DANG_HOAT_DONG)} active businesses in Đà Nẵng (${NGUON_DN[1]}). Sectors come from names and source categories. This is not a business registry, so it shows where companies concentrate, not the total number of businesses.`,
             )}
           </p>
         </>

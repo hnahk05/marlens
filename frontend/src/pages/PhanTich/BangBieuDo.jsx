@@ -315,8 +315,8 @@ export default function BangBieuDo({ open, onClose, data, tenNganh }) {
       </div>
       <p className="ml-note" style={{ marginTop: 12 }}>
         {tr(
-          `Ngành ${tenNganh}, trọng số đang chọn ở màn Phân tích. Số liệu: dân số Wikipedia, POI OpenStreetMap; MPI chọn nơi khảo sát, không dự báo doanh thu.`,
-          `${tenNganh} with the weights set on the Analysis screen. Data: Wikipedia population, OpenStreetMap POIs; MPI picks where to survey, it does not forecast revenue.`,
+          `Ngành ${tenNganh}, trọng số đang chọn ở màn Phân tích. Số liệu: dân số theo cổng sắp xếp ĐVHC (Bộ NN&MT), POI OpenStreetMap; MPI chọn nơi khảo sát, không dự báo doanh thu.`,
+          `${tenNganh} with the weights set on the Analysis screen. Data: population from the ministry's administrative reorganisation portal, OpenStreetMap POIs; MPI picks where to survey, it does not forecast revenue.`,
         )}
       </p>
     </Modal>

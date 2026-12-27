@@ -71,10 +71,10 @@ const EN = {
     'Địa giới tỉnh/thành phố': 'Two-level boundaries after the 2025 reorganisation. The Đà Nẵng outline is built from its 94 units and includes Hoàng Sa.',
     'Ranh giới 94 xã/phường/đặc khu': '23 wards, 70 communes and 1 special zone (Hoàng Sa).',
     'Dân số và diện tích toàn thành phố': '3,065,628 people, 11,859.59 km².',
-    'Dân số và diện tích theo xã/phường': 'Community source, not checked against the original legal text. The 94 units add up to about 1.8% more than Resolution 202.',
+    'Dân số và diện tích theo xã/phường': 'Figures from the 2025 commune-level reorganisation plans, published on the Ministry of Agriculture and Environment portal. The 94 units add up to about 1.9% more than Resolution 202/2025/QH15. Values that lost their trailing zero on the portal were corrected.',
     'Đường phố, ngõ/kiệt': 'Alleys nobody has mapped on OpenStreetMap are missing.',
     'Điểm tiện ích, bán lẻ, bưu cục và đối thủ (POI)': 'Dense in the inner city, sparse in mountain areas.',
-    'Công ty': 'Each point records its source. Sectors are inferred from names. This is not a business registry.',
+    'Công ty': 'Each point records its source. Only companies mapped on open data, about 9.5% of the more than 61,000 active businesses (Đà Nẵng Department of Finance, Tuổi Trẻ, 17 Apr 2026). Sectors come from names and source categories. This is not a business registry.',
   },
 };
 
