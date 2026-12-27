@@ -2,7 +2,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Empty, Select, Segmented, Spin, Table, Tag } from 'antd';
 import { CarOutlined, CheckCircleFilled } from '@ant-design/icons';
 import { Link } from 'react-router-dom';
-import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import {
+  Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis,
+} from 'recharts';
+import { ChartTip } from '../../charts/ChartTip';
+import {
+  BAR_V, cursorFill, gridProps, LABEL_STRONG, SERIES, xAxisProps, yAxisProps,
+} from '../../charts/chartTheme';
 import { api } from '../../api/client';
 import { fitToBbox } from '../../map/layers';
 import { useMap } from '../../map/useMap';
@@ -15,7 +21,8 @@ import { term } from '../../i18n/terms';
 import { clearRoutes, showRoutes } from './routeLayer';
 import { bboxCenter, routeToNearestPost } from './routing';
 
-const COLORS = ['#1456c6', '#e8590c', '#2f9e44'];
+// Ba khu vực so sánh: ba màu đầu của bảng màu biểu đồ (phân biệt được cả trên bản đồ)
+const COLORS = SERIES.slice(0, 3);
 const METRICS = [
   { k: 'mpi', t: 'MPI', en: 'MPI' },
   { k: 'dan_so', t: 'Dân số', en: 'Population' },
@@ -208,7 +215,7 @@ export default function SoSanh({ embedded = false, nganh: nganhProp, initialCode
   const chart = rows.map((r, i) => ({ name: r.ten, value: r[current], color: COLORS[i] }));
 
   const columns = [
-    { title: tr('Khu vực', 'Area'), dataIndex: 'ten', fixed: 'left', render: (t, r) => <b style={{ color: COLORS[rows.indexOf(r)] }}>● {t}</b> },
+    { title: tr('Khu vực', 'Area'), dataIndex: 'ten', fixed: 'left', render: (t, r) => <b className="ml-cmp-name"><span className="ml-dot" style={{ background: COLORS[rows.indexOf(r)] }} />{t}</b> },
     ...metrics.map((m) => ({ title: tr(m.t, m.en), dataIndex: m.k, align: 'right', render: fmt })),
   ];
 
@@ -218,12 +225,12 @@ export default function SoSanh({ embedded = false, nganh: nganhProp, initialCode
   // Thời gian tới bưu cục hiện riêng phía trên bảng: để làm cột cuối thì khung 360 px che mất (phải cuộn ngang).
   const routeInfo = (r) => {
     const x = routes[r.ma];
-    if (!x) return <span style={{ color: '#888' }}>{tr('Đang tính đường đi...', 'Calculating route...')}</span>;
-    if (x.error) return <span style={{ color: '#cf1322' }}>{tx(x.error)}</span>;
+    if (!x) return <span className="ml-note">{tr('Đang tính đường đi...', 'Calculating route...')}</span>;
+    if (x.error) return <span className="ml-text-danger">{tx(x.error)}</span>;
     return (
       <>
         <b>{Math.round(x.phut)} {tr('phút', 'min')}</b> · {fmt(x.km)} km {tr('bằng ô tô tới', 'by car to')} {x.post.ten}
-        <small style={{ color: '#888' }}>{x.uoc ? tr(' (ước lượng, không gọi được WeRouting)', ' (estimate, WeRouting unavailable)') : ' · WeRouting'}</small>
+        <small>{x.uoc ? tr(' (ước lượng, không gọi được WeRouting)', ' (estimate, WeRouting unavailable)') : ' · WeRouting'}</small>
       </>
     );
   };
@@ -276,10 +283,11 @@ export default function SoSanh({ embedded = false, nganh: nganhProp, initialCode
             />
           )}
           <div className="ml-route">
-            <div style={{ fontWeight: 600, marginBottom: 4 }}><CarOutlined /> {tr('Thời gian tới bưu cục gần nhất', 'Time to the nearest post office')}</div>
+            <div className="ml-route-head"><CarOutlined /> {tr('Thời gian tới bưu cục gần nhất', 'Time to the nearest post office')}</div>
             {rows.map((r, i) => (
-              <div key={r.ma} style={{ fontSize: 13, lineHeight: 1.6 }}>
-                <b style={{ color: COLORS[i] }}>● {r.ten}:</b> {routeInfo(r)}
+              <div key={r.ma} className="ml-route-row">
+                <span className="ml-dot" style={{ background: COLORS[i] }} />
+                <span><b>{r.ten}:</b> {routeInfo(r)}</span>
               </div>
             ))}
           </div>
@@ -288,16 +296,22 @@ export default function SoSanh({ embedded = false, nganh: nganhProp, initialCode
             dataSource={rows} columns={columns} scroll={{ x: 'max-content' }}
             onRow={(r) => ({ onClick: () => map && r.bbox && fitToBbox(map, r.bbox, { maxZoom: 14 }), style: { cursor: 'pointer' } })}
           />
-          <div style={{ marginTop: 12, overflowX: 'auto' }}><Segmented options={metrics.map((m) => ({ label: tr(m.t, m.en), value: m.k }))} value={current} onChange={setMetric} /></div>
-          <div style={{ height: 220, marginTop: 8 }}>
-            <ResponsiveContainer>
-              <BarChart data={chart}>
-                <XAxis dataKey="name" interval={0} tick={{ fontSize: 11 }} />
-                <YAxis />
-                <Tooltip formatter={(v) => fmt(v)} />
-                <Bar dataKey="value">{chart.map((d) => <Cell key={d.name} fill={d.color} />)}</Bar>
-              </BarChart>
-            </ResponsiveContainer>
+          <div className="ml-cmp-chart">
+            <div className="ml-cmp-metrics"><Segmented size="small" options={metrics.map((m) => ({ label: tr(m.t, m.en), value: m.k }))} value={current} onChange={setMetric} /></div>
+            <div style={{ height: 220 }}>
+              <ResponsiveContainer>
+                <BarChart data={chart} margin={{ top: 22, right: 8, left: -8, bottom: 0 }}>
+                  <CartesianGrid {...gridProps} />
+                  <XAxis dataKey="name" interval={0} {...xAxisProps} />
+                  <YAxis {...yAxisProps} tickFormatter={(v) => fmtNumber(v, 0)} width={52} />
+                  <Tooltip cursor={cursorFill} content={<ChartTip title={() => null} nameOf={(k, p) => p.payload.name} format={(v) => fmt(v)} />} />
+                  <Bar dataKey="value" {...BAR_V} maxBarSize={44}>
+                    {chart.map((d) => <Cell key={d.name} fill={d.color} />)}
+                    <LabelList dataKey="value" position="top" formatter={(v) => fmt(v)} style={LABEL_STRONG} />
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         </>
       )}

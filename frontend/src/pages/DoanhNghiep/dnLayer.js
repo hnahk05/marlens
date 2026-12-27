@@ -11,7 +11,7 @@ export const DN_HEAT = 'dn-heat';
 const groupColor = () => {
   const e = ['match', ['get', 'nhom_chinh']];
   COMPANY_GROUPS.forEach((g) => e.push(g.code, g.color));
-  e.push('#495057');
+  e.push('#8a94a3');
   return e;
 };
 

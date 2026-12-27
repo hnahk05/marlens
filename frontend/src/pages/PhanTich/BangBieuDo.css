@@ -1,59 +1,67 @@
-/* Bảng biểu đồ phân tích MPI */
+/* Bảng biểu đồ phân tích MPI (màu, bo góc lấy từ biến --ml-* trong theme.js) */
 .bbd-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 .bbd-kpi {
-  border: 1px solid var(--ml-line, #e6e9ef);
-  border-radius: 10px;
-  padding: 10px 14px;
-  background: var(--ml-surface, #fff);
+  border: 1px solid var(--ml-line);
+  border-radius: var(--ml-r-lg);
+  padding: 14px 16px 12px;
+  background: var(--ml-surface);
+  box-shadow: var(--ml-shadow-xs);
 }
 .bbd-kpi b {
   display: block;
-  font-size: 26px;
+  font-size: var(--fs-xxl);
+  font-weight: 700;
   line-height: 1.15;
-  color: var(--ml-text, #1b2733);
-  font-variant-numeric: tabular-nums;
+  letter-spacing: -.4px;
+  color: var(--ml-text);
 }
-.bbd-kpi span { font-size: var(--fs-sm, 12px); color: var(--ml-muted, #5b6878); }
+.bbd-kpi span { display: block; margin-top: 4px; font-size: var(--fs-sm); color: var(--ml-text-2); }
 
 .bbd-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
 }
 .bbd-panel {
-  border: 1px solid var(--ml-line, #e6e9ef);
-  border-radius: 10px;
-  padding: 12px 14px 8px;
-  background: var(--ml-surface, #fff);
+  border: 1px solid var(--ml-line);
+  border-radius: var(--ml-r-lg);
+  padding: 14px 16px 10px;
+  background: var(--ml-surface);
+  box-shadow: var(--ml-shadow-xs);
   min-width: 0;
 }
 .bbd-panel.is-wide { grid-column: 1 / -1; }
 .bbd-panel h4 {
-  margin: 0 0 2px;
-  font-size: var(--fs-md, 14px);
+  margin: 0 0 3px;
+  font-size: var(--fs-lg);
   font-weight: 600;
-  color: var(--ml-text, #1b2733);
+  color: var(--ml-text);
 }
 .bbd-insight {
-  margin: 0 0 8px;
-  font-size: var(--fs-sm, 12px);
-  color: var(--ml-muted, #5b6878);
-  line-height: 1.45;
+  margin: 0 0 10px;
+  font-size: var(--fs-sm);
+  color: var(--ml-text-2);
+  line-height: 1.5;
 }
 .bbd-chart .ml-note { margin-top: 4px; }
 .bbd-tip {
-  background: #fff;
-  border: 1px solid #e6e9ef;
-  border-radius: 8px;
-  padding: 6px 10px;
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-line);
+  border-radius: var(--ml-r-md);
+  padding: 8px 10px;
   font-size: 12px;
-  box-shadow: 0 4px 12px rgba(16, 24, 40, .08);
+  line-height: 1.6;
+  color: var(--ml-text-2);
+  box-shadow: var(--ml-shadow-md);
 }
+.bbd-tip b { color: var(--ml-text); }
+.bbd-modal .ant-modal-content { background: var(--ml-bg); padding: 20px 22px; }
+.bbd-modal .ant-modal-header { background: transparent; margin-bottom: 14px; }
 
 @media (max-width: 820px) {
   .bbd-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
