@@ -83,3 +83,13 @@ Bản đồ nền là WeMap. Không dùng dữ liệu Google Maps.
 | Dân số & diện tích (126 xã HN) | Nghị quyết 1656/NQ-UBTVQH15; Đề án 369/ĐA-CP | 2025 | **Cao** (khớp 126/126 đơn vị và tổng 8.807.523 người TP Hà Nội) |
 | Điểm bán lẻ & bưu cục (POI) | OpenStreetMap (Overpass Turbo) | 12/2026 | **Trung bình** (dữ liệu cộng đồng; bưu cục 108 điểm, `bach_hoa` phủ 104/126 xã) |
 | Đối thủ 6 ngành (POI) | OpenStreetMap (Overpass Turbo) | 12/2026 | **Trung bình – Thấp ở ngoại thành** (`my_pham` chỉ phủ 21/126 xã, `nha_cua` 28/126 xã; `an_uong` phủ tốt 88/126 xã) |
+
+## 5. Bản đồ nền
+
+| Nền | Nguồn | Ghi công |
+| :--- | :--- | :--- |
+| Bản đồ (mặc định) | WeMap, kiểu `wemap://osm-bright` và các kiểu trong WeStyleSelector | WeMap, © OpenStreetMap contributors |
+| Vệ tinh | Esri World Imagery (`server.arcgisonline.com/ArcGIS/rest/services/World_Imagery`) | Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community |
+
+- WeMap SDK (`wemap-gl-js`) chưa có kiểu vệ tinh nên ảnh vệ tinh được thêm thành lớp raster dưới các lớp dữ liệu; bản đồ vẫn do WeMap SDK vẽ.
+- Dòng ghi công Esri hiện ở góc thông tin bản quyền của bản đồ khi bật nền Vệ tinh. Dùng cho bài tập, không thương mại.
