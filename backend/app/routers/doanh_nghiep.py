@@ -8,6 +8,8 @@ router = APIRouter(tags=["Doanh nghiệp"])
 
 # Cụm tập trung: ST_ClusterDBSCAN của PostGIS trên tọa độ mét (UTM 49N, vùng chứa Đà Nẵng).
 # Một công ty thuộc cụm khi trong bán kính `ban_kinh_m` có ít nhất `toi_thieu` công ty (kể cả nó).
+# Điểm biên nằm giữa hai cụm chỉ được gán cho một cụm, nên một cụm có thể còn ít hơn `toi_thieu` điểm:
+# bỏ các cụm đó để cụm nào hiện ra cũng đủ ngưỡng.
 SQL_CUM = """
 WITH c AS (
   SELECT id, nhom, ma_xa, geom,
@@ -20,6 +22,7 @@ WITH c AS (
          ST_Transform(ST_Buffer(ST_ConvexHull(ST_Collect(ST_Transform(geom, 32649))), 60, 'quad_segs=4'), 4326) AS vung,
          mode() WITHIN GROUP (ORDER BY ma_xa) AS ma_xa
   FROM c WHERE cum IS NOT NULL GROUP BY cum
+  HAVING count(*) >= %(minp)s
 ), n AS (
   SELECT cum, json_object_agg(nhom, so) AS theo_nhom FROM (
     SELECT cum, nhom, count(*)::int AS so FROM c WHERE cum IS NOT NULL GROUP BY cum, nhom
@@ -34,6 +37,7 @@ ORDER BY g.so_cong_ty DESC, g.ma_xa"""
 
 SQL_TONG = """
 SELECT (SELECT count(*) FROM cong_ty WHERE nhom = ANY(%(nhom)s))::int AS tong,
+       (SELECT count(*) FROM cong_ty)::int AS tong_tat_ca,
        (SELECT COALESCE(json_object_agg(nhom, so), '{}') FROM (
           SELECT nhom, count(*)::int AS so FROM cong_ty WHERE nhom = ANY(%(nhom)s) GROUP BY nhom) s) AS theo_nhom"""
 
@@ -49,7 +53,7 @@ ORDER BY so_cong_ty DESC, x.ma_xa"""
 def toi_thieu_mac_dinh(so_cong_ty: int) -> int:
     """Ngưỡng tự chọn: khoảng 1 công ty trên 250 công ty đang lọc, ít nhất 4.
 
-    Ngưỡng cố định không hợp cả hai trường hợp: lọc tất cả (3.147 điểm) với ngưỡng nhỏ thì cụm nối
+    Ngưỡng cố định không hợp cả hai trường hợp: lọc tất cả (5.772 điểm) với ngưỡng nhỏ thì cụm nối
     nhau thành một vùng lớn cả nội thành; lọc một nhóm (vài trăm điểm) với ngưỡng lớn thì không có cụm nào.
     """
     return max(4, round(so_cong_ty / 250))
@@ -122,6 +126,7 @@ def doanh_nghiep(
         "ban_kinh_m": ban_kinh_m,
         "toi_thieu": toi_thieu,
         "tong": tong["tong"],
+        "tong_tat_ca": tong["tong_tat_ca"],
         "theo_nhom": tong["theo_nhom"],
         "trong_cum": trong_cum,
         "theo_xa": theo_xa,

@@ -37,7 +37,7 @@ docker compose up -d
 Lần đầu Docker tải image `postgis/postgis:16-3.4` (~600 MB), rồi tạo volume `pgdata` và chạy lần lượt các file trong `backend/sql/`:
 
 1. `schema.sql`: tạo bảng `tinh`, `xa_phuong`, `poi`, `cong_ty`, `duong`, `duong_xa`, `nguon_du_lieu`.
-2. `seed.sql.gz`: nạp 34 tỉnh, 94 xã/phường Đà Nẵng, 81.148 đoạn đường, 10.175 POI, 3.147 công ty và bảng nguồn.
+2. `seed.sql.gz`: nạp 34 tỉnh, 94 xã/phường Đà Nẵng, 81.148 đoạn đường, 10.175 POI, 5.772 công ty và bảng nguồn.
 3. `views.sql`: tạo hàm `la_ks_cao_cap`, VIEW `poi_dem`, `chi_tieu_xa` (có sức mua ước lượng, điểm tham quan từ GĐ6) và index.
 
 Kiểm tra (chờ ~15 giây sau lệnh trên):
@@ -46,7 +46,7 @@ Kiểm tra (chờ ~15 giây sau lệnh trên):
 docker compose exec db psql -U marlens -d marlens -c "SELECT (SELECT count(*) FROM tinh) tinh, (SELECT count(*) FROM xa_phuong) xa, (SELECT count(*) FROM poi) poi, (SELECT count(*) FROM duong) duong, (SELECT count(*) FROM cong_ty) cong_ty"
 ```
 
-Kết quả đúng: `34 | 94 | 10175 | 81148 | 3147`.
+Kết quả đúng: `34 | 94 | 10175 | 81148 | 5772`.
 
 > Các file trên **chỉ chạy khi volume mới được tạo**. Máy đã từng chạy `docker compose up` trước khi có `seed.sql.gz` sẽ không tự nạp lại. Xem mục 7.
 
