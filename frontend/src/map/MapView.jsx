@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Checkbox, Segmented } from 'antd';
+import { WarningOutlined } from '@ant-design/icons';
 import wemapgl from 'wemap-gl-js';
 import 'wemap-gl-js/dist/wemap-gl.css';
 import { useMap } from './useMap';
@@ -105,7 +106,8 @@ export default function MapView() {
   const sat = nen.mode === 'satellite';
 
   return (
-    <div style={{ position: 'relative', width: '100%', height: '100%', background: '#e8eef2' }}>
+    <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+      {!TOKEN && <div className="ml-map-empty" aria-hidden="true" />}
       <div ref={ref} style={{ width: '100%', height: '100%' }} />
       {TOKEN && (
         <div className="ml-basemap">
@@ -131,8 +133,9 @@ export default function MapView() {
         </div>
       )}
       {status && (
-        <div style={{ position: 'absolute', top: 12, left: 12, right: 12, padding: 8, background: '#fff8e1', border: '1px solid #f0c36d', borderRadius: 6, fontSize: 13 }}>
-          {tx(status)}
+        <div className="ml-map-status" role="status">
+          <WarningOutlined />
+          <span>{tx(status)}</span>
         </div>
       )}
     </div>

@@ -7,6 +7,10 @@ import { COMPANY_GROUPS } from '../../map/overlays';
 import { useMapData } from '../../map/useMapData';
 import { clearHeat, showHeat } from '../../map/heat';
 import PageHeader from '../../components/PageHeader';
+import { ChartTip } from '../../charts/ChartTip';
+import {
+  AXIS_DARK, BAR_H, cursorFill, LABEL, OTHER,
+} from '../../charts/chartTheme';
 import { useLang } from '../../i18n/useLang';
 import { bboxOf } from '../../utils/geo';
 import { fmtNumber } from '../../utils/format';
@@ -109,7 +113,7 @@ export default function DoanhNghiep() {
 
   const cum = useMemo(() => data?.cum.features ?? [], [data]);
   const chart = useMemo(() => (data
-    ? Object.entries(data.theo_nhom).map(([code, n]) => ({ code, name: groupName(code), n })).sort((a, b) => b.n - a.n)
+    ? Object.entries(data.theo_nhom).map(([code, n]) => ({ code, name: groupName(code), n, color: GROUP[code]?.color ?? OTHER })).sort((a, b) => b.n - a.n)
     : []), [data, en]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function focusCluster(f) {
@@ -126,7 +130,7 @@ export default function DoanhNghiep() {
   const all = groups.length === ALL.length;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div className="ml-stack">
       <PageHeader
         title={tr('Doanh nghiệp', 'Businesses')}
         sub={tr(
@@ -162,13 +166,13 @@ export default function DoanhNghiep() {
           ]}
         />
         {mode === 'cum' && (
-          <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
-            <label style={{ flex: 1, minWidth: 140 }}>
-              <Text type="secondary" style={{ fontSize: 12 }}>{tr('Bán kính gom cụm', 'Cluster radius')}</Text>
+          <div className="ml-field-row">
+            <label className="ml-field">
+              <Text type="secondary">{tr('Bán kính gom cụm', 'Cluster radius')}</Text>
               <Select size="small" style={{ width: '100%' }} value={banKinh} onChange={setBanKinh} options={BAN_KINH.map((v) => ({ value: v, label: `${v} m` }))} />
             </label>
-            <label style={{ flex: 1, minWidth: 140 }}>
-              <Text type="secondary" style={{ fontSize: 12 }}>{tr('Số công ty tối thiểu', 'Minimum companies')}</Text>
+            <label className="ml-field">
+              <Text type="secondary">{tr('Số công ty tối thiểu', 'Minimum companies')}</Text>
               <Select
                 size="small"
                 style={{ width: '100%' }}
@@ -213,14 +217,14 @@ export default function DoanhNghiep() {
 
           {chart.length > 1 && (
             <Card size="small" title={tr('Số công ty theo nhóm ngành', 'Companies by sector')}>
-              <ResponsiveContainer width="100%" height={chart.length * 28 + 10}>
-                <BarChart data={chart} layout="vertical" margin={{ left: 0, right: 36, top: 0, bottom: 0 }}>
+              <ResponsiveContainer width="100%" height={chart.length * 30 + 10}>
+                <BarChart data={chart} layout="vertical" margin={{ left: 0, right: 40, top: 0, bottom: 0 }} barCategoryGap={7}>
                   <XAxis type="number" hide />
-                  <YAxis type="category" dataKey="name" width={150} tick={{ fontSize: 11, fill: '#5b6878' }} interval={0} />
-                  <Tooltip formatter={(v) => fmtNumber(v)} />
-                  <Bar dataKey="n" isAnimationActive={false} maxBarSize={18}>
-                    {chart.map((d) => <Cell key={d.code} fill={GROUP[d.code]?.color ?? '#495057'} />)}
-                    <LabelList dataKey="n" position="right" formatter={(v) => fmtNumber(v)} style={{ fontSize: 11, fill: '#1b2733' }} />
+                  <YAxis type="category" dataKey="name" width={168} tick={{ ...AXIS_DARK, fontSize: 12 }} axisLine={false} tickLine={false} interval={0} />
+                  <Tooltip cursor={cursorFill} content={<ChartTip title={() => null} nameOf={(k, p) => p.payload.name} format={(v) => tr(`${fmtNumber(v)} công ty`, `${fmtNumber(v)} companies`)} />} />
+                  <Bar dataKey="n" {...BAR_H}>
+                    {chart.map((d) => <Cell key={d.code} fill={GROUP[d.code]?.color ?? OTHER} />)}
+                    <LabelList dataKey="n" position="right" formatter={(v) => fmtNumber(v)} style={LABEL} />
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>

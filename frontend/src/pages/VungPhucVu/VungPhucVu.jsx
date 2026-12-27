@@ -114,7 +114,7 @@ export default function VungPhucVu() {
   ];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div className="ml-stack">
       <PageHeader
         title={tr('Vùng phục vụ', 'Service area')}
         sub={tr(

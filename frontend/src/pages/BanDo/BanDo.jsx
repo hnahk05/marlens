@@ -14,7 +14,7 @@ export default function BanDo() {
   const { tr, tx } = useLang();
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div className="ml-stack">
       <PageHeader
         title={tr('Bản đồ Đà Nẵng', 'Đà Nẵng map')}
         sub={tr(

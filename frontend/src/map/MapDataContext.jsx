@@ -31,6 +31,20 @@ const poiFilter = (types) => ['match', ['get', 'loai'], types.length ? types : [
 const ROAD_KIND = Object.fromEntries(ROAD_GROUPS.map((g) => [g.code, [g.label, g.en]]));
 const COMPANY_KIND = Object.fromEntries(COMPANY_GROUPS.map((g) => [g.code, [g.label, g.en]]));
 
+// Dựng popup dạng thẻ: dòng đầu là tiêu đề, các dòng "Nhãn: giá trị" thành hai cột.
+// Đầu vào là HTML đã escape, các dòng cách nhau bằng <br/>.
+function popupLayout(html) {
+  const [title, ...lines] = html.split(/<br\s*\/?>/);
+  const rows = lines.map((line) => {
+    const i = line.indexOf(': ');
+    if (i > 0 && !line.slice(0, i).includes('<')) {
+      return `<div><dt>${line.slice(0, i)}</dt><dd>${line.slice(i + 2)}</dd></div>`;
+    }
+    return `<div class="ml-pop-line">${line}</div>`;
+  }).join('');
+  return `<div class="ml-pop"><div class="ml-pop-title">${title}</div>${rows ? `<dl>${rows}</dl>` : ''}</div>`;
+}
+
 export function MapDataProvider({ children }) {
   const { map } = useMap();
   // Thông báo lưu cả hai bản [vi, en]; màn hình hiện theo ngôn ngữ đang chọn (tx).
@@ -211,7 +225,8 @@ export function MapDataProvider({ children }) {
   const showPopup = useCallback((lngLat, html) => {
     if (!map || !wemapgl.Popup) return;
     closePopup();
-    popupRef.current = new wemapgl.Popup({ closeButton: true, maxWidth: '300px' }).setLngLat(lngLat).setHTML(html).addTo(map);
+    popupRef.current = new wemapgl.Popup({ closeButton: true, maxWidth: '320px', className: 'ml-popup' })
+      .setLngLat(lngLat).setHTML(popupLayout(html)).addTo(map);
   }, [map, closePopup]);
 
   // Bỏ chọn: quay về toàn thành phố
@@ -292,7 +307,7 @@ export function MapDataProvider({ children }) {
     const extraHtml = (p, en) => [
       p.dia_chi && `${en ? 'Address' : 'Địa chỉ'}: ${escapeHtml(p.dia_chi)}`,
       p.tin_cay != null && `${en ? 'Source confidence' : 'Độ tin cậy của nguồn'}: ${escapeHtml(fmtNumber(p.tin_cay * 100))}%`,
-      p.nguon && `<span style="color:#64748b;font-size:12px">${en ? 'Source' : 'Nguồn'}: ${escapeHtml(p.nguon)}</span>`,
+      p.nguon && `<span class="ml-pop-src">${en ? 'Source' : 'Nguồn'}: ${escapeHtml(p.nguon)}</span>`,
     ].filter(Boolean).map((x) => `<br/>${x}`).join('');
     const onCompanyClick = (e) => {
       if (pickerRef.current) return;

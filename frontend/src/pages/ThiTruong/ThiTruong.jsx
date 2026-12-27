@@ -16,6 +16,10 @@ import { COMPANY_GROUPS } from '../../map/overlays';
 import { bboxOf } from '../../utils/geo';
 import { fmtNumber } from '../../utils/format';
 import PageHeader from '../../components/PageHeader';
+import { ChartTip } from '../../charts/ChartTip';
+import {
+  AXIS_DARK, BAR_H, cursorFill, LABEL, MUTED, PRIMARY,
+} from '../../charts/chartTheme';
 import { useLang } from '../../i18n/useLang';
 import { term } from '../../i18n/terms';
 import {
@@ -27,8 +31,8 @@ import './ThiTruong.css';
 // Màn Thị trường & Nhu cầu: tổng quan kiểu BI, chỉ số thiếu cung theo nhóm nhu cầu,
 // và phân khúc xã/phường bằng K-means (GET /api/thi-truong/*).
 
-const BAR = '#1456c6';
-const BAR_MUTED = '#b8c2cf';
+const BAR = PRIMARY;
+const BAR_MUTED = MUTED;
 const CO_BAN = ['mua_sam', 'an_uong', 'y_te', 'giao_duc', 'tai_chinh'];
 
 // Tải dữ liệu theo khóa; chỉ cập nhật state trong callback (không setState đồng bộ trong effect).
@@ -50,20 +54,19 @@ function useLoad(key, load) {
 }
 
 function HBar({ rows, digits = 0, unit = '', height }) {
-  const { tr } = useLang();
   return (
     <div style={{ height: height ?? Math.max(120, rows.length * 30 + 16) }}>
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={rows} layout="vertical" margin={{ top: 4, right: 56, left: 0, bottom: 4 }} barCategoryGap={6}>
+        <BarChart data={rows} layout="vertical" margin={{ top: 4, right: 56, left: 0, bottom: 4 }} barCategoryGap={7}>
           <XAxis type="number" hide />
-          <YAxis type="category" dataKey="name" width={172} tick={{ fontSize: 12, fill: '#1b2733' }} axisLine={false} tickLine={false} interval={0} />
+          <YAxis type="category" dataKey="name" width={172} tick={{ ...AXIS_DARK, fontSize: 12 }} axisLine={false} tickLine={false} interval={0} />
           <Tooltip
-            cursor={{ fill: 'rgba(20,86,198,.06)' }}
-            formatter={(v) => [`${fmtNumber(v, digits)}${unit ? ` ${unit}` : ''}`, tr('Giá trị', 'Value')]}
+            cursor={cursorFill}
+            content={<ChartTip format={(v) => `${fmtNumber(v, digits)}${unit ? ` ${unit}` : ''}`} nameOf={(k, p) => p.payload.name} title={() => null} />}
           />
-          <Bar dataKey="value" radius={[0, 4, 4, 0]} isAnimationActive={false} maxBarSize={18}>
+          <Bar dataKey="value" {...BAR_H}>
             {rows.map((r) => <Cell key={r.name} fill={r.color ?? BAR} />)}
-            <LabelList dataKey="value" position="right" formatter={(v) => fmtNumber(v, digits)} style={{ fontSize: 12, fill: '#475569' }} />
+            <LabelList dataKey="value" position="right" formatter={(v) => fmtNumber(v, digits)} style={LABEL} />
           </Bar>
         </BarChart>
       </ResponsiveContainer>
@@ -107,6 +110,7 @@ function TongQuan({ tq, pc }) {
   const coBan = tq.nhu_cau.filter((n) => CO_BAN.includes(n.nhom));
   const mongNhat = [...coBan].sort((a, b) => a.tren_10k_dan - b.tren_10k_dan)[0];
   const nhomCt = Object.fromEntries(COMPANY_GROUPS.map((g) => [g.code, [g.label, g.en]]));
+  const mauCt = Object.fromEntries(COMPANY_GROUPS.map((g) => [g.code, g.color]));
 
   return (
     <>
@@ -157,7 +161,7 @@ function TongQuan({ tq, pc }) {
       </Section>
 
       <Section title={tr('Doanh nghiệp theo ngành', 'Companies by sector')}>
-        <HBar rows={tq.cong_ty_theo_nhom.map((r) => ({ name: tx(nhomCt[r.nhom] ?? [r.nhom, r.nhom]), value: r.so_luong }))} />
+        <HBar rows={tq.cong_ty_theo_nhom.map((r) => ({ name: tx(nhomCt[r.nhom] ?? [r.nhom, r.nhom]), value: r.so_luong, color: mauCt[r.nhom] }))} />
       </Section>
 
       <Section title={tr('Loại điểm POI nhiều nhất', 'Most common POI types')}>
