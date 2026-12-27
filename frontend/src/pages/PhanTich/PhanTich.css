@@ -93,7 +93,7 @@
 .mpi-top-tags { margin-top: 3px; display: flex; flex-wrap: wrap; gap: 4px 0; }
 .mpi-top-tags .ant-tag { font-size: 11px; margin-inline-end: 4px; }
 .mpi-bar { height: 5px; margin-top: 6px; border-radius: 4px; background: #edf1f7; overflow: hidden; }
-.mpi-bar span { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #feb24c, #e31a1c); }
+.mpi-bar span { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #519ced, #1b64be); }
 .mpi-top-score { text-align: right; line-height: 1.1; flex: none; }
 .mpi-top-score b { display: block; font-size: 20px; color: #1456c6; }
 .mpi-top-score small { font-size: 11px; color: #64748b; }

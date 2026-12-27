@@ -3,6 +3,7 @@ import {
 } from './colors';
 import { poiColorExpr } from './poi';
 import { bboxOf } from '../utils/geo';
+import { initCompanies, initRoads } from './overlays';
 
 export { bboxOf };
 
@@ -14,7 +15,7 @@ export const IDS = {
 
 const EMPTY = { type: 'FeatureCollection', features: [] };
 const FILL_DEFAULT = {
-  provinces: { color: PROVINCE_FILL, opacity: 0.35 },
+  provinces: { color: PROVINCE_FILL, opacity: 0.05 },
   wards: { color: WARD_FILL, opacity: 0.3 },
 };
 
@@ -45,9 +46,10 @@ function ensure(map, ids, style) {
   }
 }
 
-// Tạo (nếu chưa có) các lớp. Gọi nhiều lần vẫn an toàn. Thứ tự: tỉnh -> xã -> điểm bán (trên cùng).
+// Tạo (nếu chưa có) các lớp. Gọi nhiều lần vẫn an toàn.
+// Thứ tự từ dưới lên: thành phố -> xã/phường -> đường -> POI -> công ty.
 export function initLayers(map) {
-  ensure(map, IDS.provinces, { fill: PROVINCE_FILL, opacity: 0.35, line: PROVINCE_LINE, width: 1 });
+  ensure(map, IDS.provinces, { fill: PROVINCE_FILL, opacity: 0.05, line: PROVINCE_LINE, width: 3 });
   ensure(map, IDS.wards, { fill: WARD_FILL, opacity: 0.3, line: WARD_LINE, width: 1 });
 
   // Viền cam cho xã/phường được chọn từ tìm kiếm hoặc kết quả lọc
@@ -72,6 +74,8 @@ export function initLayers(map) {
       },
     });
   }
+  initRoads(map, IDS.pois.circle);
+  initCompanies(map);
 }
 
 export function setProvinces(map, geojson) {
@@ -117,11 +121,14 @@ export function setMatch(map, codes) {
   if (map.getLayer(IDS.wards.match)) map.setFilter(IDS.wards.match, inList('ma_xa', codes));
 }
 
-export function setLayerVisible(map, which, visible) {
+// fillVisible tách riêng: lớp dân số tô màu xã/phường kể cả khi đang tắt viền xã/phường
+export function setLayerVisible(map, which, visible, fillVisible = visible) {
   const ids = IDS[which];
-  for (const id of [ids.fill, ids.line, ids.hover, ids.match]) {
-    if (id && map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
-  }
+  const set = (id, on) => {
+    if (id && map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
+  };
+  set(ids.fill, fillVisible);
+  for (const id of [ids.line, ids.hover, ids.match]) set(id, visible);
 }
 
 // Biểu thức tô màu theo thang chung: số -> màu theo bậc, null/thiếu -> xám.
@@ -135,12 +142,15 @@ export function choroplethColor(field, breaks) {
   return ['case', ['==', ['typeof', ['get', field]], 'number'], byValue, NO_DATA];
 }
 
+// Nhạt dần khi phóng to để thấy được đường và địa danh bên dưới
+const CHOROPLETH_OPACITY = ['interpolate', ['linear'], ['zoom'], 10, 0.7, 14, 0.18];
+
 // Tô màu trực tiếp lên lớp fill có sẵn (giữ nguyên bấm/di chuột)
 export function applyChoropleth(map, which, field, breaks) {
   const id = IDS[which].fill;
   if (!map.getLayer(id)) return;
   map.setPaintProperty(id, 'fill-color', choroplethColor(field, breaks));
-  map.setPaintProperty(id, 'fill-opacity', 0.7);
+  map.setPaintProperty(id, 'fill-opacity', CHOROPLETH_OPACITY);
 }
 
 export function resetFill(map, which) {
@@ -180,7 +190,7 @@ export function showChoropleth(map, id, geojson, field, breaks) {
   if (!map.getLayer(id)) {
     map.addLayer({
       id, type: 'fill', source: id,
-      paint: { 'fill-color': choroplethColor(field, breaks), 'fill-opacity': 0.7 },
+      paint: { 'fill-color': choroplethColor(field, breaks), 'fill-opacity': CHOROPLETH_OPACITY },
     });
   }
 }

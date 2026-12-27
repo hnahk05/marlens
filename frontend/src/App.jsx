@@ -6,6 +6,7 @@ import BanDo from './pages/BanDo/BanDo';
 import TimKiem from './pages/TimKiem/TimKiem';
 import PhanTich from './pages/PhanTich/PhanTich';
 import NguonDuLieu from './pages/NguonDuLieu/NguonDuLieu';
+import ThiTruong from './pages/ThiTruong/ThiTruong';
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
             <Route path="/phan-tich" element={<PhanTich />} />
             {/* So sánh đã gộp vào Phân tích & So sánh; giữ đường dẫn cũ cho link đã lưu */}
             <Route path="/so-sanh" element={<Navigate to="/phan-tich" replace />} />
+            <Route path="/thi-truong" element={<ThiTruong />} />
             <Route path="/nguon-du-lieu" element={<NguonDuLieu />} />
           </Route>
         </Routes>

@@ -1,0 +1,61 @@
+/* Bảng biểu đồ phân tích MPI */
+.bbd-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.bbd-kpi {
+  border: 1px solid var(--ml-line, #e6e9ef);
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: var(--ml-surface, #fff);
+}
+.bbd-kpi b {
+  display: block;
+  font-size: 26px;
+  line-height: 1.15;
+  color: var(--ml-text, #1b2733);
+  font-variant-numeric: tabular-nums;
+}
+.bbd-kpi span { font-size: var(--fs-sm, 12px); color: var(--ml-muted, #5b6878); }
+
+.bbd-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.bbd-panel {
+  border: 1px solid var(--ml-line, #e6e9ef);
+  border-radius: 10px;
+  padding: 12px 14px 8px;
+  background: var(--ml-surface, #fff);
+  min-width: 0;
+}
+.bbd-panel.is-wide { grid-column: 1 / -1; }
+.bbd-panel h4 {
+  margin: 0 0 2px;
+  font-size: var(--fs-md, 14px);
+  font-weight: 600;
+  color: var(--ml-text, #1b2733);
+}
+.bbd-insight {
+  margin: 0 0 8px;
+  font-size: var(--fs-sm, 12px);
+  color: var(--ml-muted, #5b6878);
+  line-height: 1.45;
+}
+.bbd-chart .ml-note { margin-top: 4px; }
+.bbd-tip {
+  background: #fff;
+  border: 1px solid #e6e9ef;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  box-shadow: 0 4px 12px rgba(16, 24, 40, .08);
+}
+
+@media (max-width: 820px) {
+  .bbd-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bbd-grid { grid-template-columns: 1fr; }
+}

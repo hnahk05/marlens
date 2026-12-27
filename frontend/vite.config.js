@@ -7,10 +7,10 @@ import { defineConfig } from 'vite'
 const ROOT = path.dirname(fileURLToPath(import.meta.url))
 const DATA_DIR = path.resolve(ROOT, '../data/processed')
 // File giả mà src/api/client.js đọc ở chế độ VITE_USE_MOCK=true
-const MOCK_FILES = new Set(['provinces.geojson', 'wards_hanoi.geojson', 'pois.geojson'])
+const MOCK_FILES = new Set(['provinces.geojson', 'wards_danang.geojson', 'pois.geojson', 'companies_danang.geojson'])
 
 // Phục vụ /mock/<file>.geojson thẳng từ data/processed/ (dữ liệu của TV1) khi chạy `npm run dev`,
-// để không phải chép ~6,7 MB vào public/mock/ và luôn khớp bản dữ liệu mới nhất.
+// để không phải chép ~9 MB vào public/mock/ và luôn khớp bản dữ liệu mới nhất.
 // File cùng tên đặt trong public/mock/ vẫn được ưu tiên nếu có.
 function mockFromProcessedData() {
   return {

@@ -1,7 +1,7 @@
 import pytest
 
-HA_NOI = "01"
-BA_DINH = "00004"
+DA_NANG = "48"
+HAI_CHAU = "20242"
 
 
 def test_health(client):
@@ -23,20 +23,20 @@ def test_provinces_du_34_tinh(db_client):
     assert r.status_code == 200
     data = r.json()
     assert len(data) == 34
-    hn = next(t for t in data if t["ma_tinh"] == HA_NOI)
+    hn = next(t for t in data if t["ma_tinh"] == DA_NANG)
     assert set(hn) == {"ma_tinh", "ten", "loai", "dien_tich_km2", "dan_so", "mat_do"}
-    assert hn["ten"] == "Hà Nội"
+    assert hn["ten"] == "Đà Nẵng"
     assert isinstance(hn["dan_so"], int)
     assert hn["mat_do"] == pytest.approx(hn["dan_so"] / hn["dien_tich_km2"], abs=0.1)
 
 
-def test_wards_ha_noi(db_client):
-    r = db_client.get(f"/api/provinces/{HA_NOI}/wards")
+def test_wards_da_nang(db_client):
+    r = db_client.get(f"/api/provinces/{DA_NANG}/wards")
     assert r.status_code == 200
     data = r.json()
-    assert len(data) == 126
-    assert all(len(x["ma_xa"]) == 5 and x["ma_tinh"] == HA_NOI for x in data)
-    assert data[0]["ma_xa"] == BA_DINH  # giữ số 0 ở đầu, sắp theo mã
+    assert len(data) == 94
+    assert all(len(x["ma_xa"]) == 5 and x["ma_tinh"] == DA_NANG for x in data)
+    assert data[0]["ma_xa"] == "20194"  # Hải Vân, sắp theo mã
 
 
 def test_wards_tinh_khong_ton_tai(db_client):
@@ -64,16 +64,16 @@ def test_geo_provinces(db_client):
     )
 
 
-def test_geo_wards_ha_noi(db_client):
-    r = db_client.get("/api/geo/wards", params={"ma_tinh": HA_NOI})
+def test_geo_wards_da_nang(db_client):
+    r = db_client.get("/api/geo/wards", params={"ma_tinh": DA_NANG})
     assert r.status_code == 200
     fc = r.json()
-    assert len(fc["features"]) == 126
+    assert len(fc["features"]) == 94
     p = fc["features"][0]["properties"]
-    assert p["ma_xa"] == BA_DINH
+    assert p["ma_xa"] == "20194"
     assert p["mpi"] is None
     lng, lat = fc["features"][0]["geometry"]["coordinates"][0][0][0]
-    assert 105 < lng < 106.5 and 20.5 < lat < 21.5  # [kinh độ, vĩ độ]
+    assert 107 < lng < 109 and 14.5 < lat < 16.5  # [kinh độ, vĩ độ]
 
 
 def test_geo_wards_thieu_ma_tinh(client):
@@ -88,12 +88,12 @@ def test_geo_wards_tinh_khong_ton_tai(db_client):
 
 
 def test_statistics_tinh(db_client):
-    r = db_client.get(f"/api/statistics/{HA_NOI}")
+    r = db_client.get(f"/api/statistics/{DA_NANG}")
     assert r.status_code == 200
     s = r.json()
-    assert s["ma"] == HA_NOI and s["cap"] == "tinh" and s["ten"] == "Hà Nội"
+    assert s["ma"] == DA_NANG and s["cap"] == "tinh" and s["ten"] == "Đà Nẵng"
     ct = {c["ma_chi_tieu"]: c for c in s["chi_tieu"]}
-    assert set(ct) == {"dan_so", "dien_tich_km2", "mat_do"}
+    assert set(ct) == {"dan_so", "dien_tich_km2", "mat_do", "so_poi", "so_cong_ty", "km_duong"}
     for c in ct.values():
         assert set(c) == {
             "ma_chi_tieu",
@@ -108,9 +108,36 @@ def test_statistics_tinh(db_client):
     assert ct["dan_so"]["don_vi"] == "người"
 
 
+def test_statistics_so_sanh(db_client):
+    """Cấp xã có so sánh với các xã cùng tỉnh; cấp tỉnh thì không."""
+    assert db_client.get(f"/api/statistics/{DA_NANG}").json()["so_sanh"] is None
+    s = db_client.get(f"/api/statistics/{HAI_CHAU}").json()
+    ss = s["so_sanh"]
+    assert set(ss) == {"dan_so", "dien_tich_km2", "mat_do", "so_poi", "so_cong_ty", "km_duong"}
+    ct = {c["ma_chi_tieu"]: c["gia_tri"] for c in s["chi_tieu"]}
+    md = ss["mat_do"]
+    assert md["tong"] == 93 and 1 <= md["hang"] <= 3  # Hải Châu là một trong những phường đông đúc nhất
+    assert md["ty_le"] == pytest.approx(ct["mat_do"] / md["trung_vi"], rel=0.01)
+    assert ss["so_poi"]["ty_le"] > 1
+
+
+def test_so_sanh_xa_trung_vi_va_hang():
+    from app.routers.statistics import so_sanh_xa
+
+    rows = [
+        {"ma_xa": m, "dan_so": v, "dien_tich_km2": 1.0, "mat_do": v, "so_poi": 0.0, "so_cong_ty": 0.0, "km_duong": None}
+        for m, v in (("1", 10.0), ("2", 20.0), ("3", 30.0), ("4", 40.0))
+    ]
+    kq = so_sanh_xa(rows, "3")
+    assert kq["dan_so"] == {"trung_vi": 25.0, "ty_le": 1.2, "hang": 2, "tong": 4}
+    assert kq["so_poi"]["ty_le"] is None  # trung vị 0: không chia
+    assert kq["km_duong"] is None
+    assert so_sanh_xa(rows, "9") is None
+
+
 def test_statistics_xa(db_client):
-    s = db_client.get(f"/api/statistics/{BA_DINH}").json()
-    assert s["cap"] == "xa" and s["ten"] == "Ba Đình"
+    s = db_client.get(f"/api/statistics/{HAI_CHAU}").json()
+    assert s["cap"] == "xa" and s["ten"] == "Hải Châu"
 
 
 @pytest.mark.parametrize("ma", ["99", "99999", "abc", "123"])

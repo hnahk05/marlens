@@ -1,5 +1,6 @@
-"""Nạp ranh giới GeoJSON và số liệu dân số/diện tích vào PostgreSQL + PostGIS."""
+"""Nạp dữ liệu đã xử lý (data/processed) vào PostgreSQL + PostGIS. CSDL phải có sẵn bảng của backend/sql/schema.sql."""
 
+import gzip
 import json
 import os
 import sys
@@ -9,6 +10,7 @@ import pandas as pd
 import psycopg
 
 DATA_DIR = Path("data/processed")
+MA_TINH = "48"  # TP Đà Nẵng
 DEFAULT_DB_URL = "postgresql://marlens:marlens@localhost:5432/marlens"
 
 
@@ -73,9 +75,10 @@ def load_provinces(cur: psycopg.Cursor) -> None:
         )
 
 
-def load_hanoi_wards(cur: psycopg.Cursor) -> None:
-    """Nạp hình học 126 xã/phường Hà Nội từ GeoJSON và cập nhật diện tích, dân số từ CSV."""
-    with open(DATA_DIR / "wards_hanoi.geojson", encoding="utf-8") as f:
+def load_wards(cur: psycopg.Cursor) -> None:
+    """Nạp 94 xã/phường/đặc khu Đà Nẵng; xóa dữ liệu cấp xã của tỉnh khác (bản Hà Nội cũ)."""
+    cur.execute("DELETE FROM xa_phuong WHERE ma_tinh <> %s", (MA_TINH,))
+    with open(DATA_DIR / "wards_danang.geojson", encoding="utf-8") as f:
         features = json.load(f)["features"]
 
     sql_geo = """
@@ -101,7 +104,7 @@ def load_hanoi_wards(cur: psycopg.Cursor) -> None:
         )
 
     df = pd.read_csv(
-        DATA_DIR / "population_hanoi.csv",
+        DATA_DIR / "population_danang.csv",
         dtype={"ma_xa": str, "ky": str},
         encoding="utf-8-sig",
     )
@@ -123,73 +126,124 @@ def load_hanoi_wards(cur: psycopg.Cursor) -> None:
         )
 
 
-def load_pois(cur: psycopg.Cursor) -> tuple[int, int]:
-    """Nạp POI Hà Nội từ pois.geojson vào bảng poi và gán ma_xa bằng ST_Within."""
-    with open(DATA_DIR / "pois.geojson", encoding="utf-8") as f:
-        features = json.load(f)["features"]
-
-    cur.execute("TRUNCATE TABLE poi RESTART IDENTITY")
-    sql_poi = """
-        INSERT INTO poi (id, ten, loai, geom)
-        VALUES (%s, %s, %s, ST_SetSRID(ST_GeomFromGeoJSON(%s), 4326))
-    """
-    for feat in features:
-        p = feat["properties"]
-        cur.execute(
-            sql_poi,
-            (p["id"], p["ten"], p["loai"], json.dumps(feat["geometry"])),
-        )
-
+def load_city_outline(cur: psycopg.Cursor) -> None:
+    """Viền thành phố dựng từ chính 94 xã/phường, để khớp khít với lớp xã (file 34 tỉnh đã đơn giản hóa)."""
     cur.execute(
         """
-        UPDATE poi p
-        SET ma_xa = x.ma_xa
-        FROM xa_phuong x
-        WHERE ST_Within(p.geom, x.geom)
+        UPDATE tinh SET geom = v.geom
+        FROM (
+          -- chỉ giữ vòng ngoài: khe hở nhỏ giữa các xã không thành lỗ trong thành phố
+          SELECT ST_Multi(ST_Union(ST_MakePolygon(ST_ExteriorRing(d.geom)))) AS geom
+          FROM (SELECT (ST_Dump(ST_Union(ST_MakeValid(geom)))).geom FROM xa_phuong WHERE ma_tinh = %(m)s) d
+        ) v
+        WHERE ma_tinh = %(m)s
+        """,
+        {"m": MA_TINH},
+    )
+
+
+def load_points(cur: psycopg.Cursor, table: str, file: str, cols: list[str]) -> tuple[int, int]:
+    """Nạp lớp điểm GeoJSON vào `table`, gán ma_xa theo ranh giới. Trả (số điểm, số điểm có ma_xa)."""
+    with open(DATA_DIR / file, encoding="utf-8") as f:
+        features = json.load(f)["features"]
+    cur.execute(f"TRUNCATE TABLE {table}")
+    with cur.copy(f"COPY {table} ({', '.join(cols)}, geom) FROM STDIN") as copy:
+        for feat in features:
+            lng, lat = feat["geometry"]["coordinates"]
+            copy.write_row([feat["properties"][c] for c in cols] + [f"SRID=4326;POINT({lng} {lat})"])
+    cur.execute(
+        f"UPDATE {table} p SET ma_xa = x.ma_xa FROM xa_phuong x WHERE ST_Intersects(p.geom, x.geom)"
+    )
+    cur.execute(f"SELECT count(*), count(ma_xa) FROM {table}")
+    return cur.fetchone()
+
+
+def load_roads(cur: psycopg.Cursor) -> int:
+    """Nạp mạng đường và tính sẵn số km đường trong từng xã/phường."""
+    with gzip.open(DATA_DIR / "roads_danang.geojson.gz", "rt", encoding="utf-8") as f:
+        features = json.load(f)["features"]
+    cur.execute("TRUNCATE TABLE duong, duong_xa")
+    with cur.copy("COPY duong (id, ten, loai, nhom, geom) FROM STDIN") as copy:
+        for feat in features:
+            p = feat["properties"]
+            line = ",".join(f"{x} {y}" for x, y in feat["geometry"]["coordinates"])
+            copy.write_row([p["id"], p["ten"], p["loai"], p["nhom"], f"SRID=4326;LINESTRING({line})"])
+    cur.execute("ANALYZE duong")
+    cur.execute(
+        """
+        INSERT INTO duong_xa (ma_xa, nhom, km)
+        SELECT x.ma_xa, d.nhom, SUM(ST_Length(
+                 (CASE WHEN ST_Covers(x.geom, d.geom) THEN d.geom
+                       ELSE ST_Intersection(d.geom, x.geom) END)::geography)) / 1000
+        FROM (SELECT ma_xa, ST_Subdivide(ST_MakeValid(geom), 128) AS geom FROM xa_phuong) x
+        JOIN duong d ON ST_Intersects(d.geom, x.geom)
+        GROUP BY x.ma_xa, d.nhom
         """
     )
-    cur.execute("SELECT COUNT(*) FROM poi")
-    total_poi = cur.fetchone()[0]
-    cur.execute("SELECT COUNT(*) FROM poi WHERE ma_xa IS NOT NULL")
-    matched_poi = cur.fetchone()[0]
-    return total_poi, matched_poi
+    return len(features)
 
 
 def load_sources(cur: psycopg.Cursor) -> None:
-    """Điền bảng nguon_du_lieu cho mọi lớp dữ liệu của MarLens."""
-    cur.execute("TRUNCATE TABLE nguon_du_lieu")
+    """Điền bảng nguon_du_lieu cho mọi lớp. Số liệu trong ghi chú đếm trực tiếp từ CSDL."""
+    def dem(sql: str) -> str:
+        cur.execute(sql)
+        return f"{cur.fetchone()[0]:,}".replace(",", ".")
+
+    cur.execute("SELECT nguon, ky FROM xa_phuong WHERE ma_tinh = %s LIMIT 1", (MA_TINH,))
+    nguon_xa, ky_xa = cur.fetchone()
+    tong = dem("SELECT sum(dan_so) FROM xa_phuong")
+    cur.execute("SELECT nguon FROM cong_ty WHERE nguon LIKE 'Overture%' LIMIT 1")
+    ban = cur.fetchone()[0].split(" (")[0]
     rows = [
         (
-            "Ranh giới 34 tỉnh/thành phố",
-            "Vietnamese Provinces Database v5.2.0 (sapnhap.bando.com.vn, Bộ NN&MT)",
+            "Địa giới tỉnh/thành phố",
+            "Vietnamese Provinces Database (sapnhap.bando.com.vn)",
             "2025",
-            "Địa giới 2 cấp theo QĐ 19/2025/QĐ-TTg; CRS EPSG:4326; gồm Hoàng Sa, Trường Sa.",
+            "Địa giới 2 cấp sau sắp xếp năm 2025. Viền Đà Nẵng dựng từ 94 xã/phường, gồm đặc khu Hoàng Sa.",
         ),
         (
-            "Ranh giới 126 xã/phường Hà Nội",
-            "Vietnamese Provinces Database v5.2.0 (sapnhap.bando.com.vn, Bộ NN&MT)",
+            "Ranh giới 94 xã/phường/đặc khu",
+            "Vietnamese Provinces Database (sapnhap.bando.com.vn)",
             "2025",
-            "Thí điểm cấp xã tại Hà Nội (ma_tinh = 01); CRS EPSG:4326.",
+            "23 phường, 70 xã, 1 đặc khu (Hoàng Sa).",
         ),
         (
-            "Dân số và diện tích (34 tỉnh)",
+            "Dân số và diện tích toàn thành phố",
             "Nghị quyết 202/2025/QH15",
             "2025",
-            "Tổng hợp 34 tỉnh/TP ~113,6 triệu người (bao gồm dân số quản lý hành chính/tạm trú tại địa phương).",
+            "3.065.628 người, 11.859,59 km².",
         ),
         (
-            "Dân số và diện tích (126 xã/phường Hà Nội)",
-            "Nghị quyết 1656/NQ-UBTVQH15",
-            "2025",
-            "Khớp 126/126 đơn vị và tổng dân số 8.807.523 người của TP Hà Nội.",
+            "Dân số và diện tích theo xã/phường",
+            nguon_xa,
+            ky_xa,
+            f"Nguồn cộng đồng, chưa đối chiếu được với văn bản gốc. Cộng 94 đơn vị được {tong} người, "
+            "cao hơn số của Nghị quyết 202 khoảng 1,8%.",
         ),
         (
-            "Điểm bán lẻ, bưu cục và đối thủ (POI Hà Nội)",
-            "OpenStreetMap (Overpass Turbo)",
+            "Đường phố, ngõ/kiệt",
+            "OpenStreetMap",
             "12/2026",
-            "6.998 điểm (Point, 10 mã loại); độ phủ OSM không đều ở ngoại thành (my_pham 21/126 xã, nha_cua 28/126 xã).",
+            f"{dem('SELECT count(*) FROM duong')} đoạn, {dem('SELECT round(sum(km)::numeric) FROM duong_xa')} km. "
+            "Ngõ, kiệt chưa ai vẽ trên OpenStreetMap thì không có.",
+        ),
+        (
+            "Điểm tiện ích, bán lẻ, bưu cục và đối thủ (POI)",
+            "OpenStreetMap",
+            "12/2026",
+            f"{dem('SELECT count(*) FROM poi')} điểm, {dem('SELECT count(DISTINCT loai) FROM poi')} loại. "
+            "Dày ở nội thành, thưa ở miền núi.",
+        ),
+        (
+            "Công ty",
+            f"OpenStreetMap; {ban}",
+            "12/2026",
+            f"{dem('SELECT count(*) FROM cong_ty')} điểm, trong đó "
+            f"{dem('SELECT count(*) FROM cong_ty WHERE tin_cay IS NULL')} từ OpenStreetMap. Nguồn ghi ở từng điểm. "
+            "Nhóm ngành suy từ tên. Không phải danh sách đăng ký kinh doanh.",
         ),
     ]
+    cur.execute("TRUNCATE TABLE nguon_du_lieu")
     cur.executemany(
         "INSERT INTO nguon_du_lieu (lop, nguon, ky, ghi_chu) VALUES (%s, %s, %s, %s)",
         rows,
@@ -200,24 +254,24 @@ def main() -> None:
     # Console Windows mặc định (cp1252) không in được tiếng Việt: ép UTF-8 cho dòng tổng kết.
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    db_url = get_database_url()
-    with psycopg.connect(db_url) as conn:
-        with conn.cursor() as cur:
-            load_provinces(cur)
-            load_hanoi_wards(cur)
-            total_poi, matched_poi = load_pois(cur)
-            load_sources(cur)
-            cur.execute("SELECT COUNT(*) FROM tinh")
-            n_tinh = cur.fetchone()[0]
-            cur.execute("SELECT COUNT(*) FROM xa_phuong WHERE ma_tinh = '01'")
-            n_xa = cur.fetchone()[0]
-        conn.commit()
+    with psycopg.connect(get_database_url()) as conn, conn.cursor() as cur:
+        load_provinces(cur)
+        load_wards(cur)
+        load_city_outline(cur)
+        poi = load_points(cur, "poi", "pois.geojson", ["id", "ten", "loai", "dia_chi", "nguon"])
+        cty = load_points(
+            cur, "cong_ty", "companies_danang.geojson",
+            ["id", "ten", "nhom", "dia_chi", "nguon", "ma_goc", "tin_cay"],
+        )
+        n_duong = load_roads(cur)
+        load_sources(cur)
+        cur.execute("SELECT count(*) FROM xa_phuong")
+        n_xa = cur.fetchone()[0]
     print(
-        f"Đã nạp xong: tinh = {n_tinh} dòng, xa_phuong (Hà Nội) = {n_xa} dòng, "
-        f"poi = {total_poi} điểm (gán ma_xa = {matched_poi} điểm)."
+        f"Đã nạp xong Đà Nẵng: {n_xa} xã/phường, {n_duong} đoạn đường, "
+        f"POI {poi[0]} (gán xã {poi[1]}), công ty {cty[0]} (gán xã {cty[1]})."
     )
 
 
 if __name__ == "__main__":
     main()
-

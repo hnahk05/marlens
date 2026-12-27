@@ -10,7 +10,7 @@ export default function Legend() {
   const { lang, tr } = useLang();
   if (!legend) return null;
 
-  const { breaks, title, unit, level, metric } = legend;
+  const { breaks, title, unit, metric } = legend;
   const colors = classColors(breaks.length + 1);
   const f = (n) => fmtNumber(n, 0);
   const label = (i) => {
@@ -27,7 +27,7 @@ export default function Legend() {
     <div className="ml-legend">
       <div style={{ fontWeight: 600, fontSize: 12, marginBottom: 4 }}>
         {term(lang, 'chiTieu', metric, title)} ({term(lang, 'donVi', unit, unit)})
-        <div style={{ fontWeight: 400, color: '#8c8c8c' }}>{level === 'wards' ? tr('Cấp xã/phường', 'Commune/ward level') : tr('Cấp tỉnh', 'Province level')}</div>
+        <div style={{ fontWeight: 400, color: '#8c8c8c' }}>{tr('Theo xã/phường', 'By commune/ward')}</div>
       </div>
       {colors.map((c, i) => (
         <div key={c} style={row}><span style={box(c)} />{label(i)}</div>

@@ -13,7 +13,7 @@ BBOX = """
  FROM (SELECT ST_Envelope(d.geom) AS g FROM ST_Dump({geom}) d
        ORDER BY ST_Area(d.geom) DESC LIMIT 1) e)"""
 
-# unaccent(lower(...)) để "ba dinh" khớp "Ba Đình". %(mau)s đã escape ký tự đặc biệt của LIKE.
+# unaccent(lower(...)) để "hai chau" khớp "Hải Châu". %(mau)s đã escape ký tự đặc biệt của LIKE.
 SQL_SEARCH = f"""
 SELECT ma, cap, ten, ma_tinh, ten_tinh, bbox FROM (
   SELECT ma_tinh AS ma, 'tinh' AS cap, ten, ma_tinh, NULL::text AS ten_tinh,
@@ -26,7 +26,7 @@ SELECT ma, cap, ten, ma_tinh, ten_tinh, bbox FROM (
          unaccent(lower(x.ten))
   FROM xa_phuong x JOIN tinh t USING (ma_tinh)
 ) r
-WHERE khoa LIKE '%%' || %(mau)s || '%%' ESCAPE '\\'
+WHERE (%(ma_tinh)s::text IS NULL OR ma_tinh = %(ma_tinh)s) AND khoa LIKE '%%' || %(mau)s || '%%' ESCAPE '\\'
 ORDER BY (khoa LIKE %(mau)s || '%%' ESCAPE '\\') DESC,  -- tên bắt đầu bằng từ khóa xếp trước
          (cap = 'tinh') DESC, khoa, ma
 LIMIT %(limit)s"""
@@ -47,14 +47,51 @@ WHERE (%(ma_tinh)s::text IS NULL OR ma_tinh = %(ma_tinh)s)
 ORDER BY mat_do DESC NULLS LAST, ma_xa"""
 
 
+# Đường, POI và công ty theo tên. Một con đường gồm nhiều đoạn, và Đà Nẵng - Hội An - Tam Kỳ có
+# nhiều đường trùng tên: gom các đoạn cùng tên nằm gần nhau (~1 km) thành một kết quả.
+SQL_PLACES = """
+WITH d AS (
+  SELECT ten, geom, ST_ClusterDBSCAN(geom, 0.01, 1) OVER (PARTITION BY ten) AS cum
+  FROM duong WHERE unaccent(lower(ten)) LIKE '%%' || %(mau)s || '%%' ESCAPE '\\'
+), ds AS (
+  SELECT 'duong' AS cap, ten, NULL::text AS dia_chi, ST_Collect(geom) AS geom,
+         (array_agg(ST_StartPoint(geom)))[1] AS diem, ST_Length(ST_Collect(geom)) AS uu_tien
+  FROM d GROUP BY ten, cum
+  UNION ALL
+  SELECT 'poi', ten, dia_chi, geom, geom, 0 FROM poi
+  WHERE unaccent(lower(ten)) LIKE '%%' || %(mau)s || '%%' ESCAPE '\\'
+  UNION ALL
+  SELECT 'cong_ty', ten, dia_chi, geom, geom, COALESCE(tin_cay, 1) FROM cong_ty
+  WHERE unaccent(lower(ten)) LIKE '%%' || %(mau)s || '%%' ESCAPE '\\'
+), hang AS (
+  SELECT *, row_number() OVER (PARTITION BY cap ORDER BY
+      (unaccent(lower(ten)) = %(mau)s) DESC,
+      (unaccent(lower(ten)) LIKE %(mau)s || '%%' ESCAPE '\\') DESC, uu_tien DESC, ten) AS stt
+  FROM ds
+)
+SELECT h.cap, h.ten, h.dia_chi, x.ten AS ten_xa, x.ma_xa,
+       ARRAY[ST_XMin(h.geom), ST_YMin(h.geom), ST_XMax(h.geom), ST_YMax(h.geom)] AS bbox
+FROM hang h LEFT JOIN LATERAL (
+  SELECT ten, ma_xa FROM xa_phuong WHERE ST_Intersects(geom, h.diem) LIMIT 1
+) x ON TRUE
+WHERE h.stt <= %(limit)s
+ORDER BY array_position(ARRAY['duong', 'poi', 'cong_ty'], h.cap), h.stt"""
+
+
 def escape_like(s: str) -> str:
     return s.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def mau_tim(conn, q: str) -> str:
+    """Từ khóa bỏ dấu, chữ thường, đã escape cho LIKE (cùng quy tắc với cột tên)."""
+    return conn.execute("SELECT unaccent(lower(%s)) AS mau", (escape_like(q),)).fetchone()["mau"]
 
 
 @router.get("/search")
 def search(
     q: str = Query(min_length=2, description="Tên tỉnh/xã, có dấu hoặc không dấu"),
     limit: int = Query(10, ge=1, le=50),
+    ma_tinh: str | None = Query(None, pattern=r"^\d{2}$", description="Chỉ tìm trong một tỉnh"),
 ):
     """Tìm tỉnh và xã/phường theo tên (không phân biệt dấu, hoa thường).
 
@@ -66,17 +103,27 @@ def search(
     if len(q) < 2:
         raise HTTPException(422, "Từ khóa cần ít nhất 2 ký tự")
     with get_conn() as conn:
-        # unaccent trên tham số để cùng quy tắc với cột tên
-        mau = conn.execute(
-            "SELECT unaccent(lower(%s)) AS mau", (escape_like(q),)
-        ).fetchone()["mau"]
-        return conn.execute(SQL_SEARCH, {"mau": mau, "limit": limit}).fetchall()
+        mau = mau_tim(conn, q)
+        return conn.execute(SQL_SEARCH, {"mau": mau, "limit": limit, "ma_tinh": ma_tinh}).fetchall()
+
+
+@router.get("/search/places")
+def search_places(
+    q: str = Query(min_length=2, description="Tên đường, địa điểm hoặc công ty, có dấu hoặc không dấu"),
+    limit: int = Query(5, ge=1, le=20, description="Số kết quả tối đa cho mỗi nhóm"),
+):
+    """Tìm đường, POI và công ty theo tên. `cap` là duong, poi hoặc cong_ty."""
+    q = q.strip()
+    if len(q) < 2:
+        raise HTTPException(422, "Từ khóa cần ít nhất 2 ký tự")
+    with get_conn() as conn:
+        return conn.execute(SQL_PLACES, {"mau": mau_tim(conn, q), "limit": limit}).fetchall()
 
 
 @router.get("/filter")
 def filter_wards(
     ma_tinh: str | None = Query(
-        None, pattern=r"^\d{2}$", description="Mã tỉnh, ví dụ 01"
+        None, pattern=r"^\d{2}$", description="Mã tỉnh, ví dụ 48"
     ),
     dan_so_min: float | None = Query(
         None, ge=0, description="Dân số tối thiểu (người)"
@@ -84,7 +131,7 @@ def filter_wards(
     mat_do_min: float | None = Query(
         None, ge=0, description="Mật độ tối thiểu (người/km²)"
     ),
-    loai: Literal["Phường", "Xã"] | None = Query(
+    loai: Literal["Phường", "Xã", "Đặc khu"] | None = Query(
         None, description="Chỉ lấy phường hoặc chỉ lấy xã; bỏ trống thì lấy cả hai"
     ),
     chua_co_buu_cuc: bool = Query(

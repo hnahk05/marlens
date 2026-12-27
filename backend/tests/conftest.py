@@ -32,7 +32,7 @@ def db_client(client):
 
 @pytest.fixture(scope="session")
 def poi_client(db_client):
-    """Client cho test cần POI Hà Nội, nguồn dữ liệu và 2 VIEW (backend/sql/views.sql)."""
+    """Client cho test cần POI Đà Nẵng, nguồn dữ liệu và 2 VIEW (backend/sql/views.sql)."""
     with psycopg.connect(os.environ["DATABASE_URL"]) as conn:
         n_poi = conn.execute("SELECT count(*) FROM poi").fetchone()[0]
         co_view = conn.execute(

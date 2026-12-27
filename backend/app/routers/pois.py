@@ -10,7 +10,8 @@ SELECT json_build_object('type', 'FeatureCollection', 'features',
   COALESCE(json_agg(json_build_object(
     'type', 'Feature',
     'geometry', ST_AsGeoJSON(geom, 6)::json,
-    'properties', json_build_object('id', id, 'ten', ten, 'loai', loai)
+    'properties', json_build_object('id', id, 'ten', ten, 'loai', loai,
+                                    'dia_chi', dia_chi, 'nguon', nguon)
   ) ORDER BY id), '[]'::json))::text AS fc
 FROM poi
 WHERE (%(loai)s::text[] IS NULL OR loai = ANY(%(loai)s::text[]))
@@ -44,7 +45,7 @@ def pois(
         description="Mã loại, cách nhau dấu phẩy: cho, buu_cuc, my_pham, an_uong, ...",
     ),
 ):
-    """GeoJSON điểm POI (properties: id, ten, loai); `ten` null nếu OSM không có tên."""
+    """GeoJSON điểm POI (properties: id, ten, loai, dia_chi, nguon); `ten` null nếu OSM không có tên."""
     khung = parse_bbox(bbox)
     loai_ds = [v.strip() for v in (loai or "").split(",") if v.strip()] or None
     with get_conn() as conn:

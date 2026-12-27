@@ -9,17 +9,17 @@ import { useLang } from '../../i18n/useLang';
 // Màn hình Bản đồ: chỉ là giao diện; logic bản đồ nằm trong MapDataProvider
 export default function BanDo() {
   const {
-    map, error, provinceOptions, selectedProvince, selectProvince, clearSelection, wardMsg,
+    map, error, wardOptions, selected, focusWard, clearSelection,
   } = useMapData();
   const { tr, tx } = useLang();
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <PageHeader
-        title={tr('Bản đồ thị trường', 'Market map')}
+        title={tr('Bản đồ Đà Nẵng', 'Đà Nẵng map')}
         sub={tr(
-          'Xem dân số, mật độ dân và điểm bán lẻ theo tỉnh, xã/phường. Bấm vào một khu vực trên bản đồ để xem số liệu chi tiết.',
-          'See population, density and retail points by province and commune/ward. Click an area on the map for details.',
+          'Địa giới, đường phố, địa điểm, dân số và công ty của thành phố. Bấm vào một xã/phường, con đường hoặc điểm trên bản đồ để xem chi tiết.',
+          'Boundaries, streets, places, population and companies across the city. Click a commune/ward, road or point on the map for details.',
         )}
       />
 
@@ -31,18 +31,17 @@ export default function BanDo() {
       <Select
         showSearch
         allowClear
-        placeholder={tr('Chọn tỉnh/thành phố', 'Choose a province/city')}
+        placeholder={tr('Chọn xã/phường', 'Choose a commune/ward')}
         style={{ width: '100%' }}
-        options={provinceOptions}
-        value={selectedProvince}
-        onChange={selectProvince}
-        onClear={clearSelection}
+        options={wardOptions}
+        value={selected?.cap === 'xa' ? selected.ma : undefined}
+        onChange={(ma) => (ma ? focusWard(ma) : clearSelection())}
         filterOption={(input, option) => normalizeText(option.label).includes(normalizeText(input))}
       />
-      {wardMsg && <Typography.Text type="secondary">{tx(wardMsg)}</Typography.Text>}
 
+      {selected?.cap === 'xa' && <InfoPanel />}
       <LayerPanel />
-      <InfoPanel />
+      {selected?.cap !== 'xa' && <InfoPanel />}
     </div>
   );
 }

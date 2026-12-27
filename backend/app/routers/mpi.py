@@ -18,7 +18,7 @@ SELECT ma_xa, ST_AsGeoJSON(ST_Multi(ST_SimplifyPreserveTopology(geom, %(sai_so)s
 FROM xa_phuong WHERE ma_tinh = %(ma_tinh)s ORDER BY ma_xa"""
 
 # Hình học đã đơn giản hóa theo tỉnh, giữ dạng chuỗi GeoJSON để ghép thẳng vào
-# response. Đơn giản hóa 126 xã Hà Nội tốn ~200 ms mỗi lần mà ranh giới không đổi
+# response. Đơn giản hóa 94 xã Đà Nẵng tốn ~200 ms mỗi lần mà ranh giới không đổi
 # khi chạy app, nên chỉ làm một lần. Nạp lại ranh giới thì khởi động lại backend.
 _HINH_HOC_CACHE: dict[str, list[tuple[str, str]]] = {}
 
@@ -45,7 +45,7 @@ def _dumps(obj) -> str:
 
 class MpiRequest(BaseModel):
     ma_tinh: str = Field(
-        "01", pattern=r"^\d{2}$", description="Mã tỉnh; thí điểm: 01 (Hà Nội)"
+        "48", pattern=r"^\d{2}$", description="Mã tỉnh; hiện có: 48 (Đà Nẵng)"
     )
     nganh: str = Field(description="Mã ngành, lấy từ GET /api/nganh")
     trong_so: dict[str, float] | None = Field(
@@ -91,7 +91,9 @@ def mpi(body: MpiRequest):
     theo_ma = {r["ma"]: r for r in ket_qua["xep_hang"]}
     features = []
     for ma_xa, geometry in hinh_hoc:
-        r = theo_ma.get(ma_xa, {})
+        r = theo_ma.get(ma_xa)
+        if r is None:
+            continue  # đặc khu Hoàng Sa không xếp hạng (xem indicators.py)
         properties = {
             "ma_xa": ma_xa,
             "ten": r.get("ten"),

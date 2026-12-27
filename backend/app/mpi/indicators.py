@@ -8,10 +8,12 @@ import pandas as pd
 _COT_XA = (
     "ma_xa", "ten", "loai", "ma_tinh", "dien_tich_km2", "dan_so", "ky", "nguon",
 )
+# Bỏ đặc khu (Hoàng Sa): không có dân thường trú, và khoảng cách hơn 400 km tới bưu cục
+# sẽ kéo lệch thang min-max, làm mọi xã/phường khác gần như bằng điểm nhau.
 _SQL_XA_THEO_TINH = """
     SELECT ma_xa, ten, loai, ma_tinh, dien_tich_km2, dan_so, ky, nguon
     FROM xa_phuong
-    WHERE ma_tinh = %s
+    WHERE ma_tinh = %s AND loai IS DISTINCT FROM 'Đặc khu'
     ORDER BY ma_xa
 """
 
