@@ -64,7 +64,7 @@ MarLens giúp người bán online chọn nơi đặt kho hoặc điểm giao nh
 
 ## 16. Sao không đưa đơn hàng, phí giao, Shopee, TikTok Shop vào điểm MPI?
 
-Nhóm chưa tìm được số liệu công khai theo xã/phường. Dùng một số chung cả nước thì thứ hạng không đổi, tự đặt số thì không có căn cứ. Vì vậy các yếu tố này nằm trong công cụ ước tính riêng, người dùng nhập số của shop mình. Phí giao lấy từ bảng giá GHTK theo tuyến và cân nặng, phí sàn lấy theo ngành của Shopee, TikTok Shop, tỷ lệ mua online 60% là mức cả nước. Giá bán, giá vốn, số đơn là ví dụ để người dùng thay.
+Nhóm chưa tìm được số liệu công khai theo xã/phường. Dùng một số chung cả nước thì thứ hạng không đổi, tự đặt số thì không có căn cứ. Vì vậy các yếu tố này nằm trong công cụ ước tính riêng, người dùng nhập số của shop mình. Phí giao lấy từ bảng giá GHTK theo tuyến và cân nặng, phí sàn lấy theo ngành của Shopee, TikTok Shop, tỷ lệ mua online 60% là mức cả nước. Số đơn, tiền bán, tiền nhập hàng là ví dụ để người dùng thay.
 
 ## 17. Làm sao biết số trên slide khớp app?
 

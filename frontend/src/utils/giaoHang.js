@@ -44,12 +44,13 @@ export const phiTraHang = (tuyen, phiGiao) => (tuyen === 'noi_tinh' ? 5_000 : ph
 
 export const GIA_DINH_MAC_DINH = {
   kenh: 'shopee',
-  // Số của shop — đều là ví dụ, người dùng thay bằng số của mình
-  // Màn hình hỏi bằng số đơn (dễ nhập); lưu dạng tỷ lệ để khi đổi điểm, số đơn đi theo dân số nơi mới
-  tyLeDon: 0.5, // đơn gửi mỗi tháng trên 100 người mua online trong vùng
-  tyLeHong: 5, // % đơn gửi bị trả lại, không giao được
-  giaTriDon: 250_000, // đồng
-  giaVon: 150_000, // đồng/đơn
+  // Số của shop trong một tháng — đều là ví dụ, người dùng thay bằng số của mình.
+  // Đi kèm nguoiGoc: số người mua online của vùng lúc nhập. Đổi điểm thì nhân theo số người của vùng mới.
+  nguoiGoc: 20_000,
+  donGui: 100, // đơn đã gửi, gồm cả đơn bị trả lại
+  donTra: 5, // đơn bị trả lại, không giao được
+  tienBan: 23_750_000, // đồng, tiền bán của các đơn bán được
+  tienNhap: 14_250_000, // đồng, tiền nhập của số hàng đó
   coDinh: 10_000_000, // đồng/tháng: mặt bằng, nhân viên
   canNang: 0.5, // kg/đơn
   aiTraShip: 'khach',
@@ -59,31 +60,35 @@ export const GIA_DINH_MAC_DINH = {
   phiGiao: null, // đồng/đơn, mức cố định hoặc trung bình của shop; null: giá GHTK nội tỉnh
 };
 
-/** % lãi trên giá bán, trước các phí. */
-export const tyLeLai = (g) => (g.giaTriDon > 0 && g.giaVon !== null ? (1 - g.giaVon / g.giaTriDon) * 100 : null);
 /** Số người mua online trong vùng. */
 export const nguoiMuaOnline = (danSo, g) => danSo * (g.tyLeMuaOnline / 100);
-/** Số đơn gửi và số đơn bị trả lại mỗi tháng, làm tròn để khớp số hiện trên màn hình. */
-export const soDon = (danSo, g) => (g.tyLeDon === null ? null : Math.round(nguoiMuaOnline(danSo, g) * (g.tyLeDon / 100)));
-export const soDonHong = (danSo, g) => (g.tyLeDon === null || g.tyLeHong === null ? null : Math.round(soDon(danSo, g) * (g.tyLeHong / 100)));
-/** % của phần trong tổng; null khi ô trống hoặc tổng bằng 0. */
-export const phanTram = (phan, tong) => (phan === null || !(tong > 0) ? null : (phan / tong) * 100);
+
+const THEO_VUNG = ['donGui', 'donTra', 'tienBan', 'tienNhap'];
+/** Bốn số của shop quy về vùng đang chọn. */
+export function soCuaVung(danSo, g) {
+  const k = nguoiMuaOnline(danSo, g) / g.nguoiGoc;
+  return Object.fromEntries(THEO_VUNG.map((o) => [o, g[o] === null ? null : g[o] * k]));
+}
+/** Người dùng sửa một trong bốn số: giữ ba số kia như đang hiện, lấy vùng này làm gốc. */
+export const nhapSo = (danSo, g, o, v) => ({ ...g, ...soCuaVung(danSo, g), [o]: v, nguoiGoc: nguoiMuaOnline(danSo, g) });
 
 const so = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 
 /** Phí shop chịu và phần còn lại của MỘT đơn gửi đi trên một tuyến (trung bình cả đơn giao hỏng). */
 function motDon(nganh, g, tuyen, phiGiao) {
-  const hong = g.tyLeHong / 100;
+  const hong = g.donTra / g.donGui;
   const duoc = 1 - hong;
-  const phiKenh = duoc * ((g.giaTriDon * (g.phiKenh ?? phiKenhMacDinh(nganh, g.kenh))) / 100 + (laSan(g.kenh) ? PHI_XU_LY_DON : 0));
+  const giaBan = g.tienBan / (g.donGui - g.donTra); // trung bình một đơn bán được
+  const giaNhap = g.tienNhap / (g.donGui - g.donTra);
+  const phiKenh = duoc * ((giaBan * (g.phiKenh ?? phiKenhMacDinh(nganh, g.kenh))) / 100 + (laSan(g.kenh) ? PHI_XU_LY_DON : 0));
   // Khách trả phí giao thì shop chỉ mất tiền ở đơn giao hỏng: chiều đi và chiều về
   const shipShop = (g.aiTraShip === 'shop' ? phiGiao : hong * phiGiao) + hong * phiTraHang(tuyen, phiGiao);
-  return { phiGiao, phiKenh, shipShop, conLai: duoc * (g.giaTriDon - g.giaVon) - phiKenh - shipShop };
+  return { phiGiao, phiKenh, shipShop, conLai: duoc * (giaBan - giaNhap) - phiKenh - shipShop };
 }
 
 function hopLe(g) {
-  return ['tyLeDon', 'giaTriDon', 'giaVon', 'coDinh'].every((k) => so(g[k]))
-    && so(g.tyLeHong) && g.tyLeHong <= 100
+  return ['donGui', 'donTra', 'tienBan', 'tienNhap', 'coDinh'].every((k) => so(g[k]))
+    && g.donTra < g.donGui
     && so(g.tyLeMuaOnline) && g.tyLeMuaOnline <= 100
     && so(g.canNang) && g.canNang > 0 && g.canNang < 20
     && (g.phiKenh === null || (so(g.phiKenh) && g.phiKenh <= 100))
@@ -97,12 +102,12 @@ function hopLe(g) {
 export function uocTinhGiaoHang(danSo, nganh, g) {
   if (!so(danSo) || !hopLe(g)) return null;
   const d = motDon(nganh, g, 'noi_tinh', g.phiGiao ?? phiGiaoHang('noi_tinh', g.canNang));
-  const don = soDon(danSo, g);
-  const donDuoc = don * (1 - g.tyLeHong / 100);
+  const { donGui: don, donTra, tienBan, tienNhap } = soCuaVung(danSo, g);
   return {
     don,
-    doanhThu: donDuoc * g.giaTriDon,
-    giaVon: donDuoc * g.giaVon,
+    donBan: don - donTra,
+    doanhThu: tienBan,
+    giaVon: tienNhap,
     phiKenh: don * d.phiKenh,
     phiGiao: don * d.shipShop,
     conLaiMoiDon: d.conLai,

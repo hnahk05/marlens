@@ -44,12 +44,14 @@ Lợi thế và "hợp với" là nhận định của nhóm, dựa trên thị 
 
 ### Người dùng nhập gì
 
-| Người dùng nhập | App tự tính |
+| Người dùng nhập (trong một tháng) | App tự tính |
 |---|---|
-| Giá bán và tiền nhập hàng một đơn | % lãi trước các phí |
-| Số đơn gửi mỗi tháng | Số đơn trên 100 người mua online trong vùng; khi đổi điểm, app giữ tỷ lệ này và tính lại số đơn theo dân số nơi mới |
-| Trong đó bao nhiêu đơn bị trả lại | % giao hỏng |
-| Mặt bằng, nhân viên mỗi tháng | Số đơn hòa vốn |
+| Đơn đã gửi, đơn bị trả lại | Số đơn bán được, % giao hỏng |
+| Tổng tiền bán hàng | Giá bán trung bình một đơn |
+| Tổng tiền nhập số hàng đó | % lãi trước các phí |
+| Tiền mặt bằng, nhân viên | Số đơn cần gửi để hòa vốn |
+
+Các đơn có giá khác nhau vẫn dùng được, vì app tính từ tổng cả tháng. Khi đổi điểm, bốn số về đơn và tiền hàng được nhân theo số người mua online của vùng mới.
 
 Phí kênh bán và phí giao có sẵn theo bảng giá. Shop có mức cố định hoặc trung bình của mình thì nhập đè lên.
 
@@ -89,18 +91,18 @@ Trả hàng: 5.000 đồng mỗi đơn trong tỉnh, 50% phí chiều đi nếu 
 ### Cách tính
 
 ```text
-đơn giao được     = số đơn gửi × (1 − % giao hỏng)
-phí kênh          = đơn giao được × (giá bán × % phí kênh + 3.000 đồng nếu bán qua sàn)
+đơn bán được      = đơn đã gửi − đơn bị trả lại
+phí kênh          = tiền bán × % phí kênh + đơn bán được × 3.000 đồng (nếu bán qua sàn)
 phí giao shop chịu
-  khách trả phí   = đơn hỏng × (phí giao + phí trả hàng)
-  shop trả phí    = số đơn gửi × phí giao + đơn hỏng × phí trả hàng
-còn lại mỗi tháng = đơn giao được × (giá bán − giá vốn) − phí kênh − phí giao shop chịu − chi phí cố định
+  khách trả phí   = đơn bị trả lại × (phí giao + phí trả hàng)
+  shop trả phí    = đơn đã gửi × phí giao + đơn bị trả lại × phí trả hàng
+còn lại mỗi tháng = tiền bán − tiền nhập hàng − phí kênh − phí giao shop chịu − chi phí cố định
 đơn hòa vốn       = chi phí cố định / phần còn lại trung bình của một đơn gửi
 ```
 
 Đơn giao hỏng không có doanh thu và phí sàn; giả định hàng nhận lại bán tiếp được.
 
-Ví dụ mỹ phẩm bán trên Shopee: giá bán 250.000, giá vốn 150.000 đồng, 5% giao hỏng, khách trả phí giao. Mỗi đơn gửi còn lại trung bình:
+Ví dụ mỹ phẩm bán trên Shopee: gửi 100 đơn, 5 đơn bị trả lại, tiền bán 23.750.000 đồng, tiền nhập 14.250.000 đồng, khách trả phí giao. Trung bình một đơn bán 250.000, nhập 150.000 đồng. Mỗi đơn gửi còn lại trung bình:
 
 `0,95 × (100.000 − 250.000 × 23% − 3.000) − 5% × (31.500 + 5.000) = 35.700 đồng`
 
@@ -114,7 +116,7 @@ Với chi phí cố định 10 triệu đồng mỗi tháng, cần **281 đơn**
 | 60% dân mua online | Mức cả nước 2025, chưa có số riêng cho từng xã/phường |
 | Phí giao | Bảng giá chính thức của GHTK |
 | Phí sàn | Biểu phí 2026 theo ngành, lấy qua trang tổng hợp |
-| Giá bán, giá vốn, số đơn, đơn trả lại, chi phí cố định, cân nặng, ai trả phí giao | **Ví dụ**, người dùng thay bằng số của mình |
+| Số đơn, đơn trả lại, tiền bán, tiền nhập hàng, chi phí cố định, cân nặng, ai trả phí giao | **Ví dụ**, người dùng thay bằng số của mình |
 
 ## Vì sao không đưa vào điểm MPI
 
