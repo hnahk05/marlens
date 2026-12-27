@@ -15,9 +15,31 @@ export const IDS = {
 
 const EMPTY = { type: 'FeatureCollection', features: [] };
 const FILL_DEFAULT = {
-  provinces: { color: PROVINCE_FILL, opacity: 0.05 },
-  wards: { color: WARD_FILL, opacity: 0.3 },
+  provinces: { color: PROVINCE_FILL },
+  wards: { color: WARD_FILL },
 };
+
+// Màu ranh giới theo bản đồ nền. Trên ảnh vệ tinh: tô rất nhạt để thấy đất, cây, nhà bên dưới,
+// viền sáng để nổi trên nền tối. Màu tô theo chỉ số (choropleth) giữ nguyên ở cả hai nền.
+const LOOK = {
+  map: { provinces: { opacity: 0.05, line: PROVINCE_LINE }, wards: { opacity: 0.3, line: WARD_LINE }, hover: HOVER_LINE },
+  satellite: { provinces: { opacity: 0, line: '#ffffff' }, wards: { opacity: 0.06, line: '#f1f5f9' }, hover: '#ffe066' },
+};
+let look = LOOK.map;
+
+/** Đổi màu ranh giới cho hợp bản đồ nền (gọi từ basemap.js). Lớp chưa có thì nhận màu khi được tạo. */
+export function setSatelliteLook(map, on) {
+  look = on ? LOOK.satellite : LOOK.map;
+  ['provinces', 'wards'].forEach((which) => {
+    const ids = IDS[which];
+    if (map.getLayer(ids.line)) map.setPaintProperty(ids.line, 'line-color', look[which].line);
+    if (map.getLayer(ids.hover)) map.setPaintProperty(ids.hover, 'line-color', look.hover);
+    // Chỉ đổi độ đậm khi lớp đang ở màu mặc định (không đè lên màu tô theo chỉ số)
+    if (map.getLayer(ids.fill) && map.getPaintProperty(ids.fill, 'fill-color') === FILL_DEFAULT[which].color) {
+      map.setPaintProperty(ids.fill, 'fill-opacity', look[which].opacity);
+    }
+  });
+}
 
 // Lọc "thuộc danh sách" bằng match (rỗng -> không khớp gì)
 const inList = (field, list) => ['match', ['get', field], list.length ? list : ['__none__'], true, false];
@@ -41,7 +63,7 @@ function ensure(map, ids, style) {
     map.addLayer({
       id: ids.hover, type: 'line', source: ids.source,
       filter: ['==', ['get', ids.code], ''],
-      paint: { 'line-color': HOVER_LINE, 'line-width': 3 },
+      paint: { 'line-color': look.hover, 'line-width': 3 },
     });
   }
 }
@@ -49,8 +71,8 @@ function ensure(map, ids, style) {
 // Tạo (nếu chưa có) các lớp. Gọi nhiều lần vẫn an toàn.
 // Thứ tự từ dưới lên: thành phố -> xã/phường -> đường -> POI -> công ty.
 export function initLayers(map) {
-  ensure(map, IDS.provinces, { fill: PROVINCE_FILL, opacity: 0.05, line: PROVINCE_LINE, width: 3 });
-  ensure(map, IDS.wards, { fill: WARD_FILL, opacity: 0.3, line: WARD_LINE, width: 1 });
+  ensure(map, IDS.provinces, { fill: PROVINCE_FILL, opacity: look.provinces.opacity, line: look.provinces.line, width: 3 });
+  ensure(map, IDS.wards, { fill: WARD_FILL, opacity: look.wards.opacity, line: look.wards.line, width: 1 });
 
   // Viền cam cho xã/phường được chọn từ tìm kiếm hoặc kết quả lọc
   if (!map.getLayer(IDS.wards.match)) {
@@ -157,7 +179,7 @@ export function resetFill(map, which) {
   const id = IDS[which].fill;
   if (!map.getLayer(id)) return;
   map.setPaintProperty(id, 'fill-color', FILL_DEFAULT[which].color);
-  map.setPaintProperty(id, 'fill-opacity', FILL_DEFAULT[which].opacity);
+  map.setPaintProperty(id, 'fill-opacity', look[which].opacity);
 }
 
 export function fitToBbox(map, bbox, options = {}) {
