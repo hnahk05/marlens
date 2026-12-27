@@ -172,6 +172,13 @@ export const api = {
   thiTruongTongQuan: () => request(`/thi-truong/tong-quan?ma_tinh=${CITY}`),
   thiTruongPhanCum: (k = 5) => request(`/thi-truong/phan-cum?ma_tinh=${CITY}&k=${k}`),
   thiTruongThieuCung: (nhom, k = 5) => request(`/thi-truong/thieu-cung?ma_tinh=${CITY}&nhom=${nhom}&k=${k}`),
+  // Công ty theo nhóm ngành, thống kê theo xã và cụm tập trung (backend/app/routers/doanh_nghiep.py).
+  // toiThieu null: backend tự chọn theo số công ty đang lọc.
+  doanhNghiep: ({ nhom, banKinh, toiThieu }) => {
+    const qs = new URLSearchParams({ nhom: nhom.join(','), ban_kinh_m: String(banKinh), ma_tinh: CITY });
+    if (toiThieu) qs.set('toi_thieu', String(toiThieu));
+    return requestDetail(`/doanh-nghiep?${qs.toString()}`);
+  },
   // Vùng đi xe tới được trong `phut` phút quanh một điểm (backend/app/routers/vung_phuc_vu.py)
   vungPhucVu: ({ lng, lat, phut, nganh }) => requestDetail(
     `/vung-phuc-vu?lng=${lng}&lat=${lat}&phut=${phut}&nganh=${encodeURIComponent(nganh)}&ma_tinh=${CITY}`,
