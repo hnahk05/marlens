@@ -668,6 +668,12 @@ Số trùng đo thành viên top 10, không đo số địa bàn giữ nguyên h
 - **Sức mua** là ước lượng gián tiếp từ ngân hàng/ATM, khách sạn 4–5 sao và trung tâm thương mại; hệ số do nhóm chọn. 66/94 xã/phường có giá trị 0.
 - Khoảng cách bưu cục là khoảng cách địa lý, không phải thời gian di chuyển theo đường.
 
+#### Góc thương mại điện tử
+
+Với người bán online, MarLens hỗ trợ ba việc: chọn khu vực đặt kho hoặc điểm giao nhận (màn hình Phân tích), xem vùng giao được trong 5–15 phút (Vùng phục vụ), và thử tính số đơn hòa vốn theo kênh bán (**Ước tính bán online và giao hàng**). Công cụ cuối lấy số dân trong vùng nhân với các giả định người dùng nhập: tỷ lệ mua online, tỷ lệ mua của shop, giá trị đơn, phí kênh, phí giao, tỷ lệ giao không thành công và chi phí cố định.
+
+Hai mức mặc định có nguồn: khoảng 60% dân số cả nước mua sắm trực tuyến năm 2025 (Thời báo Tài chính Việt Nam) và phí sàn khoảng 25% doanh thu (VnBusiness, 2026). Các mức còn lại là ví dụ. Vì chưa tìm được số liệu công khai theo xã/phường về đơn hàng hay hành vi mua online, các yếu tố này không được đưa vào điểm MPI. So sánh Shopee, TikTok Shop, kênh riêng và điểm bán, kèm đầy đủ nguồn: [MarLens trong thương mại điện tử](../analysis/thuong_mai_dien_tu.md).
+
 Các giả định của mô hình được phân tích thêm trong [câu hỏi phản biện và trả lời](phan-bien-mpi.md).
 
 ### 7.2 Đánh giá theo mục tiêu

@@ -58,6 +58,14 @@ Không. Thanh Khê đạt **80,28 cho Mỹ phẩm** nghĩa là đứng đầu tr
 
 Không. SQL lấy một điểm đại diện trong xã rồi tính khoảng cách địa lý tới bưu cục gần nhất, đơn vị km. Thời gian di chuyển ở màn hình So sánh là thông tin bổ sung, không vào điểm MPI.
 
-## 15. Làm sao biết số trên slide khớp app?
+## 15. Đề tài này liên quan gì tới thương mại điện tử?
+
+MarLens giúp người bán online chọn nơi đặt kho hoặc điểm giao nhận: xếp hạng khu vực, xem vùng giao được trong 5–15 phút, rồi thử tính số đơn cần để hòa vốn theo từng kênh bán. Đà Nẵng đứng thứ 3 cả nước về chỉ số thương mại điện tử 2025. Chi tiết và nguồn: [MarLens trong thương mại điện tử](../analysis/thuong_mai_dien_tu.md).
+
+## 16. Sao không đưa đơn hàng, phí giao, Shopee, TikTok Shop vào điểm MPI?
+
+Nhóm chưa tìm được số liệu công khai theo xã/phường. Dùng một số chung cả nước thì thứ hạng không đổi, tự đặt số thì không có căn cứ. Vì vậy các yếu tố này nằm trong công cụ ước tính riêng, người dùng nhập số của shop mình. Chỉ số dân trong vùng lấy từ bản đồ; tỷ lệ mua online 60% và phí sàn 25% có nguồn báo chí; các số còn lại là ví dụ.
+
+## 17. Làm sao biết số trên slide khớp app?
 
 Dùng cùng `seed.sql.gz`, `views.sql`, mã tỉnh `48`, mã ngành và bộ trọng số, rồi so với bảng ở màn hình Phân tích. Số trình bày hai chữ số thập phân, nhưng xếp hạng dùng điểm chưa làm tròn.
