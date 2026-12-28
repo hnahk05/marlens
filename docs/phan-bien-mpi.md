@@ -60,16 +60,12 @@ Không. SQL lấy một điểm đại diện trong xã rồi tính khoảng cá
 
 ## 15. Đề tài này liên quan gì tới thương mại điện tử?
 
-MarLens giúp người bán online chọn nơi đặt kho hoặc điểm giao nhận: xếp hạng khu vực, xem vùng giao được trong 5–15 phút, rồi thử tính số đơn cần để hòa vốn theo từng kênh bán. Đà Nẵng đứng thứ 3 cả nước về chỉ số thương mại điện tử 2025. Chi tiết và nguồn: [MarLens trong thương mại điện tử](../analysis/thuong_mai_dien_tu.md).
+MarLens giúp người bán online chọn nơi đặt kho hoặc điểm giao nhận: xếp hạng khu vực và xem vùng giao được trong 5–15 phút. Đà Nẵng đứng thứ 3 cả nước về chỉ số thương mại điện tử 2025. Chi tiết và nguồn: [MarLens trong thương mại điện tử](../analysis/thuong_mai_dien_tu.md).
 
 ## 16. Sao không đưa đơn hàng, phí giao, Shopee, TikTok Shop vào điểm MPI?
 
-Nhóm chưa tìm được số liệu công khai theo xã/phường. Dùng một số chung cả nước thì thứ hạng không đổi, tự đặt số thì không có căn cứ. Vì vậy các yếu tố này nằm trong công cụ ước tính riêng, người dùng nhập số của shop mình. Phí giao lấy từ bảng giá GrabExpress (giao gần) và GHTK (cả nước), phí sàn lấy theo ngành của Shopee, TikTok Shop, tỷ lệ mua online 60% là mức cả nước. Số đơn, tiền bán, tiền nhập hàng là ví dụ để người dùng thay.
+Nhóm chưa tìm được số liệu công khai theo xã/phường. Dùng một số chung cả nước thì thứ hạng không đổi, tự đặt số thì không có căn cứ. Vì vậy nhóm không đưa các yếu tố này vào MPI.
 
-## 17. Khách ở cách 5–15 phút thì sao còn đặt online?
-
-Một số mặt hàng vẫn hợp: đồ ăn, tạp hóa, hàng cần gấp, hoặc khi khách ngại đi. Vùng 5–15 phút chỉ dùng cho kiểu **Giao quanh shop**. Shop bán trên Shopee, TikTok Shop phục vụ khách cả nước nên app có kiểu **Bán cả nước**, tính phí theo nơi khách ở và không phụ thuộc vị trí trên bản đồ. Nhóm chưa có số liệu khảo sát về lý do khách ở gần đặt online.
-
-## 18. Làm sao biết số trên slide khớp app?
+## 17. Làm sao biết số trên slide khớp app?
 
 Dùng cùng `seed.sql.gz`, `views.sql`, mã tỉnh `48`, mã ngành và bộ trọng số, rồi so với bảng ở màn hình Phân tích. Số trình bày hai chữ số thập phân, nhưng xếp hạng dùng điểm chưa làm tròn.

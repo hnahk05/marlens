@@ -10,8 +10,6 @@ import { useLang } from '../../i18n/useLang';
 import { term } from '../../i18n/terms';
 import { bboxOf } from '../../utils/geo';
 import { fmtNumber } from '../../utils/format';
-import { GIA_DINH_MAC_DINH } from '../../utils/giaoHang';
-import GiaoHang from './GiaoHang';
 import { clearVung, RIVAL_COLOR, showVung, VUNG_COLOR } from './vungLayer';
 
 const { Text } = Typography;
@@ -44,7 +42,6 @@ export default function VungPhucVu() {
   const [phut, setPhut] = useState(10);
   const [point, setPoint] = useState(null); // [lng, lat] người dùng bấm
   const [state, setState] = useState({ key: null, data: null, error: '' });
-  const [giaDinh, setGiaDinh] = useState(GIA_DINH_MAC_DINH); // giữ ở đây để không mất khi đổi điểm
   const seq = useRef(0);
 
   useEffect(() => {
@@ -134,7 +131,7 @@ export default function VungPhucVu() {
               style={{ width: '100%', marginTop: 4 }}
               loading={!catalog}
               value={industry}
-              onChange={(v) => { setIndustry(v); setGiaDinh((g) => ({ ...g, phiKenh: null })); }}
+              onChange={setIndustry}
               options={(catalog ?? []).map((n) => ({ value: n.ma_nganh, label: term(lang, 'nganh', n.ma_nganh, n.ten) }))}
               aria-label={tr('Ngành', 'Industry')}
             />
@@ -212,11 +209,6 @@ export default function VungPhucVu() {
             ])}
           </p>
         </Card>
-      )}
-
-      {/* Khách của ngành Du lịch là du khách, không tính được từ số dân trong vùng */}
-      {data && industry !== 'du_lich_luu_tru' && (
-        <GiaoHang danSo={data.dan_so_uoc_tinh} phut={data.phut} nganh={industry} giaDinh={giaDinh} onChange={setGiaDinh} />
       )}
     </div>
   );
