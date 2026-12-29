@@ -55,30 +55,32 @@ Ghi chú: trình duyệt gọi WeMap bằng token nhóm; backend không giữ b�
 - Tìm không dấu + WeGeocoder; bố cục điện thoại (thanh tab dưới)
 
 ## Slide 9 — Mô hình MPI *(TV4)*
-- 5 chỉ tiêu: dân số (+), mật độ (+), điểm bán (+), khoảng cách bưu cục (−), đối thủ cùng ngành (−)
-- Min–max về 0–1, chỉ tiêu nghịch `1 − x`; `MPI = 100 × Σ wᵢxᵢ`, trọng số tự chuẩn hóa
-- Thiếu chỉ tiêu có trọng số > 0 → không xếp hạng, tô xám
+- 7 chỉ tiêu: dân số (+), mật độ (+), điểm bán (+), khoảng cách bưu cục (−), đối thủ cùng ngành (−), sức mua ước lượng (+), nơi tham quan (+)
+- Min–max về 0–1, chỉ tiêu nghịch `1 − x`; `MPI = 100 × Σ wᵢxᵢ`, trọng số tự chuẩn hóa, mỗi ngành một bộ
+- Thiếu chỉ tiêu có trọng số > 0 → không xếp hạng, tô xám; 0 đối thủ → ghi “chưa ghi nhận”, không coi là điểm mạnh
 
-## Slide 10 — Kết quả MPI 6 ngành (Hà Nội, trọng số mặc định) *(TV4)*
+## Slide 10 — Kết quả MPI 7 ngành (Đà Nẵng, trọng số mặc định) *(TV4)*
 | Ngành | Hạng 1 | MPI |
 |---|---|---:|
-| Làm đẹp – mỹ phẩm | Bạch Mai | 80,33 |
-| Nhà cửa – Đời sống | Hoàn Kiếm | 85,75 |
-| Thời trang | Bạch Mai | 78,23 |
-| Bách hóa – Thực phẩm | Văn Miếu – Quốc Tử Giám | 77,65 |
-| Điện thoại – Điện tử | Hoàn Kiếm | 77,62 |
-| Ăn uống | Bạch Mai | 75,96 |
+| Làm đẹp – mỹ phẩm | Thanh Khê | 80,28 |
+| Nhà cửa – Đời sống | Hải Châu | 77,20 |
+| Thời trang | Thanh Khê | 77,34 |
+| Bách hóa – Thực phẩm | Thanh Khê | 93,43 |
+| Điện thoại – Điện tử | Hải Châu | 71,98 |
+| Ăn uống | Thanh Khê | 62,95 |
+| Du lịch – lưu trú | Sơn Trà | 75,67 |
 
-Mỹ phẩm top 5: Bạch Mai 80,33 · Hoàn Kiếm 78,44 · Tương Mai 77,61 · Hà Đông 77,45 · Văn Miếu – QTG 76,46. Ăn uống: cùng 5 địa bàn, **Tương Mai lên 2, Hoàn Kiếm xuống 5**. *(Đã đối chiếu với app 14/12.)*
+Mỹ phẩm top 5: Thanh Khê 80,28 · Hải Châu 77,37 · An Hải 61,88 · Ngũ Hành Sơn 57,89 · Hoà Cường 55,78. Du lịch khác hẳn: **Sơn Trà, Hải Vân, Bà Nà** dẫn đầu. *(Tính lại bằng API của app 27/12.)*
 
 ## Slide 11 — Độ nhạy trọng số (Mỹ phẩm) *(TV4)*
-| Cấu hình (dân số/mật độ/điểm bán/bưu cục/đối thủ) | Trùng top 10 | Hạng 1 |
+| Cấu hình (dân số/mật độ/điểm bán/bưu cục/đối thủ/sức mua/tham quan) | Trùng top 10 | Hạng 1 |
 |---|---:|---|
-| Mặc định 25/25/15/20/15 | 10/10 | Bạch Mai 80,33 |
-| Ưu tiên dân cư 40/35/10/10/5 | 10/10 | Hoàn Kiếm 78,63 |
-| Ưu tiên bưu cục 15/15/10/50/10 | 9/10 | Bạch Mai 86,92 (Ngọc Hà thay Giảng Võ) |
+| Mặc định 20/20/15/20/10/15/0 | 10/10 | Thanh Khê 80,28 |
+| Ưu tiên dân cư 35/30/10/10/5/10/0 | 9/10 | Thanh Khê 86,93 |
+| Ưu tiên bưu cục 10/10/10/50/10/10/0 | 10/10 | Hải Châu 87,09 |
+| Ưu tiên sức mua 10/10/15/15/10/40/0 | 8/10 | Hải Châu 84,07 |
 
-Lời nói: nhóm dẫn đầu ổn định trong 3 cấu hình đã thử; hạng 1 và ranh giới top 10 có thể đổi.
+Lời nói: Thanh Khê và Hải Châu luôn ở hai hạng đầu trong các cấu hình đã thử; hạng 1 và ranh giới top 10 có thể đổi, nên khảo sát cả hai.
 
 ## Slide 12 — Demo trực tiếp *(TV3 thao tác, TV4 thuyết minh)*
 Theo `docs/demo-script-gd5.md` mục 3. Dự phòng: video 3–5 phút (link Drive).
@@ -105,4 +107,4 @@ Theo `docs/demo-script-gd5.md` mục 3. Dự phòng: video 3–5 phút (link Dri
 ---
 
 ### Phụ lục slide dự phòng cho hỏi đáp
-Lấy từ `docs/phan-bien-mpi.md`: (1) vì sao 5 chỉ tiêu, (3) vì sao 6 ngành, (5) vì sao min–max, (7) OSM thiếu, (10) MPI không dự báo doanh thu, (11) khoảng cách bưu cục không phải số phút.
+Lấy từ `docs/phan-bien-mpi.md`: (1) vì sao 7 chỉ tiêu, (3) vì sao 7 ngành, (5) vì sao min–max, (7) OSM thiếu, (11) hệ số sức mua, (12) gộp điểm tham quan, (13) MPI không dự báo doanh thu, (14) khoảng cách bưu cục không phải số phút.

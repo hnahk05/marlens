@@ -1,10 +1,10 @@
 # MarLens — Đặc tả MPI (TV4)
 
-**Trạng thái:** Tài liệu GĐ1. Nhóm đã thống nhất quy tắc xử lý dữ liệu thiếu bên dưới; không cần xác nhận lại trước khi triển khai bộ tính MPI. Tài liệu này chưa phải hợp đồng API chính thức.
+**Trạng thái:** Cập nhật GĐ6 (27/12/2026): Đà Nẵng, 7 chỉ tiêu, 7 ngành. Kết quả và độ nhạy: [đánh giá MPI Đà Nẵng](../analysis/danh_gia_mpi_da_nang.md). Hợp đồng API: [api.md](api.md). Các mục ghi GĐ1, GĐ3 là phần viết ở giai đoạn đó.
 
 ## Mục đích
 
-MPI là điểm từ 0 đến 100 dùng để xếp hạng các xã/phường Hà Nội cần ưu tiên khảo sát theo ngành đã chọn. Kịch bản demo: shop mỹ phẩm online chọn khu vực mở điểm giao nhận, sau đó thử đổi sang ngành Ăn uống. MPI không dự báo doanh thu hay đo trực tiếp nhu cầu khách hàng.
+MPI là điểm từ 0 đến 100 dùng để xếp hạng các xã/phường Đà Nẵng cần ưu tiên khảo sát theo ngành đã chọn. Kịch bản demo: shop mỹ phẩm online chọn khu vực mở điểm giao nhận, sau đó thử đổi sang ngành Ăn uống. MPI không dự báo doanh thu hay đo trực tiếp nhu cầu khách hàng.
 
 ## Chỉ tiêu và công thức
 
@@ -16,7 +16,7 @@ MPI là điểm từ 0 đến 100 dùng để xếp hạng các xã/phường H�
 | `khoang_cach_buu_cuc` | Khoảng cách tới bưu cục gần nhất | Thấp hơn có lợi | km |
 | `so_doi_thu` | Số đối thủ thuộc ngành đang chọn được ghi nhận | Thấp hơn có lợi | điểm |
 | `suc_mua` | Sức mua ước lượng (GĐ6, xem mục dưới) | Cao hơn có lợi | điểm |
-| `so_diem_tham_quan` | Số điểm tham quan, di tích, bảo tàng (POI `du_lich`, GĐ6) | Cao hơn có lợi | điểm |
+| `so_diem_tham_quan` | Số nơi tham quan, di tích, bảo tàng (POI `du_lich`, gộp điểm gần nhau, GĐ6) | Cao hơn có lợi | nơi |
 
 1. Chuẩn hóa từng chỉ tiêu trong cùng tập khu vực bằng `x = (v - min) / (max - min)`. Lấy `min` và `max` từ các giá trị hữu hạn của chỉ tiêu đó, kể cả ở vùng thiếu chỉ tiêu khác. Với chỉ tiêu chiều âm, dùng `1 - x`. Nếu các giá trị hợp lệ đều bằng nhau, gán `0,5` cho các giá trị hợp lệ; giá trị thiếu vẫn thiếu.
 2. Trọng số phải hữu hạn, không âm và có ít nhất một trọng số dương. Chia từng trọng số cho tổng để tổng sau chuẩn hóa bằng 1. Điểm là `MPI = 100 × Σ(wᵢ × xᵢ)`, với `xᵢ` là điểm đã xét chiều tác động.
@@ -56,6 +56,18 @@ suc_mua = số ngân hàng/ATM + 3 × số khách sạn 4–5 sao + 5 × số tr
 - **Khách sạn 4–5 sao** (hàm `la_ks_cao_cap` trong `views.sql`): dùng thẻ `stars` của OSM (cột `poi.sao`) nếu có; dữ liệu hiện tại hầu như không có thẻ này, nên dùng thêm quy tắc theo tên: khu nghỉ dưỡng ("resort") và thương hiệu cao cấp có ở Đà Nẵng, Hội An (Marriott, Hyatt, InterContinental, Sheraton, Novotel, Pullman, Hilton Da Nang, Meliá, Radisson, Furama, Vinpearl, Crowne Plaza, Mường Thanh Luxury, Wyndham, Four Seasons...). Bỏ tên có motel, hostel, homestay, nhà nghỉ và Tru by Hilton. Quy tắc này bỏ sót khách sạn 4–5 sao mang tên thường và có thể tính nhầm vài resort nhỏ.
 - Sức mua là **chỉ báo thay thế** (proxy): nó đo mức độ có ngân hàng, khách sạn cao cấp, TTTM, gần với khu thương mại – du lịch, chứ không đo thu nhập của dân cư. 66/94 xã/phường có sức mua 0 vì OSM chưa ghi ngân hàng/ATM, khách sạn cao cấp hay TTTM nào ở đó, 58 trong số đó là xã (không phải phường). Cần khảo sát thực tế trước khi kết luận.
 
+## Số nơi tham quan — GĐ6
+
+`so_diem_tham_quan` không đếm thẳng POI `du_lich`. Trong từng xã/phường, các điểm nối nhau dưới 50 m được gộp thành một nơi (`ST_ClusterDBSCAN`, `minpoints = 1`, tọa độ mét UTM 49N).
+
+- Lý do: OSM vẽ từng ngôi tháp Mỹ Sơn thành một điểm, nên Thu Bồn có 91 điểm và đứng đầu ngành Du lịch. Sau khi gộp còn 16 nơi, hạng 7.
+- Vì sao 50 m: đủ để gộp tháp Mỹ Sơn mà phố cổ Hội An vẫn còn 37 nơi; ở 100 m Hội An chỉ còn 15. Top 3 ngành Du lịch không đổi khi thử từ 30 đến 150 m.
+- Hạn chế: chưa phân biệt nơi nổi tiếng với điểm ngắm cảnh nhỏ, và 230/664 điểm không có tên. Lớp điểm trên bản đồ và màn hình Vùng phục vụ vẫn hiện từng điểm gốc.
+
+## Khi số đối thủ bằng 0
+
+`so_doi_thu = 0` nghĩa là OSM chưa ghi nhận điểm nào, có thể do thiếu dữ liệu (ngành Mỹ phẩm: 88/93 khu vực bằng 0). Điểm MPI vẫn tính theo số đã ghi nhận, nhưng phần kết luận không coi đây là điểm mạnh mà ghi "chưa ghi nhận đối thủ trên bản đồ (có thể thiếu dữ liệu)".
+
 ## Ví dụ tính tay — số liệu mô phỏng
 
 Dùng bộ trọng số Mỹ phẩm 5 chỉ tiêu trước GĐ6 (25/25/15/20/15). Các vùng A, B, C không đại diện cho xã/phường thật.
@@ -70,7 +82,7 @@ Ví dụ: A đạt `100 × (0,25 × 1 + 0,25 × 1 + 0,15 × 1 + 0,20 × 0 + 0,15
 
 ## Bộ tính GĐ1 và cách chạy kiểm thử
 
-- [Danh mục 6 ngành](../backend/app/mpi/nganh.json) lưu tên ngành, mã POI đối thủ, thẻ OSM và trọng số mặc định. GĐ1 chưa tải POI hay gọi API theo ngành.
+- [Danh mục 7 ngành](../backend/app/mpi/nganh.json) lưu tên ngành, mã POI đối thủ, thẻ OSM và trọng số mặc định. GĐ1 chưa tải POI hay gọi API theo ngành.
 - [`tinh_mpi(df, trong_so, chieu)`](../backend/app/mpi/mpi.py) nhận bảng chỉ tiêu đã chuẩn bị, trọng số và chiều `1` hoặc `-1`. Hàm trả bảng xếp hạng, giữ nguyên dữ liệu đầu vào và thêm các cột `tp_<mã_chỉ_tiêu_đang_dùng>`, `mpi`, `hang`, `thieu_du_lieu`. Điểm/hạng thiếu ở dạng giá trị thiếu của pandas; khi làm API cần chuyển thành JSON `null`.
 - Từ gốc repo, dùng môi trường đã có `pandas` và `pytest` (phiên bản Python theo quy ước nhóm: 3.12):
 
@@ -87,15 +99,15 @@ TV2 có thể gọi hàm Python sau trong router, không cần tự tính lại 
 ```python
 from app.mpi.mpi import tinh_mpi_theo_nganh
 
-ket_qua = tinh_mpi_theo_nganh("01", "my_pham")
+ket_qua = tinh_mpi_theo_nganh("48", "my_pham")
 ```
 
 - Bỏ `trong_so` hoặc truyền `None` để dùng mặc định từ `nganh.json`. Bộ trọng số tùy chỉnh thay thế toàn bộ bộ mặc định; chỉ tiêu không truyền có trọng số `0`. Mã ngành hoặc trọng số không hợp lệ gây `ValueError`.
 - Kết quả gồm `trong_so_da_chuan_hoa` và `xep_hang`. Mỗi dòng xếp hạng có `ma`, `ten`, `mpi`, `hang`, `thanh_phan` (điểm chuẩn hóa của các chỉ tiêu đang dùng) và `thieu_du_lieu`. Giá trị thiếu là `None` trong Python, `null` trong JSON. Router TV2 chịu trách nhiệm xác thực tỉnh, chuyển lỗi thành mã HTTP và ghép `geojson`.
-- Dân số và diện tích lấy từ `xa_phuong`. Bộ tính đọc `chi_tieu_xa(ma_xa, so_diem_ban, khoang_cach_buu_cuc)` và `poi_dem(ma_xa, loai, so_luong)` khi cần chỉ tiêu tương ứng. Khoảng cách trong view tính bằng km. Bách hóa chỉ có tổng đối thủ khi có số liệu cho cả `tien_loi` và `sieu_thi` ở xã đó.
+- Dân số và diện tích lấy từ `xa_phuong`. Bộ tính đọc `chi_tieu_xa(ma_xa, so_diem_ban, khoang_cach_buu_cuc, suc_mua, so_diem_tham_quan)` và `poi_dem(ma_xa, loai, so_luong)` khi cần chỉ tiêu tương ứng. Khoảng cách trong view tính bằng km. Bách hóa chỉ có tổng đối thủ khi có số liệu cho cả `tien_loi` và `sieu_thi` ở xã đó.
 - Nếu view chưa có hoặc thiếu dòng dữ liệu, chỉ tiêu tương ứng để `null`. Để phân biệt **không có POI được ghi nhận** với **chưa nạp dữ liệu**, view cần trả `0` tường minh cho trường hợp đã có dữ liệu nhưng không ghi nhận điểm nào. Bộ tính không tự suy ra `0` từ dòng vắng mặt.
 
-Kết quả kiểm tra ba bộ trọng số trên POI Hà Nội của TV1 và cách chạy lại với PostGIS được ghi trong [báo cáo độ nhạy GĐ3](../analysis/do_nhay.md).
+Độ nhạy với dữ liệu hiện tại: [đánh giá MPI Đà Nẵng](../analysis/danh_gia_mpi_da_nang.md). Kết quả cũ của ba bộ trọng số trên POI Hà Nội và cách chạy lại với PostGIS được ghi trong [báo cáo độ nhạy GĐ3](../analysis/do_nhay.md).
 
 ## Quy tắc xử lý dữ liệu thiếu — Nhóm đã thống nhất
 

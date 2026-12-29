@@ -1,5 +1,7 @@
 # Kịch bản demo GĐ4 — Mỹ phẩm và Ăn uống tại Hà Nội
 
+> **Bản cũ (Hà Nội, 5 chỉ tiêu, 6 ngành).** Giữ để đối chiếu với báo cáo các giai đoạn trước. Số liệu hiện tại: [đánh giá MPI Đà Nẵng](danh_gia_mpi_da_nang.md).
+
 **Câu hỏi:** Shop mỹ phẩm online nên khảo sát xã/phường nào để mở điểm giao nhận? Nếu đổi sang kịch bản mở quán ăn thì các vị trí ưu tiên thay đổi thế nào?
 
 ## Các bước demo

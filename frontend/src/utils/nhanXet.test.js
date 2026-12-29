@@ -53,6 +53,35 @@ test('tiếng Anh: cùng số liệu, câu và định dạng số theo tiếng 
   assert.equal(x.danhSach, 'A (MPI 80.3) and B (MPI 75)');
 });
 
+test('0 đối thủ ghi nhận: không coi là điểm mạnh, báo có thể thiếu dữ liệu', () => {
+  const tp = { dan_so: 0.9, mat_do: 0.8, so_diem_ban: 0.7, khoang_cach_buu_cuc: 0.9, so_doi_thu: 1 };
+  const r = diemManhYeu(tp, trongSo, 'vi', 0);
+  assert.ok(!r.manh.some((x) => x.key === 'so_doi_thu'));
+  assert.match(r.chuaRo[0].text, /chưa ghi nhận đối thủ/);
+  // Có ghi nhận đối thủ (dù ít) thì vẫn là điểm mạnh như cũ
+  assert.ok(diemManhYeu(tp, trongSo, 'vi', 2).manh.some((x) => x.key === 'so_doi_thu'));
+  assert.deepEqual(diemManhYeu(tp, { ...trongSo, so_doi_thu: 0 }, 'vi', 0).chuaRo, []);
+
+  const xep = (a, b) => ketLuanXepHang({
+    trongSo,
+    xepHang: [
+      { ma: 'a', ten: 'A', mpi: 80, thanh_phan: tp, gia_tri: { so_doi_thu: a } },
+      { ma: 'b', ten: 'B', mpi: 70, thanh_phan: tp, gia_tri: { so_doi_thu: b } },
+    ],
+  });
+  assert.doesNotMatch(xep(0, 2).diemChung, /đối thủ/);
+  assert.match(xep(0, 2).chuaRo, /^A: chưa ghi nhận đối thủ/);
+  assert.match(xep(1, 2).diemChung, /ít đối thủ/);
+  assert.equal(xep(1, 2).chuaRo, '');
+
+  const s = ketLuanSoSanh([
+    { ten: 'A', mpi: 80, thanhPhan: tp, so_doi_thu: 0 },
+    { ten: 'B', mpi: 60, thanhPhan: { ...tp, dan_so: 0.3, so_doi_thu: 0.2 }, so_doi_thu: 8 },
+  ]);
+  assert.doesNotMatch(s.chiTiet, /ít đối thủ hơn/);
+  assert.match(s.luuY, /chưa ghi nhận đối thủ/);
+});
+
 test('so sánh: chênh dưới 2 điểm thì coi là ngang; chưa có MPI thì không kết luận', () => {
   const k = ketLuanSoSanh([{ ten: 'A', mpi: 60, thanhPhan: {} }, { ten: 'B', mpi: 59.2, thanhPhan: {} }]);
   assert.equal(k.chon, null);

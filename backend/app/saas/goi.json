@@ -1,0 +1,53 @@
+{
+  "ghi_chu": "Giá đề xuất của Nhóm 5 cho bản demo môn Thương mại điện tử, chưa khảo sát mức sẵn lòng chi trả. Đơn vị: đồng (VND). co_trong_demo = false: quyền lợi mô tả trong mô hình kinh doanh, bản demo chưa làm.",
+  "goi": [
+    {
+      "ma": "mien_phi",
+      "ten": ["Miễn phí", "Free"],
+      "mo_ta": ["Cho sinh viên, hộ kinh doanh muốn xem nhanh thị trường", "For students and small shops taking a first look"],
+      "gia_thang": 0,
+      "gia_nam": 0,
+      "quyen": ["ban_do", "mpi", "thi_truong", "vung_phuc_vu", "doanh_nghiep", "nhu_cau_nganh", "xu_huong_tim_kiem"]
+    },
+    {
+      "ma": "pro",
+      "ten": ["Pro", "Pro"],
+      "mo_ta": ["Cho shop online, chuỗi nhỏ đang chọn nơi mở điểm bán", "For online shops and small chains choosing new locations"],
+      "gia_thang": 299000,
+      "gia_nam": 2990000,
+      "noi_bat": true,
+      "quyen": ["ban_do", "mpi", "thi_truong", "vung_phuc_vu", "doanh_nghiep", "nhu_cau_nganh", "xu_huong_tim_kiem", "xuat_bao_cao", "don_hang_rieng"]
+    },
+    {
+      "ma": "doanh_nghiep",
+      "ten": ["Doanh nghiệp", "Business"],
+      "mo_ta": ["Cho chuỗi bán lẻ, công ty nghiên cứu thị trường", "For retail chains and market research firms"],
+      "gia_thang": 1990000,
+      "gia_nam": 19900000,
+      "quyen": ["ban_do", "mpi", "thi_truong", "vung_phuc_vu", "doanh_nghiep", "nhu_cau_nganh", "xu_huong_tim_kiem", "xuat_bao_cao", "don_hang_rieng", "bao_cao_moi_nganh", "nhieu_thanh_vien", "ho_tro_rieng"]
+    }
+  ],
+  "quyen": [
+    {"ma": "ban_do", "ten": ["Bản đồ 6 lớp dữ liệu Đà Nẵng", "Map with 6 Đà Nẵng data layers"], "co_trong_demo": true},
+    {"ma": "mpi", "ten": ["Xếp hạng MPI 7 ngành, chỉnh trọng số", "MPI ranking for 7 industries, custom weights"], "co_trong_demo": true},
+    {"ma": "thi_truong", "ten": ["Thị trường & Nhu cầu, phân khúc xã/phường", "Market & Needs, ward segments"], "co_trong_demo": true},
+    {"ma": "vung_phuc_vu", "ten": ["Vùng phục vụ 5, 10, 15 phút", "5, 10, 15-minute service areas"], "co_trong_demo": true},
+    {"ma": "doanh_nghiep", "ten": ["Bản đồ doanh nghiệp, cụm tập trung", "Business map and clusters"], "co_trong_demo": true},
+    {"ma": "nhu_cau_nganh", "ten": ["Số liệu thị trường online theo ngành", "Online market figures by industry"], "co_trong_demo": true},
+    {"ma": "xu_huong_tim_kiem", "ten": ["Đọc file xu hướng tìm kiếm Google Trends", "Read Google Trends search interest files"], "co_trong_demo": true},
+    {"ma": "xuat_bao_cao", "ten": ["Xuất báo cáo xếp hạng MPI (CSV, mở bằng Excel)", "Export MPI ranking report (CSV for Excel)"], "co_trong_demo": true},
+    {"ma": "don_hang_rieng", "ten": ["Nhập đơn hàng online của shop, xem theo xã/phường", "Import your shop's online orders by ward"], "co_trong_demo": true},
+    {"ma": "bao_cao_moi_nganh", "ten": ["Xuất báo cáo cả 7 ngành trong một file", "Export all 7 industries in one file"], "co_trong_demo": true},
+    {"ma": "nhieu_thanh_vien", "ten": ["Tối đa 10 tài khoản trong một doanh nghiệp", "Up to 10 users per company"], "co_trong_demo": false},
+    {"ma": "ho_tro_rieng", "ten": ["Hỗ trợ riêng, cập nhật dữ liệu theo yêu cầu", "Dedicated support, data updates on request"], "co_trong_demo": false}
+  ],
+  "khuyen_mai": [
+    {"ma": "SINHVIEN50", "phan_tram": 50, "mo_ta": ["Giảm 50% cho sinh viên (mã thử)", "50% off for students (demo code)"]},
+    {"ma": "DANANG20", "phan_tram": 20, "mo_ta": ["Giảm 20% cho doanh nghiệp Đà Nẵng (mã thử)", "20% off for Đà Nẵng businesses (demo code)"]}
+  ],
+  "phuong_thuc": [
+    {"ma": "the_noi_dia", "ten": ["Thẻ ATM nội địa (giả lập)", "Domestic ATM card (simulated)"]},
+    {"ma": "vi_dien_tu", "ten": ["Ví điện tử (giả lập)", "E-wallet (simulated)"]},
+    {"ma": "chuyen_khoan_qr", "ten": ["Chuyển khoản QR (giả lập)", "QR bank transfer (simulated)"]}
+  ]
+}

@@ -423,3 +423,8 @@ body {
 .ml-cmp-metrics { overflow-x: auto; padding-bottom: 4px; }
 .ml-pop-src { font-size: 11.5px; color: var(--ml-text-3); }
 .ml-app.is-mobile .ml-map-status { top: 50px; left: 12px; right: 12px; max-width: none; }
+
+/* Thanh tab điện thoại: 9 màn hình, cho cuộn ngang khi màn hình hẹp */
+.ml-tabbar { overflow-x: auto; scrollbar-width: none; }
+.ml-tabbar::-webkit-scrollbar { display: none; }
+.ml-tabbar button { min-width: 42px; }
