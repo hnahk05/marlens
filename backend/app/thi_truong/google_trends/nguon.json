@@ -1,0 +1,4 @@
+{
+  "ngay_tai": null,
+  "ghi_chu": "Đặt ở thư mục này các file CSV 'Mức độ quan tâm theo thời gian' tải từ trang Google Trends, tên file là mã ngành (my_pham.csv, thoi_trang.csv, nha_cua.csv, bach_hoa.csv, dien_tu.csv, an_uong.csv, du_lich_luu_tru.csv) và so_sanh_nganh.csv nếu có. Sửa ngay_tai thành ngày tải, dạng \"2026-12-30\". Xem README.md."
+}

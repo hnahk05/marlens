@@ -59,5 +59,6 @@ export const saas = {
   thongKe: () => json('/saas/thong-ke'),
   xuatMpi: (token, nganh) => download(`/bao-cao/mpi.csv?nganh=${encodeURIComponent(nganh)}`, token, `marlens-mpi-${nganh}.csv`),
   nhuCauOnline: () => json('/nhu-cau-online'),
-  mauDonHang: () => download('/nhu-cau-online/mau-don-hang.csv', null, 'marlens-mau-don-hang.csv'),
+  cuaHang: () => json('/nhu-cau-online/cua-hang?ma_tinh=48'),
+  xuHuong: () => json('/nhu-cau-online/xu-huong'),
 };

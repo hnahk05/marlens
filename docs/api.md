@@ -46,8 +46,9 @@ Người giữ: TV2. Đổi hợp đồng phải báo TV3, TV4 và sửa file n�
 | POST | `/api/don-hang/{ma_don}/huy` | Bearer | Đơn `da_huy` | TMĐT |
 | GET | `/api/saas/thong-ke` | – | Chỉ số từ dữ liệu thử: `so_tai_khoan, theo_goi, ty_le_tra_phi, mrr, doanh_thu_thu, don_hang, ty_le_thanh_toan_thanh_cong` | TMĐT |
 | GET | `/api/bao-cao/mpi.csv` | Bearer, `nganh` (mã ngành hoặc `tat_ca`), `ma_tinh` = 48 | File CSV (UTF-8 có BOM) xếp hạng MPI theo trọng số mặc định kèm số liệu gốc. Chưa đăng nhập 401; gói Miễn phí 403; `tat_ca` cần gói Doanh nghiệp | TMĐT |
-| GET | `/api/nhu-cau-online` | – | Số liệu mua sắm online cả nước theo 7 ngành: `nguon`, `toan_thi_truong`, `nganh: [{ma_nganh, ten, chi_so: [{ten, gia_tri \| gia_tri_chu, don_vi, tang_truong, nguon}], thieu, nhan_xet}]` (đọc từ `app/thi_truong/thi_truong_online.json`) | TMĐT |
-| GET | `/api/nhu-cau-online/mau-don-hang.csv` | `ma_tinh` = 48 | File mẫu 94 xã/phường, cột `ma_xa, ten_xa, so_don, doanh_thu` (để trống) | TMĐT |
+| GET | `/api/nhu-cau-online` | – | Số liệu mua sắm online cả nước theo 7 ngành: `nguon`, `toan_thi_truong`, `danh_gia_cua_hang`, `nganh: [{ma_nganh, ten, chi_so: [{ten, gia_tri \| gia_tri_chu, don_vi, tang_truong, nguon}], thieu, mua_online: {nhom, ty_le, nam, nguon} \| null, mua_online_thieu}]` (đọc từ `app/thi_truong/thi_truong_online.json`) | TMĐT |
+| GET | `/api/nhu-cau-online/cua-hang` | `ma_tinh` = 48 | Số cửa hàng mỗi ngành (loại POI đối thủ trong `nganh.json`) đếm từ VIEW `poi_dem`: `nganh: [{ma_nganh, ten, loai_poi, so_cua_hang}]`, `dan_so`, `theo_xa: [[ma_xa, ten, dan_so, [số cửa hàng theo thứ tự nganh]]]`. Tỉnh chưa có: 404 | TMĐT |
+| GET | `/api/nhu-cau-online/xu-huong` | – | Chỉ số Google Trends 0–100 đọc nguyên từ `app/thi_truong/google_trends/<ma_nganh>.csv` (và `so_sanh_nganh.csv`): `co_du_lieu`, `ngay_tai`, `nganh: [{ma_nganh, ten, tu_khoa, khu_vuc, diem: [{ngay, gia_tri}], tu_ngay, den_ngay, tom_tat}]`, `so_sanh_nganh`, `loi`. Chưa có file thì `co_du_lieu = false` | TMĐT |
 
 Trọng số gửi lên `/api/mpi` phải ≥ 0
 
