@@ -1,0 +1,37 @@
+/* Màn Nhu cầu khách hàng online */
+.nco-card {
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-line);
+  border-radius: var(--ml-r-lg);
+  padding: 14px 16px;
+}
+.nco-h3 { margin: 0 0 10px; font-size: 14px; font-weight: 700; color: var(--ml-text); }
+.nco-p { margin: 0 0 10px; font-size: 13px; color: var(--ml-text-2); line-height: 1.5; }
+.nco-note { font-size: 12px; color: var(--ml-text-3); margin: 8px 0 0; line-height: 1.5; }
+.nco-note a, .nco-fig-src a { color: var(--ml-primary); }
+.nco-take { font-size: 13px; color: var(--ml-text-2); margin: 10px 0 0; line-height: 1.5; }
+.nco-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.nco-kpi { background: var(--ml-surface); border: 1px solid var(--ml-line); border-radius: var(--ml-r-md); padding: 10px; min-width: 0; }
+.nco-kpi-value { font-size: 17px; font-weight: 700; color: var(--ml-text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.nco-kpi-unit { font-size: 11.5px; color: var(--ml-text-2); }
+.nco-kpi-label { font-size: 11.5px; color: var(--ml-text-3); line-height: 1.35; margin-top: 2px; }
+.nco-kpi-label b { color: var(--ml-success); font-weight: 600; }
+.nco-figures { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.nco-figures li { border-left: 3px solid var(--ml-primary-line); padding-left: 10px; }
+.nco-fig-name { font-size: 12.5px; color: var(--ml-text-2); }
+.nco-fig-value { font-size: 16px; font-weight: 700; color: var(--ml-text); display: flex; gap: 8px; align-items: baseline; }
+.nco-up { font-size: 12.5px; color: var(--ml-success); font-weight: 600; }
+.nco-fig-src { font-size: 11.5px; line-height: 1.4; }
+.nco-steps { margin: 0 0 12px; padding-left: 18px; font-size: 13px; color: var(--ml-text-2); line-height: 1.55; }
+.nco-file { margin-left: 10px; font-size: 12px; color: var(--ml-text-3); }
+.nco-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.nco-lock { text-align: center; }
+.nco-lock p { font-size: 13px; color: var(--ml-text-2); line-height: 1.5; }
+.nco-lock-icon { font-size: 26px; color: var(--ml-primary); margin-bottom: 6px; }
+.nco-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11.5px; color: var(--ml-text-2); margin-bottom: 8px; }
+.nco-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: -2px; }
+.nco-sub { font-size: 12.5px; font-weight: 600; color: var(--ml-text); margin-top: 10px; }
+.nco-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.nco-list li { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.nco-list button { background: none; border: 0; padding: 0; color: var(--ml-primary); cursor: pointer; font: inherit; text-align: left; }
+.nco-list span { color: var(--ml-text-3); font-size: 12px; white-space: nowrap; }

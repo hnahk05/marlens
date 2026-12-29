@@ -9,6 +9,7 @@ import NguonDuLieu from './pages/NguonDuLieu/NguonDuLieu';
 import ThiTruong from './pages/ThiTruong/ThiTruong';
 import VungPhucVu from './pages/VungPhucVu/VungPhucVu';
 import DoanhNghiep from './pages/DoanhNghiep/DoanhNghiep';
+import NhuCauOnline from './pages/NhuCauOnline/NhuCauOnline';
 import GoiDichVu from './pages/GoiDichVu/GoiDichVu';
 
 export default function App() {
@@ -26,6 +27,7 @@ export default function App() {
             <Route path="/thi-truong" element={<ThiTruong />} />
             <Route path="/vung-phuc-vu" element={<VungPhucVu />} />
             <Route path="/doanh-nghiep" element={<DoanhNghiep />} />
+            <Route path="/nhu-cau-online" element={<NhuCauOnline />} />
             <Route path="/goi-dich-vu" element={<GoiDichVu />} />
             {/* Đường dẫn ngắn cho trang bảng giá */}
             <Route path="/bang-gia" element={<Navigate to="/goi-dich-vu" replace />} />
