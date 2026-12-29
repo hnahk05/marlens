@@ -9,6 +9,7 @@ import { CITY, useMapData } from '../../map/useMapData';
 import { bboxOf } from '../../utils/geo';
 import { diemManhYeu, ketLuanXepHang } from '../../utils/nhanXet';
 import PageHeader from '../../components/PageHeader';
+import XuatBaoCao from '../../components/XuatBaoCao';
 import { useLang } from '../../i18n/useLang';
 import { term } from '../../i18n/terms';
 import { fmtNumber } from '../../utils/format';
@@ -228,6 +229,7 @@ export default function PhanTich() {
       <PageHeader
         id="mpi-title"
         title={tr('Phân tích & So sánh', 'Analysis & Compare')}
+        extra={<XuatBaoCao nganh={industry} />}
         sub={tr(
           'Chấm điểm tiềm năng thị trường (MPI, 0–100) cho 93 xã/phường Đà Nẵng (trừ đặc khu Hoàng Sa) theo ngành bạn chọn, rồi so sánh các khu vực đứng đầu để quyết định nơi nên khảo sát mở điểm bán. Sức mua là ước lượng từ số ngân hàng/ATM, khách sạn 4–5 sao và trung tâm thương mại.',
           'Scores market potential (MPI, 0–100) for 93 Đà Nẵng communes/wards (Hoàng Sa excluded) in the industry you pick, then compares the top areas so you can decide where to survey for a new store. Spending power is estimated from banks/ATMs, 4–5 star hotels and shopping malls.',
