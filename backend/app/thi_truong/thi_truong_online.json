@@ -1,5 +1,6 @@
 {
-  "ghi_chu": "Số liệu nhu cầu mua trực tuyến theo ngành, tổng hợp tay từ báo cáo công khai và bài báo dẫn lại (Nhóm 5, 29/12/2026). Phạm vi cả nước, không chia theo xã/phường. Các đơn vị đo khác phạm vi và phương pháp nên không cộng hoặc so trực tiếp giữa các nguồn. Không có nguồn mở hợp lệ cho điểm đánh giá, lượt review của từng cửa hàng ở Đà Nẵng nên MarLens không hiển thị số này.",
+  "ghi_chu": "Số liệu nhu cầu mua trực tuyến theo ngành, tổng hợp tay từ báo cáo công khai và bài báo dẫn lại (Nhóm 5, cập nhật 29/12/2026). Phạm vi cả nước, không chia theo xã/phường. Các nguồn khác phạm vi và phương pháp nên không cộng hoặc so trực tiếp với nhau.",
+  "danh_gia_cua_hang": "OpenStreetMap và Overture Maps (nguồn điểm bán, công ty của MarLens) không có điểm đánh giá. Google Maps, Foody và các sàn có điểm đánh giá nhưng điều khoản không cho thu thập tự động, nên MarLens không lấy và không tự tạo số này.",
   "nguon": {
     "metric_2025": {
       "ten": "Metric.vn, dữ liệu 4 sàn Shopee, TikTok Shop, Lazada, Tiki năm 2025, theo Báo Công Thương (14/1/2026)",
@@ -24,69 +25,186 @@
     "ebi_2025": {
       "ten": "Chỉ số Thương mại điện tử Việt Nam EBI 2025 (Hiệp hội TMĐT Việt Nam), theo Việt Nam News",
       "url": "https://vietnamnews.vn/economy/1732784/ha-noi-tops-2025-e-business-index.html"
+    },
+    "sach_trang_2023": {
+      "ten": "Cục Thương mại điện tử và Kinh tế số (Bộ Công Thương), Sách trắng Thương mại điện tử Việt Nam 2023, trang 45: Loại hàng hóa, dịch vụ thường được mua trên mạng (tỷ lệ người tiêu dùng trực tuyến)",
+      "url": "https://valoma.vn/wp-content/uploads/2024/05/BCTMDT2023-file-31-1-pdf.pdf"
     }
   },
   "toan_thi_truong": [
-    {"ten": "Doanh số 4 sàn TMĐT năm 2025", "gia_tri": 429700, "don_vi": "tỷ đồng", "tang_truong": 34.75, "nguon": "metric_2025"},
-    {"ten": "Sản lượng bán trên 4 sàn năm 2025", "gia_tri": 3941.6, "don_vi": "triệu sản phẩm", "tang_truong": 15.23, "nguon": "metric_2025"},
-    {"ten": "Đà Nẵng trong Chỉ số TMĐT (EBI) 2025, trung bình cả nước 9,3", "gia_tri": 28.1, "don_vi": "điểm, hạng 3 cả nước", "tang_truong": null, "nguon": "ebi_2025"}
+    {
+      "ten": "Doanh số 4 sàn TMĐT năm 2025",
+      "gia_tri": 429700,
+      "don_vi": "tỷ đồng",
+      "tang_truong": 34.75,
+      "nguon": "metric_2025"
+    },
+    {
+      "ten": "Sản lượng bán trên 4 sàn năm 2025",
+      "gia_tri": 3941.6,
+      "don_vi": "triệu sản phẩm",
+      "tang_truong": 15.23,
+      "nguon": "metric_2025"
+    },
+    {
+      "ten": "Đà Nẵng trong Chỉ số TMĐT (EBI) 2025, trung bình cả nước 9,3",
+      "gia_tri": 28.1,
+      "don_vi": "điểm, hạng 3 cả nước",
+      "tang_truong": null,
+      "nguon": "ebi_2025"
+    }
   ],
   "nganh": [
     {
       "ma_nganh": "my_pham",
       "chi_so": [
-        {"ten": "Doanh số ngành Làm đẹp trên 4 sàn, 2025", "gia_tri": 74486, "don_vi": "tỷ đồng", "tang_truong": 29.5, "nguon": "metric_2025", "so_sanh": true},
-        {"ten": "Thị phần Shopee / TikTok Shop, 2025", "gia_tri_chu": "54,4% / 44,1%", "nguon": "younet_2025"}
+        {
+          "ten": "Doanh số ngành Làm đẹp trên 4 sàn, 2025",
+          "gia_tri": 74486,
+          "don_vi": "tỷ đồng",
+          "tang_truong": 29.5,
+          "nguon": "metric_2025",
+          "so_sanh": true
+        },
+        {
+          "ten": "Thị phần Shopee / TikTok Shop, 2025",
+          "gia_tri_chu": "54,4% / 44,1%",
+          "nguon": "younet_2025"
+        }
       ],
-      "nhan_xet": "Ngành có doanh số lớn nhất trên sàn năm 2025, hai sàn gần ngang nhau. Khách quen mua online nên điểm giao nhận, đổi trả gần khu đông dân có ích hơn cửa hàng lớn."
+      "mua_online": {
+        "nhom": "Quần áo, giày dép và mỹ phẩm",
+        "ty_le": 63,
+        "nam": 2023,
+        "nguon": "sach_trang_2023"
+      }
     },
     {
       "ma_nganh": "nha_cua",
       "chi_so": [
-        {"ten": "Doanh số ngành Nhà cửa – Đời sống trên 4 sàn, 2025", "gia_tri": 56656, "don_vi": "tỷ đồng", "tang_truong": 34.59, "nguon": "metric_2025", "so_sanh": true}
+        {
+          "ten": "Doanh số ngành Nhà cửa – Đời sống trên 4 sàn, 2025",
+          "gia_tri": 56656,
+          "don_vi": "tỷ đồng",
+          "tang_truong": 34.59,
+          "nguon": "metric_2025",
+          "so_sanh": true
+        }
       ],
-      "nhan_xet": "Đứng thứ hai về doanh số, tăng nhanh hơn ngành Làm đẹp. Hàng cồng kềnh nên kho gần khách giúp giảm phí và thời gian giao."
+      "mua_online": {
+        "nhom": "Thiết bị đồ dùng gia đình",
+        "ty_le": 53,
+        "nam": 2023,
+        "nguon": "sach_trang_2023"
+      }
     },
     {
       "ma_nganh": "thoi_trang",
       "chi_so": [
-        {"ten": "Doanh số Thời trang nữ trên 4 sàn, 2025", "gia_tri": 54515, "don_vi": "tỷ đồng", "tang_truong": 39.47, "nguon": "metric_2025", "so_sanh": true},
-        {"ten": "Tăng trưởng Thời trang trẻ em, 2025", "gia_tri": 80.46, "don_vi": "%", "nguon": "metric_2025"},
-        {"ten": "Thị phần Shopee / TikTok Shop, 2025", "gia_tri_chu": "46,1% / 53,1%", "nguon": "younet_2025"}
+        {
+          "ten": "Doanh số Thời trang nữ trên 4 sàn, 2025",
+          "gia_tri": 54515,
+          "don_vi": "tỷ đồng",
+          "tang_truong": 39.47,
+          "nguon": "metric_2025",
+          "so_sanh": true
+        },
+        {
+          "ten": "Tăng trưởng Thời trang trẻ em, 2025",
+          "gia_tri": 80.46,
+          "don_vi": "%",
+          "nguon": "metric_2025"
+        },
+        {
+          "ten": "Thị phần Shopee / TikTok Shop, 2025",
+          "gia_tri_chu": "46,1% / 53,1%",
+          "nguon": "younet_2025"
+        }
       ],
-      "nhan_xet": "TikTok Shop dẫn đầu ngành này, tức là khách mua nhiều qua video, livestream. Shop thời trang có thể dùng MarLens chọn điểm thử đồ, nhận hàng ở khu đông người trẻ."
+      "mua_online": {
+        "nhom": "Quần áo, giày dép và mỹ phẩm",
+        "ty_le": 63,
+        "nam": 2023,
+        "nguon": "sach_trang_2023"
+      }
     },
     {
       "ma_nganh": "bach_hoa",
       "chi_so": [
-        {"ten": "Thị phần Shopee / TikTok Shop ngành hàng tiêu dùng nhanh, 2025", "gia_tri_chu": "57% / 37%", "nguon": "younet_2025"}
+        {
+          "ten": "Thị phần Shopee / TikTok Shop ngành hàng tiêu dùng nhanh, 2025",
+          "gia_tri_chu": "57% / 37%",
+          "nguon": "younet_2025"
+        }
       ],
       "thieu": "Chưa có số doanh số cả năm đáng tin: bài Metric về đồ ăn vặt 2025 ghi hai số khác nhau (5.816 và 5.186 tỷ đồng) nên nhóm không dùng.",
-      "nhan_xet": "Hàng mua lặp lại, cần giao nhanh. Cửa hàng gần khu dân cư vẫn có lợi thế so với mua trên sàn."
+      "mua_online": {
+        "nhom": "Thực phẩm",
+        "ty_le": 32,
+        "nam": 2023,
+        "nguon": "sach_trang_2023"
+      }
     },
     {
       "ma_nganh": "dien_tu",
       "chi_so": [
-        {"ten": "Doanh số thiết bị điện tử 5 tháng đầu 2026", "gia_tri": 8150, "don_vi": "tỷ đồng", "tang_truong": 52, "nguon": "metric_dien_tu_2026"},
-        {"ten": "Thị phần Shopee ngành điện tử, điện gia dụng, 2025", "gia_tri_chu": "73%", "nguon": "younet_2025"}
+        {
+          "ten": "Doanh số thiết bị điện tử 5 tháng đầu 2026",
+          "gia_tri": 8150,
+          "don_vi": "tỷ đồng",
+          "tang_truong": 52,
+          "nguon": "metric_dien_tu_2026"
+        },
+        {
+          "ten": "Thị phần Shopee ngành điện tử, điện gia dụng, 2025",
+          "gia_tri_chu": "73%",
+          "nguon": "younet_2025"
+        }
       ],
       "thieu": "Chưa có số cả năm 2025 cho riêng điện thoại.",
-      "nhan_xet": "Shopee chiếm phần lớn. Khách thường xem máy trực tiếp trước khi mua giá trị cao, nên cửa hàng trải nghiệm kết hợp bán online vẫn hợp lý."
+      "mua_online": {
+        "nhom": "Đồ công nghệ và điện tử",
+        "ty_le": 39,
+        "nam": 2023,
+        "nguon": "sach_trang_2023"
+      }
     },
     {
       "ma_nganh": "an_uong",
       "chi_so": [
-        {"ten": "Giá trị đặt đồ ăn qua ứng dụng, 2025", "gia_tri": 2.1, "don_vi": "tỷ USD", "tang_truong": 19, "nguon": "momentum_2025"},
-        {"ten": "Thị phần ShopeeFood / GrabFood / beFood", "gia_tri_chu": "48% / 48% / 4%", "nguon": "momentum_2025"}
+        {
+          "ten": "Giá trị đặt đồ ăn qua ứng dụng, 2025",
+          "gia_tri": 2.1,
+          "don_vi": "tỷ USD",
+          "tang_truong": 19,
+          "nguon": "momentum_2025"
+        },
+        {
+          "ten": "Thị phần ShopeeFood / GrabFood / beFood",
+          "gia_tri_chu": "48% / 48% / 4%",
+          "nguon": "momentum_2025"
+        }
       ],
-      "nhan_xet": "Khách đặt món qua ứng dụng thường chỉ chọn quán trong bán kính giao ngắn, nên vùng phục vụ 5–10 phút của MarLens quan trọng với ngành này."
+      "mua_online": null,
+      "mua_online_thieu": "Sách trắng TMĐT 2023 không có mục riêng cho gọi món từ quán ăn, quán cà phê (mục Thực phẩm là hàng thực phẩm)."
     },
     {
       "ma_nganh": "du_lich_luu_tru",
       "chi_so": [
-        {"ten": "Du lịch trực tuyến Việt Nam, 2025 (dự kiến)", "gia_tri": 4, "don_vi": "tỷ USD", "tang_truong": 16, "nguon": "economy_sea_2025"}
+        {
+          "ten": "Du lịch trực tuyến Việt Nam, 2025 (dự kiến)",
+          "gia_tri": 4,
+          "don_vi": "tỷ USD",
+          "tang_truong": 16,
+          "nguon": "economy_sea_2025"
+        }
       ],
-      "nhan_xet": "Khách đặt phòng, tour qua mạng trước chuyến đi. Cơ sở lưu trú nên ở gần điểm tham quan và có mặt trên các nền tảng đặt phòng."
+      "mua_online": {
+        "nhom": "Đặt chỗ khách sạn/tour du lịch",
+        "ty_le": 14,
+        "nam": 2023,
+        "nguon": "sach_trang_2023"
+      }
     }
   ]
 }

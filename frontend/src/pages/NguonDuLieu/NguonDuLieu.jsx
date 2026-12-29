@@ -4,6 +4,7 @@ import {
 } from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
 import { api } from '../../api/client';
+import { saas } from '../../api/saas';
 import PageHeader from '../../components/PageHeader';
 import { noData, normalizeText } from '../../utils/format';
 import { useLang } from '../../i18n/useLang';
@@ -43,6 +44,40 @@ const makeColumns = (lang, tr) => [
     render: (v) => (orNoData(v) ? <Tag color="blue" style={{ marginInlineEnd: 0 }}>{v}</Tag> : <span style={muted}>{noData()}</span>),
   },
 ];
+
+// Nguồn của màn Nhu cầu khách hàng online (file thi_truong_online.json, không nằm trong bảng
+// nguon_du_lieu) và lý do MarLens không có điểm đánh giá cửa hàng.
+function NguonOnline() {
+  const { tr } = useLang();
+  const [d, setD] = useState(null);
+  const [coTrends, setCoTrends] = useState(false);
+  useEffect(() => {
+    let active = true;
+    saas.nhuCauOnline().then((x) => { if (active) setD(x); }, () => {});
+    saas.xuHuong().then((x) => { if (active) setCoTrends(Boolean(x.co_du_lieu)); }, () => {});
+    return () => { active = false; };
+  }, []);
+  if (!d) return null;
+  return (
+    <div style={{ padding: '12px 14px', background: 'var(--ml-surface)', border: '1px solid var(--ml-line)', borderRadius: 'var(--ml-r-lg)' }}>
+      <Typography.Title level={5} style={{ marginTop: 0 }}>
+        {tr('Số liệu thị trường online (màn Online)', 'Online market figures (Online screen)')}
+      </Typography.Title>
+      <ul style={{ margin: '0 0 10px', paddingLeft: 18, fontSize: 13, lineHeight: 1.5 }}>
+        {Object.entries(d.nguon).map(([k, s]) => (
+          <li key={k}><a href={s.url} target="_blank" rel="noreferrer">{s.ten}</a></li>
+        ))}
+        {coTrends && <li>{tr(
+          'Google Trends: file "Mức độ quan tâm theo thời gian" nhóm tải thủ công, đặt trong backend/app/thi_truong/google_trends/',
+          'Google Trends: "Interest over time" files downloaded by the team, kept in backend/app/thi_truong/google_trends/',
+        )}</li>}
+      </ul>
+      <p style={{ ...muted, margin: '0 0 8px' }}>{d.ghi_chu}</p>
+      <strong style={{ fontSize: 13 }}>{tr('Vì sao chưa có điểm đánh giá, lượt review từng cửa hàng', 'Why there are no shop ratings or review counts')}</strong>
+      <p style={{ fontSize: 13, color: 'var(--ml-text-2)', margin: '4px 0 0', lineHeight: 1.5 }}>{d.danh_gia_cua_hang}</p>
+    </div>
+  );
+}
 
 export default function NguonDuLieu() {
   const [rows, setRows] = useState([]);
@@ -131,6 +166,8 @@ export default function NguonDuLieu() {
           {' · '}{tr('MPI dùng để chọn khu vực ưu tiên khảo sát, không dự báo doanh thu.', 'MPI helps pick areas to survey first; it does not forecast revenue.')}
         </Typography.Text>
       )}
+
+      <NguonOnline />
     </div>
   );
 }

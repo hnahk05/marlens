@@ -16,7 +16,7 @@
       "gia_thang": 299000,
       "gia_nam": 2990000,
       "noi_bat": true,
-      "quyen": ["ban_do", "mpi", "thi_truong", "vung_phuc_vu", "doanh_nghiep", "nhu_cau_nganh", "xu_huong_tim_kiem", "xuat_bao_cao", "don_hang_rieng"]
+      "quyen": ["ban_do", "mpi", "thi_truong", "vung_phuc_vu", "doanh_nghiep", "nhu_cau_nganh", "xu_huong_tim_kiem", "xuat_bao_cao"]
     },
     {
       "ma": "doanh_nghiep",
@@ -24,7 +24,7 @@
       "mo_ta": ["Cho chuỗi bán lẻ, công ty nghiên cứu thị trường", "For retail chains and market research firms"],
       "gia_thang": 1990000,
       "gia_nam": 19900000,
-      "quyen": ["ban_do", "mpi", "thi_truong", "vung_phuc_vu", "doanh_nghiep", "nhu_cau_nganh", "xu_huong_tim_kiem", "xuat_bao_cao", "don_hang_rieng", "bao_cao_moi_nganh", "nhieu_thanh_vien", "ho_tro_rieng"]
+      "quyen": ["ban_do", "mpi", "thi_truong", "vung_phuc_vu", "doanh_nghiep", "nhu_cau_nganh", "xu_huong_tim_kiem", "xuat_bao_cao", "bao_cao_moi_nganh", "nhieu_thanh_vien", "ho_tro_rieng"]
     }
   ],
   "quyen": [
@@ -33,10 +33,9 @@
     {"ma": "thi_truong", "ten": ["Thị trường & Nhu cầu, phân khúc xã/phường", "Market & Needs, ward segments"], "co_trong_demo": true},
     {"ma": "vung_phuc_vu", "ten": ["Vùng phục vụ 5, 10, 15 phút", "5, 10, 15-minute service areas"], "co_trong_demo": true},
     {"ma": "doanh_nghiep", "ten": ["Bản đồ doanh nghiệp, cụm tập trung", "Business map and clusters"], "co_trong_demo": true},
-    {"ma": "nhu_cau_nganh", "ten": ["Số liệu thị trường online theo ngành", "Online market figures by industry"], "co_trong_demo": true},
-    {"ma": "xu_huong_tim_kiem", "ten": ["Đọc file xu hướng tìm kiếm Google Trends", "Read Google Trends search interest files"], "co_trong_demo": true},
+    {"ma": "nhu_cau_nganh", "ten": ["Số liệu thị trường online theo ngành, so với số cửa hàng ở Đà Nẵng", "Online market figures by industry, next to Đà Nẵng store counts"], "co_trong_demo": true},
+    {"ma": "xu_huong_tim_kiem", "ten": ["Xu hướng tìm kiếm Google Trends theo ngành", "Google Trends search interest by industry"], "co_trong_demo": true},
     {"ma": "xuat_bao_cao", "ten": ["Xuất báo cáo xếp hạng MPI (CSV, mở bằng Excel)", "Export MPI ranking report (CSV for Excel)"], "co_trong_demo": true},
-    {"ma": "don_hang_rieng", "ten": ["Nhập đơn hàng online của shop, xem theo xã/phường", "Import your shop's online orders by ward"], "co_trong_demo": true},
     {"ma": "bao_cao_moi_nganh", "ten": ["Xuất báo cáo cả 7 ngành trong một file", "Export all 7 industries in one file"], "co_trong_demo": true},
     {"ma": "nhieu_thanh_vien", "ten": ["Tối đa 10 tài khoản trong một doanh nghiệp", "Up to 10 users per company"], "co_trong_demo": false},
     {"ma": "ho_tro_rieng", "ten": ["Hỗ trợ riêng, cập nhật dữ liệu theo yêu cầu", "Dedicated support, data updates on request"], "co_trong_demo": false}

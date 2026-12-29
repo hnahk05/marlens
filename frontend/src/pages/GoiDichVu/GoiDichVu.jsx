@@ -53,8 +53,8 @@ export default function GoiDichVu() {
         id="gd-title"
         title={tr('Gói dịch vụ & Tài khoản', 'Plans & Account')}
         sub={tr(
-          'MarLens bán theo mô hình SaaS (phần mềm thuê bao trên web): dùng miễn phí các tính năng xem và phân tích, trả phí để xuất báo cáo và phân tích đơn hàng online của shop. Thanh toán ở đây là thanh toán thử.',
-          'MarLens is sold as SaaS (subscription web software): viewing and analysis are free, paid plans add report export and online order analysis. Payment here is simulated.',
+          'MarLens bán theo mô hình SaaS (phần mềm thuê bao trên web): dùng miễn phí các tính năng xem và phân tích, trả phí để xuất báo cáo xếp hạng khu vực. Thanh toán ở đây là thanh toán thử.',
+          'MarLens is sold as SaaS (subscription web software): viewing and analysis are free, paid plans add ranking report export. Payment here is simulated.',
         )}
       />
       <Segmented
