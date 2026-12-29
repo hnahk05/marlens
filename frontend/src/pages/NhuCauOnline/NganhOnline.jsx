@@ -1,31 +1,72 @@
-import { Alert, Select } from 'antd';
+import { Popover, Select } from 'antd';
+import { InfoCircleOutlined } from '@ant-design/icons';
+import { Link } from 'react-router-dom';
 import {
   Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
 import { useLang } from '../../i18n/useLang';
 import { term } from '../../i18n/terms';
 import { fmtNumber } from '../../utils/format';
+import { goiYNhaDauTu } from '../../utils/goiYOnline';
 import { ChartTip } from '../../charts/ChartTip';
 import {
   AXIS_DARK, BAR_H, cursorFill, LABEL, MUTED, PRIMARY,
 } from '../../charts/chartTheme';
 
-// Số liệu thị trường online cả nước theo ngành (GET /api/nhu-cau-online), mỗi con số kèm nguồn.
+// Số liệu thị trường online cả nước theo ngành (GET /api/nhu-cau-online), mỗi con số kèm nguồn,
+// và gợi ý cho nhà đầu tư rút trực tiếp từ các số đó cùng số cửa hàng ở Đà Nẵng.
 function giaTri(c) {
   if (c.gia_tri_chu) return c.gia_tri_chu;
   return `${fmtNumber(c.gia_tri, 2)} ${c.don_vi}`;
 }
 
-function NguonLink({ id, nguon }) {
+export function NguonLink({ id, nguon }) {
   const s = nguon[id];
   if (!s) return null;
   return <a href={s.url} target="_blank" rel="noreferrer">{s.ten}</a>;
 }
 
-export default function NganhOnline({ data, nganh, setNganh }) {
+export function NganhSelect({ data, nganh, setNganh }) {
+  const { tr, lang } = useLang();
+  return (
+    <Select
+      value={nganh}
+      onChange={setNganh}
+      style={{ width: '100%', marginBottom: 10 }}
+      aria-label={tr('Chọn ngành', 'Industry')}
+      options={data.nganh.map((x) => ({ value: x.ma_nganh, label: term(lang, 'nganh', x.ma_nganh, x.ten) }))}
+    />
+  );
+}
+
+export function DanhGiaInfo({ text }) {
+  const { tr } = useLang();
+  return (
+    <Popover
+      trigger={['hover', 'click']}
+      placement="topLeft"
+      content={(
+        <div style={{ maxWidth: 280, fontSize: 12.5, lineHeight: 1.5 }}>
+          <p style={{ margin: '0 0 6px' }}>{text}</p>
+          <Link to="/nguon-du-lieu">{tr('Xem ở màn Nguồn dữ liệu', 'See the Data sources screen')}</Link>
+        </div>
+      )}
+    >
+      <button type="button" className="nco-info" aria-label={tr('Vì sao không có điểm đánh giá cửa hàng', 'Why there are no shop ratings')}>
+        <InfoCircleOutlined />
+        <span>{tr('Điểm đánh giá cửa hàng', 'Shop ratings')}</span>
+      </button>
+    </Popover>
+  );
+}
+
+export default function NganhOnline({
+  data, cuaHang, nganh, setNganh,
+}) {
   const { tr, lang } = useLang();
   const n = data.nganh.find((x) => x.ma_nganh === nganh) ?? data.nganh[0];
   const tenNganh = (x) => term(lang, 'nganh', x.ma_nganh, x.ten);
+  const goiY = goiYNhaDauTu({ nganh: n, toanThiTruong: data.toan_thi_truong, cuaHang }, lang);
 
   // Biểu đồ: các ngành có doanh số 4 sàn năm 2025 cùng nguồn (so_sanh = true)
   const rows = data.nganh.flatMap((x) => x.chi_so.filter((c) => c.so_sanh)
@@ -68,13 +109,7 @@ export default function NganhOnline({ data, nganh, setNganh }) {
       </div>
 
       <div className="nco-card">
-        <Select
-          value={n.ma_nganh}
-          onChange={setNganh}
-          style={{ width: '100%', marginBottom: 10 }}
-          aria-label={tr('Chọn ngành', 'Industry')}
-          options={data.nganh.map((x) => ({ value: x.ma_nganh, label: tenNganh(x) }))}
-        />
+        <NganhSelect data={data} nganh={n.ma_nganh} setNganh={setNganh} />
         <ul className="nco-figures">
           {n.chi_so.map((c) => (
             <li key={c.ten}>
@@ -87,20 +122,26 @@ export default function NganhOnline({ data, nganh, setNganh }) {
             </li>
           ))}
         </ul>
-        {n.thieu && <Alert type="warning" showIcon title={n.thieu} style={{ marginTop: 8 }} />}
-        <p className="nco-take"><b>{tr('Nhận định của nhóm: ', 'Team\'s reading: ')}</b>{n.nhan_xet}</p>
+        {n.thieu && <p className="nco-note">{n.thieu}</p>}
       </div>
 
-      <Alert
-        type="info"
-        showIcon
-        title={tr('Vì sao chưa có điểm đánh giá, lượt review từng cửa hàng', 'Why there are no shop ratings or review counts')}
-        description={tr(
-          'OpenStreetMap và Overture Maps (nguồn POI, công ty của MarLens) không có điểm đánh giá. Google Maps, Foody, các sàn có điểm đánh giá nhưng điều khoản không cho thu thập tự động, nên MarLens không lấy và không tự tạo số. Cách thay thế: shop dùng số liệu của chính mình ở thẻ "Đơn hàng", hoặc đọc file Google Trends ở thẻ "Xu hướng".',
-          'OpenStreetMap and Overture Maps (MarLens\' POI and company sources) have no ratings. Google Maps, Foody and the marketplaces do, but their terms forbid automated collection, so MarLens neither collects nor invents them. Instead, shops can use their own figures in "Orders", or read a Google Trends file in "Trends".',
-        )}
-      />
-      <p className="nco-note">{data.ghi_chu}</p>
+      {goiY.length > 0 && (
+        <div className="nco-card nco-advice">
+          <h3 className="nco-h3">{tr(`Gợi ý cho nhà đầu tư: ${tenNganh(n)}`, `For investors: ${tenNganh(n)}`)}</h3>
+          <ul className="nco-advice-list">
+            {goiY.map((g) => <li key={g.text} className={`nco-advice-${g.loai}`}>{g.text}</li>)}
+          </ul>
+          <p className="nco-note">{tr(
+            'Rút trực tiếp từ các số ở trên và số cửa hàng đếm được trên bản đồ MarLens (OpenStreetMap, Overture Maps); không dùng số ước tính.',
+            'Drawn directly from the figures above and store counts on the MarLens map (OpenStreetMap, Overture Maps); no estimates are used.',
+          )}</p>
+        </div>
+      )}
+
+      <p className="nco-note">
+        {data.ghi_chu}{' '}
+        <DanhGiaInfo text={data.danh_gia_cua_hang} />
+      </p>
     </div>
   );
 }
