@@ -65,6 +65,10 @@ Copy-Item .env.example .env
 
 Trên macOS/Linux, kích hoạt môi trường bằng `source .venv/bin/activate` và dùng `cp .env.example .env` trong từng thư mục. Nếu dùng PostGIS chung, bỏ qua bước Docker và điền `DATABASE_URL` do TV2 cung cấp vào `backend/.env`. Khi chạy cục bộ, PostGIS dùng cổng 5432 và `CORS_ORIGINS` của backend là `http://localhost:5173`.
 
+## Bản chạy trên mạng
+
+Để mở MarLens bằng một đường link (không cần Docker hay `run.bat`), web và API chạy trên Vercel, CSDL PostGIS chạy trên Neon, đều bằng gói miễn phí. Cấu hình ở `vercel.json`, dữ liệu nạp lên bằng `scripts/nap_csdl_online.py`. Làm theo [hướng dẫn deploy](docs/deploy-vercel.md).
+
 ## Làm việc cùng nhóm
 
 | Phần việc | Thành viên | Vị trí chính |
