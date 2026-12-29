@@ -40,8 +40,7 @@ Lợi thế và "hợp với" là nhận định của nhóm, dựa trên thị 
 
 1. **Chọn khu vực đặt kho hoặc điểm giao nhận:** màn hình Phân tích xếp hạng xã/phường theo dân cư, bưu cục, đối thủ.
 2. **Biết giao nhanh được tới đâu:** màn hình Vùng phục vụ vẽ vùng đi xe 5, 10, 15 phút và ước tính số dân trong vùng.
-3. **Biết khách mua gì trên mạng:** màn hình Nhu cầu khách hàng online tóm tắt quy mô, tăng trưởng, sàn dẫn đầu của từng ngành (cả nước, có nguồn) và đọc file xu hướng tìm kiếm Google Trends do người dùng tự tải.
-4. **Biết khách online của shop ở đâu (gói trả phí):** shop nhập số đơn theo xã/phường giao tới, MarLens tô bản đồ số đơn trên 1.000 dân và so với xếp hạng MPI.
+3. **Biết khách mua gì trên mạng:** màn hình Nhu cầu khách hàng online tóm tắt quy mô, tăng trưởng, sàn dẫn đầu của từng ngành (cả nước, có nguồn), xu hướng tìm kiếm Google Trends nhóm tải sẵn, và tỉ lệ người mua online theo nhóm hàng đặt cạnh số cửa hàng ở Đà Nẵng. Người dùng (nhà đầu tư) chỉ cần mở ra xem, không phải nhập file.
 
 ## Vì sao không đưa vào điểm MPI
 
@@ -60,8 +59,8 @@ Bổ sung 29/12/2026. Ngoài việc giúp người bán online, chính MarLens �
 
 | Gói | Giá tháng | Giá năm | Thêm gì |
 |---|---:|---:|---|
-| Miễn phí | 0 đ | 0 đ | Mọi tính năng xem và phân tích đã có, số liệu thị trường online, đọc file Google Trends |
-| Pro | 299.000 đ | 2.990.000 đ | Xuất báo cáo xếp hạng MPI ra CSV, nhập đơn hàng online của shop theo xã/phường |
+| Miễn phí | 0 đ | 0 đ | Mọi tính năng xem và phân tích đã có, số liệu thị trường online, xu hướng Google Trends |
+| Pro | 299.000 đ | 2.990.000 đ | Xuất báo cáo xếp hạng MPI ra CSV |
 | Doanh nghiệp | 1.990.000 đ | 19.900.000 đ | Xuất cả 7 ngành trong một file; 10 tài khoản và hỗ trợ riêng (mô tả trong mô hình, bản demo chưa làm) |
 
 Giá là đề xuất của nhóm, chưa khảo sát mức sẵn lòng chi trả. Giá năm bằng 10 tháng (tiết kiệm khoảng 17%). Mã khuyến mãi thử: `SINHVIEN50` (giảm 50%), `DANANG20` (giảm 20%). Bảng giá nằm ở `backend/app/saas/goi.json`.
@@ -92,10 +91,12 @@ Màn hình **Nhu cầu khách hàng online** có ba thẻ.
 
 Tổng doanh số 4 sàn năm 2025 theo Metric là 429.700 tỷ đồng (+34,75%), khác con số 458.160 tỷ đồng của YouNet ECI ở đầu tài liệu vì hai đơn vị đo khác phạm vi. Bài Metric về đồ ăn vặt 2025 ghi hai số khác nhau (5.816 và 5.186 tỷ đồng) nên nhóm không dùng.
 
-**Xu hướng:** người dùng tự tải file CSV từ Google Trends (mức quan tâm theo thời gian hoặc theo tiểu vùng) rồi chọn file. MarLens vẽ đường xu hướng, hoặc xếp hạng tỉnh và cho biết Đà Nẵng đứng thứ mấy. Google Trends không có API chính thức nên MarLens không tự lấy dữ liệu; file chỉ đọc trong trình duyệt.
+**Gợi ý cho nhà đầu tư (thẻ Thị trường):** mỗi ngành có vài câu rút thẳng từ số liệu (`frontend/src/utils/goiYOnline.js`): tăng trưởng doanh số online so với mức chung 34,75% của 4 sàn; tỉ lệ người mua online thường mua nhóm hàng đó (từ 50% trở lên: nên bán song song online ngay từ đầu; 20–49%: nên có kênh online đi kèm; dưới 20%: vị trí cửa hàng là chính); số cửa hàng đếm được ở Đà Nẵng, số dân mỗi cửa hàng và số xã/phường có dân mà chưa có cửa hàng nào. Ngành có dưới 50 cửa hàng trên bản đồ chỉ hiện lưu ý thiếu dữ liệu, không kết luận theo khu. Không dùng số ước tính.
 
-**Đơn hàng (gói trả phí):** shop xuất số đơn theo xã/phường giao tới từ sàn hoặc website, điền vào file mẫu (`GET /api/nhu-cau-online/mau-don-hang.csv`, cột số để trống) rồi chọn file. MarLens tô bản đồ số đơn trên 1.000 dân, tính hệ số tương quan hạng Spearman với MPI của ngành, và liệt kê xã/phường trong top 15 MPI mà shop chưa có hoặc có ít đơn so với dân số. File không gửi lên máy chủ.
+**Xu hướng (thẻ Xu hướng):** nhóm tải một lần file "Mức độ quan tâm theo thời gian" từ Google Trends cho từng ngành, đặt vào `backend/app/thi_truong/google_trends/<ma_nganh>.csv` (hướng dẫn trong README của thư mục). Backend đọc nguyên chỉ số 0–100, vẽ đường theo thời gian và so trung bình 12 tháng gần nhất với 12 tháng trước. Google Trends không có API chính thức và máy dựng code không truy cập được trang này, nên nhóm tải tay; chưa có file thì thẻ tự ẩn.
 
-**Điểm đánh giá, lượt review:** chưa có nguồn mở dùng hợp lệ. OpenStreetMap và Overture Maps không có điểm đánh giá; Google Maps, Foody và các sàn có nhưng điều khoản không cho thu thập tự động. Nhóm không tự tạo số liệu này. Cách thay thế là dùng dữ liệu của chính shop (thẻ Đơn hàng), hoặc sau này mua dữ liệu từ đơn vị cung cấp có giấy phép.
+**Kênh bán (thẻ Kênh bán):** mỗi ngành một dòng: tỉ lệ người tiêu dùng trực tuyến cả nước thường mua nhóm hàng đó trên mạng, lấy nguyên từ biểu đồ trang 45 Sách trắng Thương mại điện tử Việt Nam 2023 (Cục TMĐT và Kinh tế số, Bộ Công Thương): Quần áo, giày dép và mỹ phẩm 63% (dùng cho Làm đẹp và Thời trang), Thiết bị đồ dùng gia đình 53%, Đồ công nghệ và điện tử 39%, Thực phẩm 32% (Bách hóa), Đặt chỗ khách sạn/tour du lịch 14%; Ăn uống không có mục tương ứng. Đặt cạnh là số cửa hàng cùng ngành đếm từ VIEW `poi_dem` (toàn Đà Nẵng hoặc một xã/phường) và số dân mỗi cửa hàng. Hai số chỉ đặt cạnh nhau, không gộp thành chỉ số mới.
 
-**Giới hạn:** số liệu theo ngành là cấp cả nước, không chia theo xã/phường; nhận định ở mỗi ngành là ý kiến của nhóm.
+**Điểm đánh giá, lượt review:** chưa có nguồn mở dùng hợp lệ. OpenStreetMap và Overture Maps không có điểm đánh giá; Google Maps, Foody và các sàn có nhưng điều khoản không cho thu thập tự động. Nhóm không tự tạo số liệu này; nội dung này hiện ở màn Nguồn dữ liệu và trong dấu (i) của màn Online.
+
+**Giới hạn:** số liệu theo ngành là cấp cả nước, không chia theo xã/phường; số cửa hàng chỉ gồm điểm có trên bản đồ mở nên thấp hơn thực tế (Làm đẹp 10, Nhà cửa 17, Điện tử 71 cửa hàng trên bản đồ).

@@ -22,7 +22,7 @@ Nguồn và hạn chế của từng lớp: [data/sources.md](data/sources.md), 
 - **Doanh nghiệp:** lọc công ty theo nhóm ngành, xem cụm tập trung (DBSCAN), bản đồ nhiệt và xã/phường có nhiều công ty nhất.
 - Lớp điểm POI xem được dạng chấm hoặc **bản đồ nhiệt** để thấy khu dày đặc.
 - **Bản đồ nền:** nút Bản đồ / Vệ tinh ở góc dưới trái. Nền vệ tinh dùng ảnh Esri World Imagery (WeMap chưa có kiểu vệ tinh), bản đồ vẫn chạy trên WeMap SDK; có thể giữ tên đường, địa danh của WeMap trên ảnh.
-- **Nhu cầu khách hàng online:** quy mô, tăng trưởng, sàn dẫn đầu của 7 ngành (cả nước, có nguồn), đọc file xu hướng tìm kiếm Google Trends, và (gói trả phí) nhập đơn hàng online của shop để xem khách ở xã/phường nào.
+- **Nhu cầu khách hàng online (cho nhà đầu tư, chỉ cần xem):** quy mô, tăng trưởng, sàn dẫn đầu của 7 ngành (cả nước, có nguồn) kèm gợi ý rút từ số liệu; xu hướng tìm kiếm Google Trends nhóm tải sẵn (`backend/app/thi_truong/google_trends/`); tỉ lệ người mua online theo nhóm hàng (Sách trắng TMĐT 2023) đặt cạnh số cửa hàng đếm được ở Đà Nẵng và từng xã/phường.
 - **Gói dịch vụ & Tài khoản:** MarLens như một sản phẩm SaaS, có bảng giá Miễn phí / Pro / Doanh nghiệp, đăng ký, mua gói qua **thanh toán thử** (không kết nối cổng thanh toán, không trừ tiền), xuất báo cáo MPI ra CSV cho gói trả phí ([chi tiết](analysis/thuong_mai_dien_tu.md)).
 - Mỗi lớp dữ liệu ghi rõ nguồn và kỳ số liệu.
 - Kịch bản demo: shop mỹ phẩm online chọn nơi mở điểm giao nhận, sau đó đổi sang ngành Ăn uống để so sánh.
