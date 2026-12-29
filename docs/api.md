@@ -34,6 +34,20 @@ Người giữ: TV2. Đổi hợp đồng phải báo TV3, TV4 và sửa file n�
 | GET | `/api/thi-truong/thieu-cung` | `nhom` (`mua_sam, an_uong, y_te, giao_duc, tai_chinh, thoi_trang, dien_tu, my_pham, nha_cua`), `ma_tinh`, `k` | `tong_diem, tren_10k_dan, it_du_lieu, muc_pho_bien, dem_muc`, `xa: [{ma_xa, ten, dan_so, cum, so_diem, ky_vong, tren_10k_dan, ty_le, khoang_trong, p, muc}]`, xếp theo `khoang_trong` giảm dần | Thị trường |
 | GET | `/api/vung-phuc-vu` | `lng`, `lat` (bắt buộc), `phut` = 10 (1–30), `nganh` = `my_pham`, `ma_tinh` = 48 | Vùng đi xe tới được trong `phut` phút: `vung` (GeoJSON MultiPolygon), `dien_tich_km2`, `dan_so_uoc_tinh`, `xa_phuong: [{ma, ten, dan_so, ty_le, dan_so_uoc_tinh}]`, `doi_thu: {so_luong, theo_loai}`, `diem_doi_thu` (GeoJSON), `poi_theo_loai`, `diem_xuat_phat`, `cach_duong_m`, `gia_dinh` | GĐ6 |
 | GET | `/api/doanh-nghiep` | `nhom` (mã nhóm công ty, cách nhau dấu phẩy; trống = tất cả), `ban_kinh_m` = 200 (50–2000), `toi_thieu` (3–100; trống = tự chọn), `ma_tinh` = 48 | `tong, tong_tat_ca, theo_nhom, trong_cum, toi_thieu, theo_xa: [{ma, ten, dan_so, dien_tich_km2, so_cong_ty, tren_10k_dan, tren_km2}]`, `cum` (GeoJSON đường bao cụm, properties `hang, so_cong_ty, nhom_chinh, ty_le_nhom_chinh, theo_nhom, ma_xa, ten_xa, tam, dien_tich_km2`) | GĐ6 |
+| GET | `/api/goi` | – | Bảng giá: `goi: [{ma, ten, mo_ta, gia_thang, gia_nam, quyen}]`, `quyen: [{ma, ten, co_trong_demo}]`, `khuyen_mai`, `phuong_thuc` (đọc từ `app/saas/goi.json`) | TMĐT |
+| GET | `/api/goi/tinh-tien` | `goi` (`pro`\|`doanh_nghiep`), `chu_ky` (`thang`\|`nam`), `ma_khuyen_mai` | `tam_tinh, giam_gia, tong_tien, ma_khuyen_mai`; mã sai trả 422 | TMĐT |
+| POST | `/api/tai-khoan/dang-ky` | body `email, mat_khau` (≥ 8 ký tự), `ho_ten`, `doanh_nghiep` | 201 `{token, tai_khoan}`; email trùng trả 409 | TMĐT |
+| POST | `/api/tai-khoan/dang-nhap` | body `email, mat_khau` | `{token, tai_khoan}`; sai trả 401 | TMĐT |
+| GET | `/api/tai-khoan/toi` | header `Authorization: Bearer <token>` | `id, email, ho_ten, doanh_nghiep, goi` (gói còn hiệu lực), `goi_da_mua, chu_ky, het_han, quyen` | TMĐT |
+| POST | `/api/tai-khoan/dang-xuat`, `/api/tai-khoan/ve-mien-phi` | Bearer | Xóa phiên; về gói Miễn phí | TMĐT |
+| POST | `/api/don-hang` | Bearer, body `goi, chu_ky, ma_khuyen_mai` | 201 đơn `{ma_don, goi, chu_ky, tam_tinh, giam_gia, tong_tien, trang_thai: "cho_thanh_toan", demo: true}` | TMĐT |
+| GET | `/api/don-hang` | Bearer | 50 đơn gần nhất của tài khoản | TMĐT |
+| POST | `/api/don-hang/{ma_don}/thanh-toan` | Bearer, body `phuong_thuc` (`the_noi_dia`\|`vi_dien_tu`\|`chuyen_khoan_qr`), `ket_qua` (`thanh_cong`\|`that_bai`) | `{don_hang, tai_khoan}`. **Thanh toán giả lập**, không gọi cổng thanh toán. Thành công thì kích hoạt gói 30/365 ngày, cùng gói thì cộng dồn hạn. Đơn không còn chờ trả 409 | TMĐT |
+| POST | `/api/don-hang/{ma_don}/huy` | Bearer | Đơn `da_huy` | TMĐT |
+| GET | `/api/saas/thong-ke` | – | Chỉ số từ dữ liệu thử: `so_tai_khoan, theo_goi, ty_le_tra_phi, mrr, doanh_thu_thu, don_hang, ty_le_thanh_toan_thanh_cong` | TMĐT |
+| GET | `/api/bao-cao/mpi.csv` | Bearer, `nganh` (mã ngành hoặc `tat_ca`), `ma_tinh` = 48 | File CSV (UTF-8 có BOM) xếp hạng MPI theo trọng số mặc định kèm số liệu gốc. Chưa đăng nhập 401; gói Miễn phí 403; `tat_ca` cần gói Doanh nghiệp | TMĐT |
+| GET | `/api/nhu-cau-online` | – | Số liệu mua sắm online cả nước theo 7 ngành: `nguon`, `toan_thi_truong`, `nganh: [{ma_nganh, ten, chi_so: [{ten, gia_tri \| gia_tri_chu, don_vi, tang_truong, nguon}], thieu, nhan_xet}]` (đọc từ `app/thi_truong/thi_truong_online.json`) | TMĐT |
+| GET | `/api/nhu-cau-online/mau-don-hang.csv` | `ma_tinh` = 48 | File mẫu 94 xã/phường, cột `ma_xa, ten_xa, so_don, doanh_thu` (để trống) | TMĐT |
 
 Trọng số gửi lên `/api/mpi` phải ≥ 0
 

@@ -1,6 +1,7 @@
 import {
   EnvironmentOutlined, SearchOutlined, BarChartOutlined,
   DatabaseOutlined, ShopOutlined, AimOutlined, ApartmentOutlined,
+  LineChartOutlined, CrownOutlined,
 } from '@ant-design/icons';
 
 // Danh sách màn hình dùng chung cho thanh điều hướng (AppLayout) và đầu trang (PageHeader).
@@ -12,6 +13,8 @@ export const NAV = [
   { key: '/thi-truong', Icon: ShopOutlined, label: ['Thị trường & Nhu cầu', 'Market & Needs'], short: ['Thị trường', 'Market'], wide: true },
   { key: '/vung-phuc-vu', Icon: AimOutlined, label: ['Vùng phục vụ', 'Service area'], short: ['Phục vụ', 'Service'], wide: true },
   { key: '/doanh-nghiep', Icon: ApartmentOutlined, label: ['Doanh nghiệp', 'Businesses'], short: ['Doanh nghiệp', 'Business'], tab: ['Công ty', 'Business'], wide: true },
+  { key: '/nhu-cau-online', Icon: LineChartOutlined, label: ['Nhu cầu khách hàng online', 'Online customer demand'], short: ['Online', 'Online'], wide: true },
+  { key: '/goi-dich-vu', Icon: CrownOutlined, label: ['Gói dịch vụ & Tài khoản', 'Plans & Account'], short: ['Gói', 'Plans'], wide: true },
   { key: '/nguon-du-lieu', Icon: DatabaseOutlined, label: ['Nguồn dữ liệu', 'Data sources'], short: ['Dữ liệu', 'Data'] },
 ];
 

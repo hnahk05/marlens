@@ -5,16 +5,19 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
 from app.routers import (  # thêm router mới vào đây
+    bao_cao,
     companies,
     compare,
     doanh_nghiep,
     geo,
     mpi,
+    nhu_cau_online,
     pois,
     provinces,
     search,
     sources,
     statistics,
+    tai_khoan,
     thi_truong,
     tiles,
     vung_phuc_vu,
@@ -48,3 +51,6 @@ app.include_router(compare.router, prefix="/api")
 app.include_router(thi_truong.router, prefix="/api")
 app.include_router(vung_phuc_vu.router, prefix="/api")
 app.include_router(doanh_nghiep.router, prefix="/api")
+app.include_router(tai_khoan.router, prefix="/api")
+app.include_router(bao_cao.router, prefix="/api")
+app.include_router(nhu_cau_online.router, prefix="/api")

@@ -1,7 +1,7 @@
 import { bboxOf } from '../utils/geo';
 import { normalizeText } from '../utils/format';
 
-const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api';
+export const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api';
 // Bật VITE_USE_MOCK=true trong .env để đọc file giả ở public/mock/ khi backend chưa chạy.
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 
