@@ -1,7 +1,9 @@
 import { bboxOf } from '../utils/geo';
 import { normalizeText } from '../utils/format';
 
-export const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api';
+// Bản build lên Vercel (npm run build) gọi API cùng tên miền ở /api, nên không cần đặt VITE_API_URL.
+// Chạy trên máy (npm run dev) vẫn gọi backend ở cổng 8000 như cũ.
+export const BASE = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/api' : 'http://localhost:8000/api');
 // Bật VITE_USE_MOCK=true trong .env để đọc file giả ở public/mock/ khi backend chưa chạy.
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 
