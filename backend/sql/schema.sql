@@ -44,3 +44,26 @@ CREATE INDEX IF NOT EXISTS poi_geom_idx ON poi USING GIST (geom);
 CREATE INDEX IF NOT EXISTS cong_ty_geom_idx ON cong_ty USING GIST (geom);
 CREATE INDEX IF NOT EXISTS cong_ty_ma_xa_idx ON cong_ty (ma_xa);
 CREATE INDEX IF NOT EXISTS duong_geom_idx ON duong USING GIST (geom);
+
+-- ===== Gói dịch vụ SaaS của MarLens (bản demo) =====
+-- Tài khoản doanh nghiệp dùng MarLens. mat_khau lưu dạng pbkdf2_sha256$vòng$muối$băm,
+-- không lưu mật khẩu gốc. goi: mien_phi, pro, doanh_nghiep; het_han NULL với gói miễn phí.
+CREATE TABLE IF NOT EXISTS tai_khoan (
+  id SERIAL PRIMARY KEY, email TEXT NOT NULL UNIQUE, ho_ten TEXT NOT NULL, doanh_nghiep TEXT,
+  mat_khau TEXT NOT NULL, goi TEXT NOT NULL DEFAULT 'mien_phi', chu_ky TEXT,
+  het_han TIMESTAMPTZ, tao_luc TIMESTAMPTZ NOT NULL DEFAULT now());
+
+-- Phiên đăng nhập: chỉ lưu mã băm SHA-256 của token, token gốc nằm ở trình duyệt.
+CREATE TABLE IF NOT EXISTS phien (
+  token_bam TEXT PRIMARY KEY, tai_khoan_id INTEGER NOT NULL REFERENCES tai_khoan(id) ON DELETE CASCADE,
+  het_han TIMESTAMPTZ NOT NULL);
+
+-- Đơn mua gói. Thanh toán là giả lập: không kết nối cổng thanh toán, không lưu thông tin thẻ.
+-- trang_thai: cho_thanh_toan, da_thanh_toan, that_bai, da_huy.
+CREATE TABLE IF NOT EXISTS don_hang (
+  ma_don TEXT PRIMARY KEY, tai_khoan_id INTEGER NOT NULL REFERENCES tai_khoan(id) ON DELETE CASCADE,
+  goi TEXT NOT NULL, chu_ky TEXT NOT NULL, tam_tinh INTEGER NOT NULL, giam_gia INTEGER NOT NULL DEFAULT 0,
+  tong_tien INTEGER NOT NULL, ma_khuyen_mai TEXT, phuong_thuc TEXT,
+  trang_thai TEXT NOT NULL DEFAULT 'cho_thanh_toan',
+  tao_luc TIMESTAMPTZ NOT NULL DEFAULT now(), thanh_toan_luc TIMESTAMPTZ);
+CREATE INDEX IF NOT EXISTS don_hang_tai_khoan_idx ON don_hang (tai_khoan_id);
